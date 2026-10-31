@@ -1,0 +1,209 @@
+"use client";
+
+import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import { toast } from "sonner";
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+  Button,
+  Skeleton,
+} from "@/components/ui";
+import { getExercisePath, Path } from "@/config";
+import { formatDate, formatDuration, formatKg, formatTime } from "@/lib/utils";
+import {
+  fromWorkout,
+  toSaveInput,
+  type WorkoutDraft,
+} from "@/lib/workoutDraft";
+import { api } from "@/trpc/react";
+
+import { WorkoutEditor } from "./WorkoutEditor";
+
+export function WorkoutDetail({ id }: { id: string }) {
+  const router = useRouter();
+  const utils = api.useUtils();
+  const {
+    data: workout,
+    isPending,
+    error,
+  } = api.workout.byId.useQuery({
+    id,
+  });
+  const [editing, setEditing] = useState<WorkoutDraft | null>(null);
+
+  const save = api.workout.save.useMutation({
+    onSuccess: () => {
+      void utils.workout.invalidate();
+      setEditing(null);
+      toast.success("Workout updated");
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  const remove = api.workout.remove.useMutation({
+    onSuccess: () => {
+      void utils.workout.invalidate();
+      toast.success("Workout deleted");
+      router.replace(Path.HISTORY);
+    },
+    onError: (error) => toast.error(error.message),
+  });
+
+  if (isPending) {
+    return (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-8 w-1/2" />
+        <Skeleton className="h-40" />
+        <Skeleton className="h-40" />
+      </div>
+    );
+  }
+
+  if (error) {
+    return <p className="text-muted-foreground">Workout not found.</p>;
+  }
+
+  if (editing) {
+    const onSave = () => {
+      // Moving the start time moves the end with it, keeping the duration
+      const shift =
+        new Date(editing.startedAt).getTime() - workout.startedAt.getTime();
+      const finishedAt = new Date(
+        (workout.finishedAt ?? workout.startedAt).getTime() + shift,
+      );
+      const result = toSaveInput(editing, finishedAt);
+
+      if ("error" in result) {
+        toast.error(result.error);
+        return;
+      }
+
+      save.mutate(result.input);
+    };
+
+    return (
+      <div className="flex flex-col gap-4">
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-semibold">Edit workout</h1>
+          <div className="flex gap-2">
+            <Button variant="ghost" onClick={() => setEditing(null)}>
+              Cancel
+            </Button>
+            <Button onClick={onSave} disabled={save.isPending}>
+              Save
+            </Button>
+          </div>
+        </div>
+        <WorkoutEditor value={editing} onChange={setEditing} />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col gap-4">
+      <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
+        <Link href={Path.HISTORY}>
+          <ArrowLeftIcon />
+          History
+        </Link>
+      </Button>
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-semibold">
+            {formatDate(workout.startedAt)}
+          </h1>
+          <p className="text-muted-foreground text-sm">
+            {formatTime(workout.startedAt)}
+            {workout.finishedAt &&
+              ` · ${formatDuration(workout.startedAt, workout.finishedAt)}`}
+          </p>
+        </div>
+        <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Edit workout"
+            onClick={() => setEditing(fromWorkout(workout))}
+          >
+            <PencilIcon />
+          </Button>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button variant="ghost" size="icon" aria-label="Delete workout">
+                <Trash2Icon />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Delete this workout?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Its sets are removed from your history and progress. This
+                  can't be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction onClick={() => remove.mutate({ id })}>
+                  Delete
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </div>
+      </div>
+
+      {workout.note && (
+        <p className="bg-card rounded-lg border p-3 text-sm whitespace-pre-line">
+          {workout.note}
+        </p>
+      )}
+
+      {workout.exercises.map((e) => (
+        <section key={e.id} className="bg-card rounded-lg border">
+          <header className="border-b px-4 py-3">
+            <Link
+              href={getExercisePath(e.exerciseId)}
+              className="font-semibold"
+            >
+              {e.exercise.name}
+            </Link>
+            {e.note && (
+              <p className="text-muted-foreground text-sm">{e.note}</p>
+            )}
+          </header>
+          <ol className="divide-y">
+            {e.sets.map((set, index) => (
+              <li
+                key={set.id}
+                className="flex items-center gap-4 px-4 py-2 tabular-nums"
+              >
+                <span className="text-muted-foreground w-5 text-sm">
+                  {index + 1}
+                </span>
+                <span className="flex-1">
+                  {e.exercise.isBodyweight
+                    ? set.weightKg > 0
+                      ? `BW + ${formatKg(set.weightKg)}`
+                      : "Bodyweight"
+                    : formatKg(set.weightKg)}
+                </span>
+                <span>× {set.reps}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ))}
+    </div>
+  );
+}

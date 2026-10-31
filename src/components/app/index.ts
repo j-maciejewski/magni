@@ -9,5 +9,7 @@ export { ExercisePicker } from "./ExercisePicker";
 export { SortableList } from "./SortableList";
 export { TabBar } from "./TabBar";
 export { TutorialCard } from "./TutorialCard";
+export { WorkoutDetail } from "./WorkoutDetail";
 export { WorkoutEditor } from "./WorkoutEditor";
 export { WorkoutExerciseCard } from "./WorkoutExerciseCard";
+export { WorkoutHistory } from "./WorkoutHistory";

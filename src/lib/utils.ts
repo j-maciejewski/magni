@@ -38,3 +38,14 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export function toDateTimeLocal(date: Date) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
+
+/** "1 h 05 min" or "42 min" */
+export function formatDuration(from: Date, to: Date) {
+  const minutes = Math.max(
+    0,
+    Math.round((to.getTime() - from.getTime()) / 60_000),
+  );
+  const hours = Math.floor(minutes / 60);
+
+  return hours > 0 ? `${hours} h ${pad(minutes % 60)} min` : `${minutes} min`;
+}
