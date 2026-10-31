@@ -4,6 +4,7 @@ export { DraftSync } from "./DraftSync";
 export { ExerciseDetail } from "./ExerciseDetail";
 export { ExerciseFilters } from "./ExerciseFilters";
 export { ExerciseFormDialog } from "./ExerciseFormDialog";
+export { ExerciseImage } from "./ExerciseImage";
 export { ExerciseLibrary } from "./ExerciseLibrary";
 export { ExercisePicker } from "./ExercisePicker";
 export { ProgressChart } from "./ProgressChart";

@@ -11,6 +11,7 @@ import { api } from "@/trpc/react";
 
 import { ExerciseFilters } from "./ExerciseFilters";
 import { ExerciseFormDialog } from "./ExerciseFormDialog";
+import { ExerciseImage } from "./ExerciseImage";
 
 export function ExerciseLibrary() {
   const { data: exercises, isPending } = api.exercise.list.useQuery();
@@ -46,6 +47,7 @@ export function ExerciseLibrary() {
                 href={getExercisePath(exercise.id)}
                 className="active:bg-accent flex items-center gap-3 px-4 py-3"
               >
+                <ExerciseImage exercise={exercise} className="size-10" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{exercise.name}</span>
                   <span className="text-muted-foreground text-xs">

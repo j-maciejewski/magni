@@ -4,17 +4,22 @@ import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import * as schema from "@/server/db/schema";
 import { exercise } from "@/server/db/schema";
 
-import { MUSCLEWIKI_EXERCISE_URL, seedExercises } from "./exercises";
+import {
+  FREE_EXERCISE_DB_IMAGE_URL,
+  MUSCLEWIKI_EXERCISE_URL,
+  seedExercises,
+} from "./exercises";
 
 /**
  * Upserts the built-in exercise library by slug. Safe to run on every deploy;
  * ids stay the same so logged sets keep pointing at the right exercise.
  */
 export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
-  const rows = seedExercises.map(({ musclewiki, ...rest }) => ({
+  const rows = seedExercises.map(({ musclewiki, image, ...rest }) => ({
     ...rest,
     slug: musclewiki,
     musclewikiUrl: MUSCLEWIKI_EXERCISE_URL + musclewiki,
+    imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
     isBodyweight: rest.isBodyweight ?? false,
     userId: null,
   }));
@@ -31,6 +36,7 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
         equipment: sql`excluded.equipment`,
         isBodyweight: sql`excluded.is_bodyweight`,
         musclewikiUrl: sql`excluded.musclewiki_url`,
+        imageUrl: sql`excluded.image_url`,
         cue: sql`excluded.cue`,
       },
     });

@@ -6,10 +6,16 @@ type SeedExercise = Pick<
 > & {
   /** Also the `exercise.slug`, so reseeding updates rows in place */
   musclewiki: string;
+  /** Folder id in free-exercise-db, the first frame is used as the image */
+  image: string;
   isBodyweight?: boolean;
 };
 
 export const MUSCLEWIKI_EXERCISE_URL = "https://musclewiki.com/exercise/";
+
+/** Public domain (Unlicense) photos from https://github.com/yuhonas/free-exercise-db */
+export const FREE_EXERCISE_DB_IMAGE_URL =
+  "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/";
 
 /** Slugs checked against https://musclewiki.com/sitemap.xml */
 export const seedExercises: SeedExercise[] = [
@@ -17,6 +23,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bench Press",
     musclewiki: "barbell-bench-press",
+    image: "Barbell_Bench_Press_-_Medium_Grip",
     muscleGroup: "chest",
     equipment: "barbell",
     cue: "Shoulder blades pinched, feet planted, bar to mid-chest.",
@@ -24,6 +31,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Incline Bench Press",
     musclewiki: "barbell-incline-bench-press",
+    image: "Barbell_Incline_Bench_Press_-_Medium_Grip",
     muscleGroup: "chest",
     equipment: "barbell",
     cue: "Bench at 30–45°, lower the bar to the upper chest.",
@@ -31,6 +39,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Bench Press",
     musclewiki: "dumbbell-bench-press",
+    image: "Dumbbell_Bench_Press",
     muscleGroup: "chest",
     equipment: "dumbbell",
     cue: "Elbows about 45° from the body, press up and slightly in.",
@@ -38,6 +47,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Incline Dumbbell Press",
     musclewiki: "dumbbell-incline-bench-press",
+    image: "Incline_Dumbbell_Press",
     muscleGroup: "chest",
     equipment: "dumbbell",
     cue: "Keep wrists stacked over elbows, control the stretch at the bottom.",
@@ -45,6 +55,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Fly",
     musclewiki: "dumbbell-chest-fly",
+    image: "Dumbbell_Flyes",
     muscleGroup: "chest",
     equipment: "dumbbell",
     cue: "Soft bend in the elbows, open wide until you feel a chest stretch.",
@@ -52,6 +63,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Cable Fly",
     musclewiki: "cable-pec-fly",
+    image: "Cable_Crossover",
     muscleGroup: "chest",
     equipment: "cable",
     cue: "Slight forward lean, hug a big tree and squeeze the hands together.",
@@ -59,6 +71,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Machine Chest Press",
     musclewiki: "machine-chest-press",
+    image: "Leverage_Chest_Press",
     muscleGroup: "chest",
     equipment: "machine",
     cue: "Handles at mid-chest height, keep the shoulders down and back.",
@@ -66,6 +79,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Pec Deck",
     musclewiki: "machine-pec-fly",
+    image: "Butterfly",
     muscleGroup: "chest",
     equipment: "machine",
     cue: "Chest up, bring the pads together without shrugging.",
@@ -73,6 +87,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Push-up",
     musclewiki: "push-up",
+    image: "Pushups",
     muscleGroup: "chest",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -81,6 +96,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dips",
     musclewiki: "parralel-bar-dips",
+    image: "Dips_-_Chest_Version",
     muscleGroup: "chest",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -91,6 +107,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Deadlift",
     musclewiki: "barbell-deadlift",
+    image: "Barbell_Deadlift",
     muscleGroup: "back",
     equipment: "barbell",
     cue: "Bar over mid-foot, brace hard, push the floor away with a flat back.",
@@ -98,6 +115,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Sumo Deadlift",
     musclewiki: "barbell-sumo-deadlift",
+    image: "Sumo_Deadlift",
     muscleGroup: "back",
     equipment: "barbell",
     cue: "Wide stance, knees out over the toes, chest up as you stand.",
@@ -105,6 +123,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Pull-up",
     musclewiki: "pull-ups",
+    image: "Pullups",
     muscleGroup: "back",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -113,6 +132,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Chin-up",
     musclewiki: "chin-ups",
+    image: "Chin-Up",
     muscleGroup: "back",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -121,6 +141,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Lat Pulldown",
     musclewiki: "machine-pulldown",
+    image: "Wide-Grip_Lat_Pulldown",
     muscleGroup: "back",
     equipment: "cable",
     cue: "Slight lean back, pull the bar to the upper chest with the elbows.",
@@ -128,6 +149,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Barbell Row",
     musclewiki: "barbell-bent-over-row",
+    image: "Bent_Over_Barbell_Row",
     muscleGroup: "back",
     equipment: "barbell",
     cue: "Hinge to about 45°, row the bar to the lower ribs.",
@@ -135,6 +157,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "One-Arm Dumbbell Row",
     musclewiki: "dumbbell-single-arm-row",
+    image: "One-Arm_Dumbbell_Row",
     muscleGroup: "back",
     equipment: "dumbbell",
     cue: "Flat back, pull the dumbbell toward the hip, not the shoulder.",
@@ -142,6 +165,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Seated Cable Row",
     musclewiki: "machine-seated-cable-row",
+    image: "Seated_Cable_Rows",
     muscleGroup: "back",
     equipment: "cable",
     cue: "Sit tall, pull the handle to the belly and squeeze the shoulder blades.",
@@ -149,6 +173,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "T-Bar Row",
     musclewiki: "machine-chest-supported-t-bar-row",
+    image: "Lying_T-Bar_Row",
     muscleGroup: "back",
     equipment: "machine",
     cue: "Chest on the pad, drive the elbows back without jerking.",
@@ -156,6 +181,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Inverted Row",
     musclewiki: "inverted-row",
+    image: "Inverted_Row",
     muscleGroup: "back",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -164,6 +190,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Back Extension",
     musclewiki: "machine-back-extension",
+    image: "Hyperextensions_Back_Extensions",
     muscleGroup: "back",
     equipment: "machine",
     cue: "Hinge at the hips, stop when the body is in a straight line.",
@@ -171,6 +198,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Barbell Shrug",
     musclewiki: "barbell-shrug",
+    image: "Barbell_Shrug",
     muscleGroup: "back",
     equipment: "barbell",
     cue: "Lift the shoulders straight up toward the ears, pause, lower slowly.",
@@ -178,6 +206,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Shrug",
     musclewiki: "dumbbell-shrug",
+    image: "Dumbbell_Shrug",
     muscleGroup: "back",
     equipment: "dumbbell",
     cue: "Arms long, shrug straight up without rolling the shoulders.",
@@ -187,6 +216,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Overhead Press",
     musclewiki: "barbell-overhead-press",
+    image: "Standing_Military_Press",
     muscleGroup: "shoulders",
     equipment: "barbell",
     cue: "Squeeze glutes, press the bar in a straight line and push the head through.",
@@ -194,6 +224,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Seated Dumbbell Press",
     musclewiki: "dumbbell-seated-overhead-press",
+    image: "Dumbbell_Shoulder_Press",
     muscleGroup: "shoulders",
     equipment: "dumbbell",
     cue: "Back on the pad, press up until the arms are straight overhead.",
@@ -201,6 +232,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Arnold Press",
     musclewiki: "dumbbell-arnold-press",
+    image: "Arnold_Dumbbell_Press",
     muscleGroup: "shoulders",
     equipment: "dumbbell",
     cue: "Start palms facing you, rotate out as you press.",
@@ -208,6 +240,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Lateral Raise",
     musclewiki: "dumbbell-lateral-raise",
+    image: "Side_Lateral_Raise",
     muscleGroup: "shoulders",
     equipment: "dumbbell",
     cue: "Lead with the elbows, raise to shoulder height, no swinging.",
@@ -215,6 +248,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Cable Lateral Raise",
     musclewiki: "cable-low-single-arm-lateral-raise",
+    image: "Cable_Seated_Lateral_Raise",
     muscleGroup: "shoulders",
     equipment: "cable",
     cue: "Cable from the low pulley across the body, raise out to the side.",
@@ -222,6 +256,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Rear Delt Fly",
     musclewiki: "dumbbell-rear-delt-fly",
+    image: "Seated_Bent-Over_Rear_Delt_Raise",
     muscleGroup: "shoulders",
     equipment: "dumbbell",
     cue: "Hinge forward, open the arms wide with the pinkies leading.",
@@ -229,6 +264,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Reverse Pec Deck",
     musclewiki: "machine-reverse-fly",
+    image: "Reverse_Machine_Flyes",
     muscleGroup: "shoulders",
     equipment: "machine",
     cue: "Chest on the pad, sweep the arms back without shrugging.",
@@ -236,6 +272,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Face Pull",
     musclewiki: "cable-seated-rope-face-pull",
+    image: "Face_Pull",
     muscleGroup: "shoulders",
     equipment: "cable",
     cue: "Rope at face height, pull apart toward the ears, elbows high.",
@@ -245,6 +282,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Barbell Curl",
     musclewiki: "barbell-curl",
+    image: "Barbell_Curl",
     muscleGroup: "biceps",
     equipment: "barbell",
     cue: "Elbows pinned to the sides, no hip swing.",
@@ -252,6 +290,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "EZ-Bar Curl",
     musclewiki: "ez-bar-curl",
+    image: "EZ-Bar_Curl",
     muscleGroup: "biceps",
     equipment: "barbell",
     cue: "Grip the angled part, curl up and lower under control.",
@@ -259,6 +298,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Curl",
     musclewiki: "dumbbell-curl",
+    image: "Dumbbell_Bicep_Curl",
     muscleGroup: "biceps",
     equipment: "dumbbell",
     cue: "Turn the palms up as you curl, full stretch at the bottom.",
@@ -266,6 +306,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Hammer Curl",
     musclewiki: "dumbbell-hammer-curl",
+    image: "Hammer_Curls",
     muscleGroup: "biceps",
     equipment: "dumbbell",
     cue: "Palms facing each other the whole way.",
@@ -273,6 +314,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Preacher Curl",
     musclewiki: "dumbbell-preacher-curl",
+    image: "One_Arm_Dumbbell_Preacher_Curl",
     muscleGroup: "biceps",
     equipment: "dumbbell",
     cue: "Armpit snug on the pad, don't bounce out of the bottom.",
@@ -280,6 +322,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bayesian Cable Curl",
     musclewiki: "cable-single-arm-bayesian-curl",
+    image: "Standing_One-Arm_Cable_Curl",
     muscleGroup: "biceps",
     equipment: "cable",
     cue: "Face away from the pulley, arm behind the body, curl forward.",
@@ -289,6 +332,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Rope Pushdown",
     musclewiki: "cable-rope-pushdown",
+    image: "Triceps_Pushdown_-_Rope_Attachment",
     muscleGroup: "triceps",
     equipment: "cable",
     cue: "Elbows at the sides, spread the rope at the bottom.",
@@ -296,6 +340,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bar Pushdown",
     musclewiki: "cable-bar-pushdown",
+    image: "Triceps_Pushdown",
     muscleGroup: "triceps",
     equipment: "cable",
     cue: "Lock the elbows in place, push until the arms are straight.",
@@ -303,6 +348,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Skull Crusher",
     musclewiki: "barbell-skullcrusher",
+    image: "Lying_Triceps_Press",
     muscleGroup: "triceps",
     equipment: "barbell",
     cue: "Upper arms still, lower the bar toward the forehead.",
@@ -310,6 +356,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Overhead Dumbbell Extension",
     musclewiki: "dumbbell-overhead-tricep-extension",
+    image: "Standing_Dumbbell_Triceps_Extension",
     muscleGroup: "triceps",
     equipment: "dumbbell",
     cue: "Elbows pointing up, lower the dumbbell behind the head.",
@@ -317,6 +364,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Overhead Cable Extension",
     musclewiki: "cable-rope-overhead-tricep-extension",
+    image: "Cable_Rope_Overhead_Triceps_Extension",
     muscleGroup: "triceps",
     equipment: "cable",
     cue: "Face away from the pulley, extend the rope forward and up.",
@@ -324,6 +372,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Close-Grip Bench Press",
     musclewiki: "barbell-close-grip-bench-press",
+    image: "Close-Grip_Barbell_Bench_Press",
     muscleGroup: "triceps",
     equipment: "barbell",
     cue: "Hands shoulder-width, elbows tucked, bar to the lower chest.",
@@ -331,6 +380,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bench Dips",
     musclewiki: "bench-dips",
+    image: "Bench_Dips",
     muscleGroup: "triceps",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -341,6 +391,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Wrist Curl",
     musclewiki: "barbell-wrist-curl",
+    image: "Seated_Palm-Up_Barbell_Wrist_Curl",
     muscleGroup: "forearms",
     equipment: "barbell",
     cue: "Forearms on the thighs, let the bar roll to the fingers and curl up.",
@@ -348,6 +399,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Farmer's Walk",
     musclewiki: "dumbbell-farmer-walk",
+    image: "Farmers_Walk",
     muscleGroup: "forearms",
     equipment: "dumbbell",
     cue: "Tall posture, short quick steps, crush the handles.",
@@ -357,6 +409,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Back Squat",
     musclewiki: "barbell-squat",
+    image: "Barbell_Full_Squat",
     muscleGroup: "quads",
     equipment: "barbell",
     cue: "Brace, knees track over toes, hips to at least parallel.",
@@ -364,6 +417,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Front Squat",
     musclewiki: "front-squat",
+    image: "Front_Barbell_Squat",
     muscleGroup: "quads",
     equipment: "barbell",
     cue: "Elbows high, stay upright, sit straight down.",
@@ -371,6 +425,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Hack Squat",
     musclewiki: "machine-hack-squat",
+    image: "Hack_Squat",
     muscleGroup: "quads",
     equipment: "machine",
     cue: "Back flat on the pad, go deep without the hips lifting off.",
@@ -378,6 +433,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Leg Press",
     musclewiki: "machine-leg-press",
+    image: "Leg_Press",
     muscleGroup: "quads",
     equipment: "machine",
     cue: "Lower until the knees reach about 90°, don't lock out hard.",
@@ -385,6 +441,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Leg Extension",
     musclewiki: "machine-leg-extension",
+    image: "Leg_Extensions",
     muscleGroup: "quads",
     equipment: "machine",
     cue: "Knee lined up with the pivot, squeeze at the top.",
@@ -392,6 +449,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bulgarian Split Squat",
     musclewiki: "dumbbell-bulgarian-split-squat",
+    image: "Split_Squat_with_Dumbbells",
     muscleGroup: "quads",
     equipment: "dumbbell",
     cue: "Rear foot on the bench, drop the back knee straight down.",
@@ -399,6 +457,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Goblet Squat",
     musclewiki: "dumbbell-goblet-squat",
+    image: "Goblet_Squat",
     muscleGroup: "quads",
     equipment: "dumbbell",
     cue: "Hold the dumbbell at the chest, elbows inside the knees.",
@@ -406,6 +465,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Lunge",
     musclewiki: "dumbbell-forward-lunge",
+    image: "Dumbbell_Lunges",
     muscleGroup: "quads",
     equipment: "dumbbell",
     cue: "Step long, both knees to about 90°, push back through the front heel.",
@@ -413,6 +473,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Step-up",
     musclewiki: "dumbbell-step-up",
+    image: "Dumbbell_Step_Ups",
     muscleGroup: "quads",
     equipment: "dumbbell",
     cue: "Drive through the whole front foot, don't push off the back leg.",
@@ -420,6 +481,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Smith Machine Squat",
     musclewiki: "smith-machine-squat",
+    image: "Smith_Machine_Squat",
     muscleGroup: "quads",
     equipment: "machine",
     cue: "Feet slightly in front of the bar, sit down between the heels.",
@@ -427,6 +489,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Bodyweight Squat",
     musclewiki: "bodyweight-squat",
+    image: "Bodyweight_Squat",
     muscleGroup: "quads",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -437,6 +500,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Romanian Deadlift",
     musclewiki: "barbell-romanian-deadlift",
+    image: "Romanian_Deadlift",
     muscleGroup: "hamstrings",
     equipment: "barbell",
     cue: "Soft knees, push the hips back until the hamstrings stretch.",
@@ -444,6 +508,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Romanian Deadlift",
     musclewiki: "dumbbell-romanian-deadlift",
+    image: "Stiff-Legged_Dumbbell_Deadlift",
     muscleGroup: "hamstrings",
     equipment: "dumbbell",
     cue: "Dumbbells close to the legs, flat back, hinge at the hips.",
@@ -451,6 +516,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Seated Leg Curl",
     musclewiki: "machine-seated-leg-curl",
+    image: "Seated_Leg_Curl",
     muscleGroup: "hamstrings",
     equipment: "machine",
     cue: "Lean forward slightly, curl fully and control the way up.",
@@ -458,6 +524,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Good Morning",
     musclewiki: "good-mornings",
+    image: "Good_Morning",
     muscleGroup: "hamstrings",
     equipment: "barbell",
     cue: "Bar on the upper back, hinge until the torso is near parallel.",
@@ -467,6 +534,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Hip Thrust",
     musclewiki: "barbell-hip-thrust",
+    image: "Barbell_Hip_Thrust",
     muscleGroup: "glutes",
     equipment: "barbell",
     cue: "Upper back on the bench, chin tucked, lock out with the glutes.",
@@ -474,6 +542,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Machine Hip Thrust",
     musclewiki: "machine-hip-thrust",
+    image: "Barbell_Hip_Thrust",
     muscleGroup: "glutes",
     equipment: "machine",
     cue: "Ribs down, drive the hips up and pause at the top.",
@@ -481,6 +550,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Cable Pull-Through",
     musclewiki: "cable-pull-through",
+    image: "Pull_Through",
     muscleGroup: "glutes",
     equipment: "cable",
     cue: "Face away from the pulley, hinge back and snap the hips forward.",
@@ -488,6 +558,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Kettlebell Swing",
     musclewiki: "kettlebell-swing",
+    image: "One-Arm_Kettlebell_Swings",
     muscleGroup: "glutes",
     equipment: "kettlebell",
     cue: "Hike the bell back, then drive the hips through, arms stay loose.",
@@ -497,6 +568,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Standing Calf Raise",
     musclewiki: "machine-standing-calf-raises",
+    image: "Standing_Calf_Raises",
     muscleGroup: "calves",
     equipment: "machine",
     cue: "Full stretch at the bottom, pause on the toes at the top.",
@@ -504,6 +576,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Seated Calf Raise",
     musclewiki: "dumbbell-seated-calf-raise",
+    image: "Dumbbell_Seated_One-Leg_Calf_Raise",
     muscleGroup: "calves",
     equipment: "dumbbell",
     cue: "Weight on the knees, slow reps through the full range.",
@@ -511,6 +584,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Dumbbell Calf Raise",
     musclewiki: "dumbbell-calf-raise",
+    image: "Standing_Dumbbell_Calf_Raise",
     muscleGroup: "calves",
     equipment: "dumbbell",
     cue: "Stand on a step, lower the heels below it, rise high.",
@@ -520,6 +594,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Crunch",
     musclewiki: "crunches",
+    image: "Crunches",
     muscleGroup: "core",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -528,6 +603,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Hanging Knee Raise",
     musclewiki: "hanging-knee-raises",
+    image: "Hanging_Leg_Raise",
     muscleGroup: "core",
     equipment: "bodyweight",
     isBodyweight: true,
@@ -536,6 +612,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Cable Crunch",
     musclewiki: "cable-rope-kneeling-crunch",
+    image: "Cable_Crunch",
     muscleGroup: "core",
     equipment: "cable",
     cue: "Kneel, hips still, crunch the elbows toward the knees.",

@@ -106,6 +106,8 @@ export const exercise = pgTable(
     equipment: equipmentEnum("equipment").notNull(),
     isBodyweight: boolean("is_bodyweight").notNull().default(false),
     musclewikiUrl: text("musclewiki_url"),
+    /** Only built-in exercises have one, set by the seed */
+    imageUrl: text("image_url"),
     cue: text("cue"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

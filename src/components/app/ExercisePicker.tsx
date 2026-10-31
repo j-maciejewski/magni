@@ -3,6 +3,7 @@
 import { CheckIcon } from "lucide-react";
 
 import {
+  Badge,
   Sheet,
   SheetContent,
   SheetHeader,
@@ -14,6 +15,7 @@ import { useExerciseFilter } from "@/hooks";
 import { api } from "@/trpc/react";
 
 import { ExerciseFilters } from "./ExerciseFilters";
+import { ExerciseImage } from "./ExerciseImage";
 
 interface ExercisePickerProps {
   open: boolean;
@@ -52,12 +54,14 @@ export function ExercisePicker({
                 onClick={() => onPick(exercise.id)}
                 className="active:bg-accent flex w-full items-center gap-3 px-4 py-3 text-left"
               >
+                <ExerciseImage exercise={exercise} className="size-10" />
                 <div className="flex min-w-0 flex-1 flex-col">
                   <span className="truncate font-medium">{exercise.name}</span>
                   <span className="text-muted-foreground text-xs">
                     {MUSCLE_GROUP_LABELS[exercise.muscleGroup]}
                   </span>
                 </div>
+                {exercise.userId && <Badge variant="outline">Custom</Badge>}
                 {selectedIds.includes(exercise.id) && (
                   <CheckIcon className="text-primary size-4" />
                 )}
