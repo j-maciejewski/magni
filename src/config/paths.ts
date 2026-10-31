@@ -1,0 +1,17 @@
+export enum Path {
+  // App
+  WORKOUT = "/",
+  HISTORY = "/history",
+  PROGRESS = "/progress",
+  EXERCISES = "/exercises",
+
+  // Auth
+  LOGIN = "/login",
+
+  // PWA
+  OFFLINE = "/~offline",
+}
+
+export const getHistoryWorkoutPath = (id: string) => `${Path.HISTORY}/${id}`;
+
+export const getExercisePath = (id: string) => `${Path.EXERCISES}/${id}`;
