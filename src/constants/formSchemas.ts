@@ -27,3 +27,32 @@ export const weightKgSchema = z
   });
 
 export const repsSchema = z.number().int().min(1).max(MAX_REPS);
+
+export const workoutSaveSchema = z.object({
+  id: z.uuid(),
+  startedAt: z.date(),
+  finishedAt: z.date(),
+  note: z.string().trim().max(500),
+  exercises: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        exerciseId: z.uuid(),
+        note: z.string().trim().max(500),
+        sets: z
+          .array(
+            z.object({
+              id: z.uuid(),
+              weightKg: weightKgSchema,
+              reps: repsSchema,
+            }),
+          )
+          .min(1)
+          .max(50),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export type WorkoutSaveInput = z.infer<typeof workoutSaveSchema>;

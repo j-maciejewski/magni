@@ -1,0 +1,215 @@
+import { TRPCError } from "@trpc/server";
+import { and, asc, desc, eq, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import { z } from "zod";
+
+import { workoutSaveSchema } from "@/constants";
+import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { exercise, set, workout, workoutExercise } from "@/server/db/schema";
+
+const PAGE_SIZE = 20;
+
+export const workoutRouter = createTRPCRouter({
+  /**
+   * Creates or replaces a whole workout. Ids come from the device, so a
+   * retried sync after a dropped connection just overwrites the same rows.
+   */
+  save: authenticatedProcedure
+    .input(workoutSaveSchema)
+    .mutation(({ ctx, input }) =>
+      ctx.db.transaction(async (tx) => {
+        const [existing] = await tx
+          .select({ userId: workout.userId })
+          .from(workout)
+          .where(eq(workout.id, input.id));
+
+        if (existing && existing.userId !== ctx.user.id) {
+          throw new TRPCError({ code: "NOT_FOUND" });
+        }
+
+        const exerciseIds = [
+          ...new Set(input.exercises.map((e) => e.exerciseId)),
+        ];
+        const visible = await tx
+          .select({ id: exercise.id })
+          .from(exercise)
+          .where(
+            and(
+              inArray(exercise.id, exerciseIds),
+              or(isNull(exercise.userId), eq(exercise.userId, ctx.user.id)),
+            ),
+          );
+
+        if (visible.length !== exerciseIds.length) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Unknown exercise",
+          });
+        }
+
+        const values = {
+          startedAt: input.startedAt,
+          finishedAt: input.finishedAt,
+          note: input.note || null,
+        };
+
+        await tx
+          .insert(workout)
+          .values({ id: input.id, userId: ctx.user.id, ...values })
+          .onConflictDoUpdate({ target: workout.id, set: values });
+
+        // Sets cascade with their workout exercise
+        await tx
+          .delete(workoutExercise)
+          .where(eq(workoutExercise.workoutId, input.id));
+
+        await tx.insert(workoutExercise).values(
+          input.exercises.map((e, position) => ({
+            id: e.id,
+            workoutId: input.id,
+            exerciseId: e.exerciseId,
+            position,
+            note: e.note || null,
+          })),
+        );
+
+        await tx.insert(set).values(
+          input.exercises.flatMap((e) =>
+            e.sets.map((s, position) => ({
+              id: s.id,
+              workoutExerciseId: e.id,
+              position,
+              weightKg: s.weightKg,
+              reps: s.reps,
+            })),
+          ),
+        );
+
+        return { id: input.id };
+      }),
+    ),
+
+  remove: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const [row] = await ctx.db
+        .delete(workout)
+        .where(and(eq(workout.id, input.id), eq(workout.userId, ctx.user.id)))
+        .returning({ id: workout.id });
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return row;
+    }),
+
+  byId: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(async ({ ctx, input }) => {
+      const row = await ctx.db.query.workout.findFirst({
+        where: and(eq(workout.id, input.id), eq(workout.userId, ctx.user.id)),
+        with: {
+          exercises: {
+            orderBy: asc(workoutExercise.position),
+            with: {
+              exercise: true,
+              sets: { orderBy: asc(set.position) },
+            },
+          },
+        },
+      });
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return row;
+    }),
+
+  /** Newest first, paged by `startedAt` */
+  list: authenticatedProcedure
+    .input(z.object({ cursor: z.date().nullish() }))
+    .query(async ({ ctx, input }) => {
+      const rows = await ctx.db.query.workout.findMany({
+        where: and(
+          eq(workout.userId, ctx.user.id),
+          input.cursor ? lt(workout.startedAt, input.cursor) : undefined,
+        ),
+        orderBy: desc(workout.startedAt),
+        limit: PAGE_SIZE + 1,
+        with: {
+          exercises: {
+            orderBy: asc(workoutExercise.position),
+            columns: { id: true },
+            with: {
+              exercise: { columns: { name: true } },
+              sets: { columns: { weightKg: true, reps: true } },
+            },
+          },
+        },
+      });
+
+      const items = rows.slice(0, PAGE_SIZE);
+
+      return {
+        items,
+        nextCursor:
+          rows.length > PAGE_SIZE ? items[items.length - 1]!.startedAt : null,
+      };
+    }),
+
+  /** Sets from the most recent other workout that included each exercise */
+  lastPerformance: authenticatedProcedure
+    .input(
+      z.object({
+        exerciseIds: z.array(z.uuid()).max(50),
+        excludeWorkoutId: z.uuid(),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      if (input.exerciseIds.length === 0) return {};
+
+      const latest = await ctx.db
+        .selectDistinctOn([workoutExercise.exerciseId], {
+          id: workoutExercise.id,
+          exerciseId: workoutExercise.exerciseId,
+          startedAt: workout.startedAt,
+        })
+        .from(workoutExercise)
+        .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+        .where(
+          and(
+            eq(workout.userId, ctx.user.id),
+            ne(workout.id, input.excludeWorkoutId),
+            inArray(workoutExercise.exerciseId, input.exerciseIds),
+          ),
+        )
+        .orderBy(workoutExercise.exerciseId, desc(workout.startedAt));
+
+      if (latest.length === 0) return {};
+
+      const sets = await ctx.db
+        .select({
+          workoutExerciseId: set.workoutExerciseId,
+          weightKg: set.weightKg,
+          reps: set.reps,
+        })
+        .from(set)
+        .where(
+          inArray(
+            set.workoutExerciseId,
+            latest.map((row) => row.id),
+          ),
+        )
+        .orderBy(asc(set.position));
+
+      return Object.fromEntries(
+        latest.map((row) => [
+          row.exerciseId,
+          {
+            startedAt: row.startedAt,
+            sets: sets.filter((s) => s.workoutExerciseId === row.id),
+          },
+        ]),
+      ) as Record<
+        string,
+        { startedAt: Date; sets: { weightKg: number; reps: number }[] }
+      >;
+    }),
+});

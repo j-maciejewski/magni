@@ -1,0 +1,223 @@
+"use client";
+
+import {
+  BookOpenIcon,
+  EllipsisVerticalIcon,
+  NotebookTextIcon,
+  PlusIcon,
+  Trash2Icon,
+  XIcon,
+} from "lucide-react";
+import { useState } from "react";
+
+import {
+  Button,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  Input,
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+  Textarea,
+} from "@/components/ui";
+import { formatDate, formatKg } from "@/lib/utils";
+import {
+  createDraftSet,
+  type DraftExercise,
+  type DraftSet,
+  getSetIssue,
+} from "@/lib/workoutDraft";
+import type { RouterOutputs } from "@/trpc/react";
+
+import { SortableList } from "./SortableList";
+import { TutorialCard } from "./TutorialCard";
+
+type Exercise = RouterOutputs["exercise"]["list"][number];
+type LastPerformance =
+  | RouterOutputs["workout"]["lastPerformance"][string]
+  | undefined;
+
+interface WorkoutExerciseCardProps {
+  value: DraftExercise;
+  onChange: (value: DraftExercise) => void;
+  onRemove: () => void;
+  exercise: Exercise | undefined;
+  last: LastPerformance;
+  handle: React.ReactNode;
+}
+
+export function WorkoutExerciseCard({
+  value,
+  onChange,
+  onRemove,
+  exercise,
+  last,
+  handle,
+}: WorkoutExerciseCardProps) {
+  const [showNote, setShowNote] = useState(!!value.note);
+  const [showTutorial, setShowTutorial] = useState(false);
+
+  const updateSet = (id: string, patch: Partial<DraftSet>) =>
+    onChange({
+      ...value,
+      sets: value.sets.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    });
+
+  const addSet = () =>
+    onChange({
+      ...value,
+      sets: [...value.sets, createDraftSet(value.sets.at(-1))],
+    });
+
+  const removeSet = (id: string) =>
+    onChange({ ...value, sets: value.sets.filter((s) => s.id !== id) });
+
+  return (
+    <section className="bg-card rounded-lg border">
+      <header className="flex items-center gap-1 py-2 pr-1 pl-1">
+        {handle}
+        <div className="flex min-w-0 flex-1 flex-col">
+          <h2 className="truncate font-semibold">
+            {exercise?.name ?? "Unknown exercise"}
+          </h2>
+          {last && (
+            <p className="text-muted-foreground truncate text-xs">
+              Last time ({formatDate(last.startedAt)}):{" "}
+              {formatLastSets(last.sets)}
+            </p>
+          )}
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" aria-label="Exercise options">
+              <EllipsisVerticalIcon />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            {exercise && (
+              <DropdownMenuItem onSelect={() => setShowTutorial(true)}>
+                <BookOpenIcon />
+                Tutorial
+              </DropdownMenuItem>
+            )}
+            <DropdownMenuItem onSelect={() => setShowNote(true)}>
+              <NotebookTextIcon />
+              Add note
+            </DropdownMenuItem>
+            <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+              <Trash2Icon />
+              Remove exercise
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </header>
+
+      {showNote && (
+        <div className="px-3 pb-2">
+          <Textarea
+            rows={1}
+            value={value.note}
+            onChange={(event) =>
+              onChange({ ...value, note: event.target.value })
+            }
+            placeholder="Note, e.g. seat height 4"
+            className="min-h-9"
+          />
+        </div>
+      )}
+
+      <div className="text-muted-foreground grid grid-cols-[2rem_1.5rem_1fr_1fr_2.25rem] items-center gap-x-2 px-1 pb-1 text-xs">
+        <span />
+        <span className="text-center">#</span>
+        <span>{exercise?.isBodyweight ? "+kg" : "kg"}</span>
+        <span>Reps</span>
+        <span />
+      </div>
+
+      <SortableList
+        items={value.sets}
+        onReorder={(sets) => onChange({ ...value, sets })}
+        className="flex flex-col"
+        renderItem={(s, index, setHandle) => {
+          const issue = getSetIssue(s);
+          const placeholder = last?.sets[index] ?? last?.sets.at(-1);
+
+          return (
+            <div className="grid grid-cols-[2rem_1.5rem_1fr_1fr_2.25rem] items-center gap-x-2 px-1 py-1">
+              {setHandle}
+              <span className="text-muted-foreground text-center text-sm tabular-nums">
+                {index + 1}
+              </span>
+              <Input
+                inputMode="decimal"
+                enterKeyHint="next"
+                aria-label={`Set ${index + 1} weight in kg`}
+                aria-invalid={issue === "weight"}
+                value={s.weightKg}
+                onChange={(event) =>
+                  updateSet(s.id, { weightKg: event.target.value })
+                }
+                placeholder={placeholder ? String(placeholder.weightKg) : "0"}
+                className="h-10 text-center tabular-nums"
+              />
+              <Input
+                inputMode="numeric"
+                enterKeyHint="done"
+                aria-label={`Set ${index + 1} reps`}
+                aria-invalid={issue === "reps"}
+                value={s.reps}
+                onChange={(event) =>
+                  updateSet(s.id, { reps: event.target.value })
+                }
+                placeholder={placeholder ? String(placeholder.reps) : "0"}
+                className="h-10 text-center tabular-nums"
+              />
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={`Remove set ${index + 1}`}
+                onClick={() => removeSet(s.id)}
+              >
+                <XIcon />
+              </Button>
+            </div>
+          );
+        }}
+      />
+
+      <div className="p-2">
+        <Button variant="secondary" className="w-full" onClick={addSet}>
+          <PlusIcon />
+          Add set
+        </Button>
+      </div>
+
+      {exercise && (
+        <Sheet open={showTutorial} onOpenChange={setShowTutorial}>
+          <SheetContent side="bottom">
+            <SheetHeader>
+              <SheetTitle>{exercise.name}</SheetTitle>
+            </SheetHeader>
+            <div className="px-4 pb-6">
+              <TutorialCard exercise={exercise} />
+            </div>
+          </SheetContent>
+        </Sheet>
+      )}
+    </section>
+  );
+}
+
+/** "80 kg × 5, 5, 4" or "60 kg × 8, 70 kg × 6" when weights differ */
+function formatLastSets(sets: { weightKg: number; reps: number }[]) {
+  const sameWeight = sets.every((s) => s.weightKg === sets[0]?.weightKg);
+
+  if (sameWeight && sets[0]) {
+    return `${formatKg(sets[0].weightKg)} × ${sets.map((s) => s.reps).join(", ")}`;
+  }
+
+  return sets.map((s) => `${formatKg(s.weightKg)} × ${s.reps}`).join(", ");
+}

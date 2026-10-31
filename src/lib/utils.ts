@@ -31,3 +31,10 @@ export function formatTime(date: Date) {
 export function formatKg(kg: number) {
   return `${Number(kg.toFixed(2))} kg`;
 }
+
+const pad = (n: number) => String(n).padStart(2, "0");
+
+/** Local time in the `YYYY-MM-DDTHH:mm` format `datetime-local` inputs use */
+export function toDateTimeLocal(date: Date) {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}

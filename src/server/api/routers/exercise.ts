@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
 import { type ExerciseFormValues, exerciseFormSchema } from "@/constants";
@@ -40,6 +40,20 @@ export const exerciseRouter = createTRPCRouter({
 
       return row;
     }),
+
+  /** Includes archived exercises, for showing old workouts */
+  byIds: authenticatedProcedure
+    .input(z.object({ ids: z.array(z.uuid()).max(100) }))
+    .query(({ ctx, input }) =>
+      input.ids.length === 0
+        ? []
+        : ctx.db
+            .select()
+            .from(exercise)
+            .where(
+              and(inArray(exercise.id, input.ids), visibleTo(ctx.user.id)),
+            ),
+    ),
 
   create: authenticatedProcedure
     .input(exerciseFormSchema)

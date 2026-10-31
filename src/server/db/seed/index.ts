@@ -1,17 +1,16 @@
 import { sql } from "drizzle-orm";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 
-import { db } from "@/server/db";
+import * as schema from "@/server/db/schema";
 import { exercise } from "@/server/db/schema";
-import {
-  MUSCLEWIKI_EXERCISE_URL,
-  seedExercises,
-} from "@/server/db/seed/exercises";
+
+import { MUSCLEWIKI_EXERCISE_URL, seedExercises } from "./exercises";
 
 /**
  * Upserts the built-in exercise library by slug. Safe to run on every deploy;
  * ids stay the same so logged sets keep pointing at the right exercise.
  */
-async function seed() {
+export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
   const rows = seedExercises.map(({ musclewiki, ...rest }) => ({
     ...rest,
     slug: musclewiki,
@@ -36,12 +35,5 @@ async function seed() {
       },
     });
 
-  console.log(`Seeded ${rows.length} exercises`);
+  return rows.length;
 }
-
-seed()
-  .then(() => process.exit(0))
-  .catch((error) => {
-    console.error(error);
-    process.exit(1);
-  });
