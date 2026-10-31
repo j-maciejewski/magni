@@ -18,12 +18,14 @@ import { Path } from "@/config";
 import { APP_NAME } from "@/consts";
 import { authClient } from "@/lib/auth-client";
 import type { Session } from "@/server/auth";
+import { clearPersistedQueries } from "@/trpc/react";
 
 export function AppHeader({ user }: { user: Session["user"] }) {
   const router = useRouter();
 
   const signOut = async () => {
     await authClient.signOut();
+    clearPersistedQueries();
     router.replace(Path.LOGIN);
   };
 

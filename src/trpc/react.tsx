@@ -1,6 +1,8 @@
 "use client";
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
+import { QueryClient } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { httpBatchStreamLink, loggerLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
@@ -9,9 +11,40 @@ import SuperJSON from "superjson";
 
 import type { AppRouter } from "@/server/api/root";
 
-// Short stale time so tab switches reuse data without refetching every time
+const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
+const PERSIST_KEY = "gym-log:queries";
+
+// Short stale time so tab switches reuse data without refetching every time;
+// long gc time so persisted queries outlive an unmounted screen
 const createQueryClient = () =>
-  new QueryClient({ defaultOptions: { queries: { staleTime: 30 * 1000 } } });
+  new QueryClient({
+    defaultOptions: {
+      queries: { staleTime: 30 * 1000, gcTime: PERSIST_MAX_AGE },
+    },
+  });
+
+/** Queries the workout screen needs when opened without signal */
+const OFFLINE_QUERIES = [
+  ["exercise", "list"],
+  ["exercise", "byIds"],
+  ["workout", "lastPerformance"],
+];
+
+const persister =
+  typeof window === "undefined"
+    ? undefined
+    : createSyncStoragePersister({
+        storage: window.localStorage,
+        key: PERSIST_KEY,
+        serialize: SuperJSON.stringify,
+        deserialize: SuperJSON.parse,
+      });
+
+/** Signing out must not leave one account's exercises for the next */
+export function clearPersistedQueries() {
+  getQueryClient().clear();
+  localStorage.removeItem(PERSIST_KEY);
+}
 
 let clientQueryClientSingleton: QueryClient | undefined;
 const getQueryClient = () => {
@@ -59,11 +92,24 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
   const [trpcClient] = useState(() => rawTrpcClient);
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: persister!,
+        maxAge: PERSIST_MAX_AGE,
+        dehydrateOptions: {
+          shouldDehydrateQuery: ({ queryKey, state }) =>
+            state.status === "success" &&
+            OFFLINE_QUERIES.some((path) =>
+              path.every((part, i) => (queryKey[0] as string[])[i] === part),
+            ),
+        },
+      }}
+    >
       <api.Provider client={trpcClient} queryClient={queryClient}>
         {props.children}
       </api.Provider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }
 
