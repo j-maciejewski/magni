@@ -12,6 +12,8 @@ import {
   uuid,
 } from "drizzle-orm/pg-core";
 
+import { EQUIPMENT, MUSCLE_GROUPS } from "@/constants/exercise";
+
 // Better Auth
 
 export const user = pgTable("user", {
@@ -88,31 +90,9 @@ export const verification = pgTable(
 
 // Gym log
 
-export const muscleGroupEnum = pgEnum("muscle_group", [
-  "chest",
-  "back",
-  "shoulders",
-  "biceps",
-  "triceps",
-  "forearms",
-  "quads",
-  "hamstrings",
-  "glutes",
-  "calves",
-  "core",
-  "full_body",
-]);
+export const muscleGroupEnum = pgEnum("muscle_group", MUSCLE_GROUPS);
 
-export const equipmentEnum = pgEnum("equipment", [
-  "barbell",
-  "dumbbell",
-  "machine",
-  "cable",
-  "bodyweight",
-  "kettlebell",
-  "band",
-  "other",
-]);
+export const equipmentEnum = pgEnum("equipment", EQUIPMENT);
 
 /** Built-in exercises have no `userId` and a stable `slug` for reseeding */
 export const exercise = pgTable(

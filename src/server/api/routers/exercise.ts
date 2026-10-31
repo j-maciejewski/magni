@@ -1,0 +1,94 @@
+import { TRPCError } from "@trpc/server";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
+import { z } from "zod";
+
+import { type ExerciseFormValues, exerciseFormSchema } from "@/constants";
+import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import { exercise, workoutExercise } from "@/server/db/schema";
+
+/** Built-in exercises plus the user's own */
+const visibleTo = (userId: string) =>
+  or(isNull(exercise.userId), eq(exercise.userId, userId));
+
+const toRow = ({ musclewikiUrl, cue, ...values }: ExerciseFormValues) => ({
+  ...values,
+  musclewikiUrl: musclewikiUrl || null,
+  cue: cue || null,
+});
+
+const ownedBy = (id: string, userId: string) =>
+  and(eq(exercise.id, id), eq(exercise.userId, userId));
+
+export const exerciseRouter = createTRPCRouter({
+  list: authenticatedProcedure.query(({ ctx }) =>
+    ctx.db
+      .select()
+      .from(exercise)
+      .where(and(visibleTo(ctx.user.id), isNull(exercise.archivedAt)))
+      .orderBy(asc(exercise.name)),
+  ),
+
+  byId: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .query(async ({ ctx, input }) => {
+      const [row] = await ctx.db
+        .select()
+        .from(exercise)
+        .where(and(eq(exercise.id, input.id), visibleTo(ctx.user.id)));
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return row;
+    }),
+
+  create: authenticatedProcedure
+    .input(exerciseFormSchema)
+    .mutation(async ({ ctx, input }) => {
+      const [row] = await ctx.db
+        .insert(exercise)
+        .values({ ...toRow(input), userId: ctx.user.id })
+        .returning();
+
+      return row!;
+    }),
+
+  update: authenticatedProcedure
+    .input(exerciseFormSchema.extend({ id: z.uuid() }))
+    .mutation(async ({ ctx, input: { id, ...values } }) => {
+      const [row] = await ctx.db
+        .update(exercise)
+        .set(toRow(values))
+        .where(ownedBy(id, ctx.user.id))
+        .returning();
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return row;
+    }),
+
+  /** Archives instead of deleting when the exercise is already in a workout */
+  remove: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const [used] = await ctx.db
+        .select({ id: workoutExercise.id })
+        .from(workoutExercise)
+        .where(eq(workoutExercise.exerciseId, input.id))
+        .limit(1);
+
+      const [row] = used
+        ? await ctx.db
+            .update(exercise)
+            .set({ archivedAt: new Date() })
+            .where(ownedBy(input.id, ctx.user.id))
+            .returning({ id: exercise.id })
+        : await ctx.db
+            .delete(exercise)
+            .where(ownedBy(input.id, ctx.user.id))
+            .returning({ id: exercise.id });
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return { archived: !!used };
+    }),
+});

@@ -9,7 +9,9 @@ import SuperJSON from "superjson";
 
 import type { AppRouter } from "@/server/api/root";
 
-const createQueryClient = () => new QueryClient();
+// Short stale time so tab switches reuse data without refetching every time
+const createQueryClient = () =>
+  new QueryClient({ defaultOptions: { queries: { staleTime: 30 * 1000 } } });
 
 let clientQueryClientSingleton: QueryClient | undefined;
 const getQueryClient = () => {

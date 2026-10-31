@@ -1,0 +1,543 @@
+import type { exercise } from "../schema";
+
+type SeedExercise = Pick<
+  typeof exercise.$inferInsert,
+  "name" | "muscleGroup" | "equipment" | "cue"
+> & {
+  /** Also the `exercise.slug`, so reseeding updates rows in place */
+  musclewiki: string;
+  isBodyweight?: boolean;
+};
+
+export const MUSCLEWIKI_EXERCISE_URL = "https://musclewiki.com/exercise/";
+
+/** Slugs checked against https://musclewiki.com/sitemap.xml */
+export const seedExercises: SeedExercise[] = [
+  // Chest
+  {
+    name: "Bench Press",
+    musclewiki: "barbell-bench-press",
+    muscleGroup: "chest",
+    equipment: "barbell",
+    cue: "Shoulder blades pinched, feet planted, bar to mid-chest.",
+  },
+  {
+    name: "Incline Bench Press",
+    musclewiki: "barbell-incline-bench-press",
+    muscleGroup: "chest",
+    equipment: "barbell",
+    cue: "Bench at 30–45°, lower the bar to the upper chest.",
+  },
+  {
+    name: "Dumbbell Bench Press",
+    musclewiki: "dumbbell-bench-press",
+    muscleGroup: "chest",
+    equipment: "dumbbell",
+    cue: "Elbows about 45° from the body, press up and slightly in.",
+  },
+  {
+    name: "Incline Dumbbell Press",
+    musclewiki: "dumbbell-incline-bench-press",
+    muscleGroup: "chest",
+    equipment: "dumbbell",
+    cue: "Keep wrists stacked over elbows, control the stretch at the bottom.",
+  },
+  {
+    name: "Dumbbell Fly",
+    musclewiki: "dumbbell-chest-fly",
+    muscleGroup: "chest",
+    equipment: "dumbbell",
+    cue: "Soft bend in the elbows, open wide until you feel a chest stretch.",
+  },
+  {
+    name: "Cable Fly",
+    musclewiki: "cable-pec-fly",
+    muscleGroup: "chest",
+    equipment: "cable",
+    cue: "Slight forward lean, hug a big tree and squeeze the hands together.",
+  },
+  {
+    name: "Machine Chest Press",
+    musclewiki: "machine-chest-press",
+    muscleGroup: "chest",
+    equipment: "machine",
+    cue: "Handles at mid-chest height, keep the shoulders down and back.",
+  },
+  {
+    name: "Pec Deck",
+    musclewiki: "machine-pec-fly",
+    muscleGroup: "chest",
+    equipment: "machine",
+    cue: "Chest up, bring the pads together without shrugging.",
+  },
+  {
+    name: "Push-up",
+    musclewiki: "push-up",
+    muscleGroup: "chest",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Body in one straight line, chest to just above the floor.",
+  },
+  {
+    name: "Dips",
+    musclewiki: "parralel-bar-dips",
+    muscleGroup: "chest",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Lean slightly forward, lower until the shoulders are at elbow height.",
+  },
+
+  // Back
+  {
+    name: "Deadlift",
+    musclewiki: "barbell-deadlift",
+    muscleGroup: "back",
+    equipment: "barbell",
+    cue: "Bar over mid-foot, brace hard, push the floor away with a flat back.",
+  },
+  {
+    name: "Sumo Deadlift",
+    musclewiki: "barbell-sumo-deadlift",
+    muscleGroup: "back",
+    equipment: "barbell",
+    cue: "Wide stance, knees out over the toes, chest up as you stand.",
+  },
+  {
+    name: "Pull-up",
+    musclewiki: "pull-ups",
+    muscleGroup: "back",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Start from a dead hang, drive the elbows down until the chin clears.",
+  },
+  {
+    name: "Chin-up",
+    musclewiki: "chin-ups",
+    muscleGroup: "back",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Palms facing you, pull the chest toward the bar.",
+  },
+  {
+    name: "Lat Pulldown",
+    musclewiki: "machine-pulldown",
+    muscleGroup: "back",
+    equipment: "cable",
+    cue: "Slight lean back, pull the bar to the upper chest with the elbows.",
+  },
+  {
+    name: "Barbell Row",
+    musclewiki: "barbell-bent-over-row",
+    muscleGroup: "back",
+    equipment: "barbell",
+    cue: "Hinge to about 45°, row the bar to the lower ribs.",
+  },
+  {
+    name: "One-Arm Dumbbell Row",
+    musclewiki: "dumbbell-single-arm-row",
+    muscleGroup: "back",
+    equipment: "dumbbell",
+    cue: "Flat back, pull the dumbbell toward the hip, not the shoulder.",
+  },
+  {
+    name: "Seated Cable Row",
+    musclewiki: "machine-seated-cable-row",
+    muscleGroup: "back",
+    equipment: "cable",
+    cue: "Sit tall, pull the handle to the belly and squeeze the shoulder blades.",
+  },
+  {
+    name: "T-Bar Row",
+    musclewiki: "machine-chest-supported-t-bar-row",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Chest on the pad, drive the elbows back without jerking.",
+  },
+  {
+    name: "Inverted Row",
+    musclewiki: "inverted-row",
+    muscleGroup: "back",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Body rigid like a plank, pull the chest to the bar.",
+  },
+  {
+    name: "Back Extension",
+    musclewiki: "machine-back-extension",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Hinge at the hips, stop when the body is in a straight line.",
+  },
+  {
+    name: "Barbell Shrug",
+    musclewiki: "barbell-shrug",
+    muscleGroup: "back",
+    equipment: "barbell",
+    cue: "Lift the shoulders straight up toward the ears, pause, lower slowly.",
+  },
+  {
+    name: "Dumbbell Shrug",
+    musclewiki: "dumbbell-shrug",
+    muscleGroup: "back",
+    equipment: "dumbbell",
+    cue: "Arms long, shrug straight up without rolling the shoulders.",
+  },
+
+  // Shoulders
+  {
+    name: "Overhead Press",
+    musclewiki: "barbell-overhead-press",
+    muscleGroup: "shoulders",
+    equipment: "barbell",
+    cue: "Squeeze glutes, press the bar in a straight line and push the head through.",
+  },
+  {
+    name: "Seated Dumbbell Press",
+    musclewiki: "dumbbell-seated-overhead-press",
+    muscleGroup: "shoulders",
+    equipment: "dumbbell",
+    cue: "Back on the pad, press up until the arms are straight overhead.",
+  },
+  {
+    name: "Arnold Press",
+    musclewiki: "dumbbell-arnold-press",
+    muscleGroup: "shoulders",
+    equipment: "dumbbell",
+    cue: "Start palms facing you, rotate out as you press.",
+  },
+  {
+    name: "Lateral Raise",
+    musclewiki: "dumbbell-lateral-raise",
+    muscleGroup: "shoulders",
+    equipment: "dumbbell",
+    cue: "Lead with the elbows, raise to shoulder height, no swinging.",
+  },
+  {
+    name: "Cable Lateral Raise",
+    musclewiki: "cable-low-single-arm-lateral-raise",
+    muscleGroup: "shoulders",
+    equipment: "cable",
+    cue: "Cable from the low pulley across the body, raise out to the side.",
+  },
+  {
+    name: "Rear Delt Fly",
+    musclewiki: "dumbbell-rear-delt-fly",
+    muscleGroup: "shoulders",
+    equipment: "dumbbell",
+    cue: "Hinge forward, open the arms wide with the pinkies leading.",
+  },
+  {
+    name: "Reverse Pec Deck",
+    musclewiki: "machine-reverse-fly",
+    muscleGroup: "shoulders",
+    equipment: "machine",
+    cue: "Chest on the pad, sweep the arms back without shrugging.",
+  },
+  {
+    name: "Face Pull",
+    musclewiki: "cable-seated-rope-face-pull",
+    muscleGroup: "shoulders",
+    equipment: "cable",
+    cue: "Rope at face height, pull apart toward the ears, elbows high.",
+  },
+
+  // Biceps
+  {
+    name: "Barbell Curl",
+    musclewiki: "barbell-curl",
+    muscleGroup: "biceps",
+    equipment: "barbell",
+    cue: "Elbows pinned to the sides, no hip swing.",
+  },
+  {
+    name: "EZ-Bar Curl",
+    musclewiki: "ez-bar-curl",
+    muscleGroup: "biceps",
+    equipment: "barbell",
+    cue: "Grip the angled part, curl up and lower under control.",
+  },
+  {
+    name: "Dumbbell Curl",
+    musclewiki: "dumbbell-curl",
+    muscleGroup: "biceps",
+    equipment: "dumbbell",
+    cue: "Turn the palms up as you curl, full stretch at the bottom.",
+  },
+  {
+    name: "Hammer Curl",
+    musclewiki: "dumbbell-hammer-curl",
+    muscleGroup: "biceps",
+    equipment: "dumbbell",
+    cue: "Palms facing each other the whole way.",
+  },
+  {
+    name: "Preacher Curl",
+    musclewiki: "dumbbell-preacher-curl",
+    muscleGroup: "biceps",
+    equipment: "dumbbell",
+    cue: "Armpit snug on the pad, don't bounce out of the bottom.",
+  },
+  {
+    name: "Bayesian Cable Curl",
+    musclewiki: "cable-single-arm-bayesian-curl",
+    muscleGroup: "biceps",
+    equipment: "cable",
+    cue: "Face away from the pulley, arm behind the body, curl forward.",
+  },
+
+  // Triceps
+  {
+    name: "Rope Pushdown",
+    musclewiki: "cable-rope-pushdown",
+    muscleGroup: "triceps",
+    equipment: "cable",
+    cue: "Elbows at the sides, spread the rope at the bottom.",
+  },
+  {
+    name: "Bar Pushdown",
+    musclewiki: "cable-bar-pushdown",
+    muscleGroup: "triceps",
+    equipment: "cable",
+    cue: "Lock the elbows in place, push until the arms are straight.",
+  },
+  {
+    name: "Skull Crusher",
+    musclewiki: "barbell-skullcrusher",
+    muscleGroup: "triceps",
+    equipment: "barbell",
+    cue: "Upper arms still, lower the bar toward the forehead.",
+  },
+  {
+    name: "Overhead Dumbbell Extension",
+    musclewiki: "dumbbell-overhead-tricep-extension",
+    muscleGroup: "triceps",
+    equipment: "dumbbell",
+    cue: "Elbows pointing up, lower the dumbbell behind the head.",
+  },
+  {
+    name: "Overhead Cable Extension",
+    musclewiki: "cable-rope-overhead-tricep-extension",
+    muscleGroup: "triceps",
+    equipment: "cable",
+    cue: "Face away from the pulley, extend the rope forward and up.",
+  },
+  {
+    name: "Close-Grip Bench Press",
+    musclewiki: "barbell-close-grip-bench-press",
+    muscleGroup: "triceps",
+    equipment: "barbell",
+    cue: "Hands shoulder-width, elbows tucked, bar to the lower chest.",
+  },
+  {
+    name: "Bench Dips",
+    musclewiki: "bench-dips",
+    muscleGroup: "triceps",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Hands on the bench behind you, lower until the elbows reach 90°.",
+  },
+
+  // Forearms
+  {
+    name: "Wrist Curl",
+    musclewiki: "barbell-wrist-curl",
+    muscleGroup: "forearms",
+    equipment: "barbell",
+    cue: "Forearms on the thighs, let the bar roll to the fingers and curl up.",
+  },
+  {
+    name: "Farmer's Walk",
+    musclewiki: "dumbbell-farmer-walk",
+    muscleGroup: "forearms",
+    equipment: "dumbbell",
+    cue: "Tall posture, short quick steps, crush the handles.",
+  },
+
+  // Quads
+  {
+    name: "Back Squat",
+    musclewiki: "barbell-squat",
+    muscleGroup: "quads",
+    equipment: "barbell",
+    cue: "Brace, knees track over toes, hips to at least parallel.",
+  },
+  {
+    name: "Front Squat",
+    musclewiki: "front-squat",
+    muscleGroup: "quads",
+    equipment: "barbell",
+    cue: "Elbows high, stay upright, sit straight down.",
+  },
+  {
+    name: "Hack Squat",
+    musclewiki: "machine-hack-squat",
+    muscleGroup: "quads",
+    equipment: "machine",
+    cue: "Back flat on the pad, go deep without the hips lifting off.",
+  },
+  {
+    name: "Leg Press",
+    musclewiki: "machine-leg-press",
+    muscleGroup: "quads",
+    equipment: "machine",
+    cue: "Lower until the knees reach about 90°, don't lock out hard.",
+  },
+  {
+    name: "Leg Extension",
+    musclewiki: "machine-leg-extension",
+    muscleGroup: "quads",
+    equipment: "machine",
+    cue: "Knee lined up with the pivot, squeeze at the top.",
+  },
+  {
+    name: "Bulgarian Split Squat",
+    musclewiki: "dumbbell-bulgarian-split-squat",
+    muscleGroup: "quads",
+    equipment: "dumbbell",
+    cue: "Rear foot on the bench, drop the back knee straight down.",
+  },
+  {
+    name: "Goblet Squat",
+    musclewiki: "dumbbell-goblet-squat",
+    muscleGroup: "quads",
+    equipment: "dumbbell",
+    cue: "Hold the dumbbell at the chest, elbows inside the knees.",
+  },
+  {
+    name: "Dumbbell Lunge",
+    musclewiki: "dumbbell-forward-lunge",
+    muscleGroup: "quads",
+    equipment: "dumbbell",
+    cue: "Step long, both knees to about 90°, push back through the front heel.",
+  },
+  {
+    name: "Step-up",
+    musclewiki: "dumbbell-step-up",
+    muscleGroup: "quads",
+    equipment: "dumbbell",
+    cue: "Drive through the whole front foot, don't push off the back leg.",
+  },
+  {
+    name: "Smith Machine Squat",
+    musclewiki: "smith-machine-squat",
+    muscleGroup: "quads",
+    equipment: "machine",
+    cue: "Feet slightly in front of the bar, sit down between the heels.",
+  },
+  {
+    name: "Bodyweight Squat",
+    musclewiki: "bodyweight-squat",
+    muscleGroup: "quads",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Arms forward for balance, hips back and down.",
+  },
+
+  // Hamstrings
+  {
+    name: "Romanian Deadlift",
+    musclewiki: "barbell-romanian-deadlift",
+    muscleGroup: "hamstrings",
+    equipment: "barbell",
+    cue: "Soft knees, push the hips back until the hamstrings stretch.",
+  },
+  {
+    name: "Dumbbell Romanian Deadlift",
+    musclewiki: "dumbbell-romanian-deadlift",
+    muscleGroup: "hamstrings",
+    equipment: "dumbbell",
+    cue: "Dumbbells close to the legs, flat back, hinge at the hips.",
+  },
+  {
+    name: "Seated Leg Curl",
+    musclewiki: "machine-seated-leg-curl",
+    muscleGroup: "hamstrings",
+    equipment: "machine",
+    cue: "Lean forward slightly, curl fully and control the way up.",
+  },
+  {
+    name: "Good Morning",
+    musclewiki: "good-mornings",
+    muscleGroup: "hamstrings",
+    equipment: "barbell",
+    cue: "Bar on the upper back, hinge until the torso is near parallel.",
+  },
+
+  // Glutes
+  {
+    name: "Hip Thrust",
+    musclewiki: "barbell-hip-thrust",
+    muscleGroup: "glutes",
+    equipment: "barbell",
+    cue: "Upper back on the bench, chin tucked, lock out with the glutes.",
+  },
+  {
+    name: "Machine Hip Thrust",
+    musclewiki: "machine-hip-thrust",
+    muscleGroup: "glutes",
+    equipment: "machine",
+    cue: "Ribs down, drive the hips up and pause at the top.",
+  },
+  {
+    name: "Cable Pull-Through",
+    musclewiki: "cable-pull-through",
+    muscleGroup: "glutes",
+    equipment: "cable",
+    cue: "Face away from the pulley, hinge back and snap the hips forward.",
+  },
+  {
+    name: "Kettlebell Swing",
+    musclewiki: "kettlebell-swing",
+    muscleGroup: "glutes",
+    equipment: "kettlebell",
+    cue: "Hike the bell back, then drive the hips through, arms stay loose.",
+  },
+
+  // Calves
+  {
+    name: "Standing Calf Raise",
+    musclewiki: "machine-standing-calf-raises",
+    muscleGroup: "calves",
+    equipment: "machine",
+    cue: "Full stretch at the bottom, pause on the toes at the top.",
+  },
+  {
+    name: "Seated Calf Raise",
+    musclewiki: "dumbbell-seated-calf-raise",
+    muscleGroup: "calves",
+    equipment: "dumbbell",
+    cue: "Weight on the knees, slow reps through the full range.",
+  },
+  {
+    name: "Dumbbell Calf Raise",
+    musclewiki: "dumbbell-calf-raise",
+    muscleGroup: "calves",
+    equipment: "dumbbell",
+    cue: "Stand on a step, lower the heels below it, rise high.",
+  },
+
+  // Core
+  {
+    name: "Crunch",
+    musclewiki: "crunches",
+    muscleGroup: "core",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "Curl the ribs toward the hips, lower back stays down.",
+  },
+  {
+    name: "Hanging Knee Raise",
+    musclewiki: "hanging-knee-raises",
+    muscleGroup: "core",
+    equipment: "bodyweight",
+    isBodyweight: true,
+    cue: "No swinging, tilt the pelvis up as the knees rise.",
+  },
+  {
+    name: "Cable Crunch",
+    musclewiki: "cable-rope-kneeling-crunch",
+    muscleGroup: "core",
+    equipment: "cable",
+    cue: "Kneel, hips still, crunch the elbows toward the knees.",
+  },
+];

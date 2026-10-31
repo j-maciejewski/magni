@@ -1,3 +1,5 @@
+import { ExerciseLibrary } from "@/components/app";
+
 export default function () {
-  return <h1 className="text-2xl font-semibold">Exercises</h1>;
+  return <ExerciseLibrary />;
 }

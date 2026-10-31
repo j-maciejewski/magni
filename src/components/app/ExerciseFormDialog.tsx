@@ -1,0 +1,240 @@
+"use client";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+
+import {
+  Button,
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+  Form,
+  FormControl,
+  FormDescription,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Switch,
+  Textarea,
+} from "@/components/ui";
+import {
+  EQUIPMENT,
+  EQUIPMENT_LABELS,
+  type ExerciseFormValues,
+  exerciseFormSchema,
+  MUSCLE_GROUP_LABELS,
+  MUSCLE_GROUPS,
+} from "@/constants";
+import { api, type RouterOutputs } from "@/trpc/react";
+
+type Exercise = RouterOutputs["exercise"]["list"][number];
+
+const emptyValues: ExerciseFormValues = {
+  name: "",
+  muscleGroup: "chest",
+  equipment: "barbell",
+  isBodyweight: false,
+  musclewikiUrl: "",
+  cue: "",
+};
+
+interface ExerciseFormDialogProps {
+  /** Edits this exercise; creates a new one when omitted */
+  exercise?: Exercise;
+  onSaved?: (exercise: Exercise) => void;
+  children: React.ReactNode;
+}
+
+export function ExerciseFormDialog({
+  exercise,
+  onSaved,
+  children,
+}: ExerciseFormDialogProps) {
+  const [open, setOpen] = useState(false);
+  const utils = api.useUtils();
+
+  const form = useForm<ExerciseFormValues>({
+    resolver: zodResolver(exerciseFormSchema),
+    defaultValues: exercise
+      ? {
+          name: exercise.name,
+          muscleGroup: exercise.muscleGroup,
+          equipment: exercise.equipment,
+          isBodyweight: exercise.isBodyweight,
+          musclewikiUrl: exercise.musclewikiUrl ?? "",
+          cue: exercise.cue ?? "",
+        }
+      : emptyValues,
+  });
+
+  const onSuccess = (saved: Exercise) => {
+    void utils.exercise.invalidate();
+    toast.success(exercise ? "Exercise updated" : "Exercise added");
+    setOpen(false);
+    if (!exercise) form.reset(emptyValues);
+    onSaved?.(saved);
+  };
+
+  const create = api.exercise.create.useMutation({ onSuccess });
+  const update = api.exercise.update.useMutation({ onSuccess });
+  const isPending = create.isPending || update.isPending;
+
+  const onSubmit = (values: ExerciseFormValues) =>
+    exercise
+      ? update.mutate({ ...values, id: exercise.id })
+      : create.mutate(values);
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{children}</DialogTrigger>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>
+            {exercise ? "Edit exercise" : "New exercise"}
+          </DialogTitle>
+        </DialogHeader>
+        <Form {...form}>
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex flex-col gap-4"
+          >
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Name</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Incline Smith Press" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <div className="grid grid-cols-2 gap-3">
+              <FormField
+                control={form.control}
+                name="muscleGroup"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Muscle group</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {MUSCLE_GROUPS.map((group) => (
+                          <SelectItem key={group} value={group}>
+                            {MUSCLE_GROUP_LABELS[group]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="equipment"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Equipment</FormLabel>
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <FormControl>
+                        <SelectTrigger className="w-full">
+                          <SelectValue />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {EQUIPMENT.map((equipment) => (
+                          <SelectItem key={equipment} value={equipment}>
+                            {EQUIPMENT_LABELS[equipment]}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  </FormItem>
+                )}
+              />
+            </div>
+            <FormField
+              control={form.control}
+              name="isBodyweight"
+              render={({ field }) => (
+                <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
+                  <div className="flex flex-col gap-1">
+                    <FormLabel>Bodyweight exercise</FormLabel>
+                    <FormDescription>
+                      Weight is logged as added weight, 0 kg means bodyweight
+                      only.
+                    </FormDescription>
+                  </div>
+                  <FormControl>
+                    <Switch
+                      checked={field.value}
+                      onCheckedChange={field.onChange}
+                    />
+                  </FormControl>
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="musclewikiUrl"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Tutorial link</FormLabel>
+                  <FormControl>
+                    <Input
+                      type="url"
+                      inputMode="url"
+                      placeholder="https://musclewiki.com/exercise/…"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="cue"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Form cue</FormLabel>
+                  <FormControl>
+                    <Textarea
+                      rows={2}
+                      placeholder="Elbows tucked, pause at the bottom"
+                      {...field}
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <DialogFooter>
+              <Button type="submit" disabled={isPending}>
+                {exercise ? "Save" : "Add exercise"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </Form>
+      </DialogContent>
+    </Dialog>
+  );
+}
