@@ -146,7 +146,7 @@ export function fromWorkout(
       note: e.note ?? "",
       sets: e.sets.map((s) => ({
         id: s.id,
-        weightKg: String(s.weightKg),
+        weightKg: String(s.weightKg).replace(".", ","),
         reps: String(s.reps),
       })),
     })),

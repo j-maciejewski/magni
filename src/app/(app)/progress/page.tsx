@@ -1,3 +1,11 @@
+import { Suspense } from "react";
+
+import { ProgressView } from "@/components/app";
+
 export default function () {
-  return <h1 className="text-2xl font-semibold">Progress</h1>;
+  return (
+    <Suspense>
+      <ProgressView />
+    </Suspense>
+  );
 }

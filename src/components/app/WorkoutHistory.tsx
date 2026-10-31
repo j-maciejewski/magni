@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { Button, Skeleton } from "@/components/ui";
 import { getHistoryWorkoutPath, Path } from "@/config";
-import { formatDate, formatDuration, formatTime } from "@/lib/utils";
+import { formatDate, formatDuration, formatKg, formatTime } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
 export function WorkoutHistory() {
@@ -66,7 +66,7 @@ export function WorkoutHistory() {
                         .join(", ")}
                     </p>
                     <span className="text-muted-foreground text-xs tabular-nums">
-                      {Math.round(volume).toLocaleString("de-DE")} kg volume
+                      {formatKg(Math.round(volume))} volume
                     </span>
                   </div>
                   <ChevronRightIcon className="text-muted-foreground size-4" />

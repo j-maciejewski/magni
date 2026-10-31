@@ -6,6 +6,8 @@ export { ExerciseFilters } from "./ExerciseFilters";
 export { ExerciseFormDialog } from "./ExerciseFormDialog";
 export { ExerciseLibrary } from "./ExerciseLibrary";
 export { ExercisePicker } from "./ExercisePicker";
+export { ProgressChart } from "./ProgressChart";
+export { ProgressView } from "./ProgressView";
 export { SortableList } from "./SortableList";
 export { TabBar } from "./TabBar";
 export { TutorialCard } from "./TutorialCard";

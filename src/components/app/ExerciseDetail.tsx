@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  ChartLineIcon,
+  PencilIcon,
+  Trash2Icon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
@@ -18,7 +23,7 @@ import {
   Button,
   Skeleton,
 } from "@/components/ui";
-import { Path } from "@/config";
+import { getExerciseProgressPath, Path } from "@/config";
 import { api } from "@/trpc/react";
 
 import { ExerciseFormDialog } from "./ExerciseFormDialog";
@@ -104,6 +109,12 @@ export function ExerciseDetail({ id }: { id: string }) {
             )}
           </div>
           <TutorialCard exercise={exercise} />
+          <Button asChild variant="secondary">
+            <Link href={getExerciseProgressPath(exercise.id)}>
+              <ChartLineIcon />
+              View progress
+            </Link>
+          </Button>
         </>
       )}
     </div>

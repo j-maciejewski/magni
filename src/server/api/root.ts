@@ -1,6 +1,7 @@
 import { createCallerFactory, createTRPCRouter } from "@/server/api/trpc";
 
 import { exerciseRouter } from "./routers/exercise";
+import { progressRouter } from "./routers/progress";
 import { workoutRouter } from "./routers/workout";
 
 /**
@@ -10,6 +11,7 @@ import { workoutRouter } from "./routers/workout";
  */
 export const appRouter = createTRPCRouter({
   exercise: exerciseRouter,
+  progress: progressRouter,
   workout: workoutRouter,
 });
 

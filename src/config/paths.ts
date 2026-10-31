@@ -15,3 +15,6 @@ export enum Path {
 export const getHistoryWorkoutPath = (id: string) => `${Path.HISTORY}/${id}`;
 
 export const getExercisePath = (id: string) => `${Path.EXERCISES}/${id}`;
+
+export const getExerciseProgressPath = (id: string) =>
+  `${Path.PROGRESS}?exercise=${id}`;

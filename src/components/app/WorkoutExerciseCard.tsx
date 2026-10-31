@@ -23,7 +23,7 @@ import {
   SheetTitle,
   Textarea,
 } from "@/components/ui";
-import { formatDate, formatKg } from "@/lib/utils";
+import { formatDate, formatKg, formatNumber } from "@/lib/utils";
 import {
   createDraftSet,
   type DraftExercise,
@@ -160,7 +160,9 @@ export function WorkoutExerciseCard({
                 onChange={(event) =>
                   updateSet(s.id, { weightKg: event.target.value })
                 }
-                placeholder={placeholder ? String(placeholder.weightKg) : "0"}
+                placeholder={
+                  placeholder ? formatNumber(placeholder.weightKg) : "0"
+                }
                 className="h-10 text-center tabular-nums"
               />
               <Input

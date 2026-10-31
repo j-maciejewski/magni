@@ -27,9 +27,18 @@ export function formatTime(date: Date) {
   return timeFormatter.format(date);
 }
 
-/** 82.5 kg, trailing zeros dropped */
+const numberFormatter = new Intl.NumberFormat("de-DE", {
+  maximumFractionDigits: 2,
+});
+
+/** 1.250,5 with a decimal comma, matching what the keypad types */
+export function formatNumber(value: number) {
+  return numberFormatter.format(value);
+}
+
+/** 82,5 kg */
 export function formatKg(kg: number) {
-  return `${Number(kg.toFixed(2))} kg`;
+  return `${formatNumber(kg)} kg`;
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
