@@ -24,7 +24,7 @@ export function TabBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(calc(env(safe-area-inset-bottom)-1rem),0.75rem)]">
       <ul className="bg-card/85 pointer-events-auto mx-auto grid max-w-md grid-cols-4 rounded-2xl border p-1.5 shadow-[0_8px_32px_-8px_oklch(0_0_0/0.6)] backdrop-blur-lg">
         {tabs.map(({ href, label, icon: Icon }) => {
           const isActive =
