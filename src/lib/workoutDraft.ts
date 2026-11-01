@@ -17,6 +17,8 @@ export interface DraftSet {
   /** Cardio only, typed as minutes or "mm:ss" */
   duration: string;
   distanceKm: string;
+  /** Ticked off in the editor; drafts from before this leave it out */
+  done?: boolean;
 }
 
 export interface DraftExercise {
@@ -94,7 +96,7 @@ export function parseDuration(value: string) {
   return rest.reduce((total, n) => total * 60 + n, first!);
 }
 
-const isBlank = (s: DraftSet, cardio: boolean) =>
+export const isBlank = (s: DraftSet, cardio: boolean) =>
   cardio
     ? s.duration.trim() === "" && s.distanceKm.trim() === ""
     : s.weightKg.trim() === "" && s.reps.trim() === "";
@@ -235,6 +237,7 @@ export function fromWorkout(
           s.durationSeconds === null ? "" : formatClock(s.durationSeconds),
         distanceKm:
           s.distanceKm === null ? "" : String(s.distanceKm).replace(".", ","),
+        done: true,
       })),
     })),
   };
