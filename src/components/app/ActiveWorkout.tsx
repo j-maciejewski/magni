@@ -25,7 +25,7 @@ import {
   Button,
 } from "@/components/ui";
 import { getHistoryWorkoutPath } from "@/config";
-import { useOnline, useWorkoutDraft } from "@/hooks";
+import { useOnline, useWakeLock, useWorkoutDraft } from "@/hooks";
 import { formatClock, formatDate, formatKg, formatTime } from "@/lib/utils";
 import {
   createDraft,
@@ -41,6 +41,7 @@ import { WorkoutEditor } from "./WorkoutEditor";
 export function ActiveWorkout() {
   const [draft, setDraft] = useWorkoutDraft();
   const isOnline = useOnline();
+  useWakeLock(Boolean(draft && !draft.finishedAt));
 
   if (!draft) {
     return (
