@@ -15,7 +15,9 @@ import { ExerciseImage } from "./ExerciseImage";
 
 export function ExerciseLibrary() {
   const { data: exercises, isPending } = api.exercise.list.useQuery();
-  const { filtered, filterProps } = useExerciseFilter(exercises);
+  const { filtered, filterProps } = useExerciseFilter(exercises, {
+    persistKey: "gym-log:exercises:muscle-group",
+  });
 
   return (
     <div className="flex flex-col gap-4">
