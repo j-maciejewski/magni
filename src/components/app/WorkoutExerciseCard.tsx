@@ -23,7 +23,13 @@ import {
   SheetTitle,
   Textarea,
 } from "@/components/ui";
-import { formatDate, formatKg, formatNumber } from "@/lib/utils";
+import {
+  formatClock,
+  formatDate,
+  formatKg,
+  formatKm,
+  formatNumber,
+} from "@/lib/utils";
 import {
   createDraftSet,
   type DraftExercise,
@@ -59,6 +65,7 @@ export function WorkoutExerciseCard({
 }: WorkoutExerciseCardProps) {
   const [showNote, setShowNote] = useState(!!value.note);
   const [showTutorial, setShowTutorial] = useState(false);
+  const cardio = !!value.cardio;
 
   const updateSet = (id: string, patch: Partial<DraftSet>) =>
     onChange({
@@ -86,7 +93,7 @@ export function WorkoutExerciseCard({
           {last && (
             <p className="text-muted-foreground truncate text-xs">
               Last time ({formatDate(last.startedAt)}):{" "}
-              {formatLastSets(last.sets)}
+              {cardio ? formatLastCardio(last.sets) : formatLastSets(last.sets)}
             </p>
           )}
         </div>
@@ -132,8 +139,17 @@ export function WorkoutExerciseCard({
       <div className="text-muted-foreground grid grid-cols-[2rem_1.5rem_1fr_1fr_2.25rem] items-center gap-x-2 px-1 pb-1 text-xs">
         <span />
         <span className="text-center">#</span>
-        <span>{exercise?.isBodyweight ? "+kg" : "kg"}</span>
-        <span>Reps</span>
+        {cardio ? (
+          <>
+            <span>Time</span>
+            <span>km</span>
+          </>
+        ) : (
+          <>
+            <span>{exercise?.isBodyweight ? "+kg" : "kg"}</span>
+            <span>Reps</span>
+          </>
+        )}
         <span />
       </div>
 
@@ -142,7 +158,7 @@ export function WorkoutExerciseCard({
         onReorder={(sets) => onChange({ ...value, sets })}
         className="flex flex-col"
         renderItem={(s, index, setHandle) => {
-          const issue = getSetIssue(s);
+          const issue = getSetIssue(s, cardio);
           const placeholder = last?.sets[index] ?? last?.sets.at(-1);
 
           return (
@@ -151,32 +167,71 @@ export function WorkoutExerciseCard({
               <span className="text-muted-foreground text-center text-sm tabular-nums">
                 {index + 1}
               </span>
-              <Input
-                inputMode="decimal"
-                enterKeyHint="next"
-                aria-label={`Set ${index + 1} weight in kg`}
-                aria-invalid={issue === "weight"}
-                value={s.weightKg}
-                onChange={(event) =>
-                  updateSet(s.id, { weightKg: event.target.value })
-                }
-                placeholder={
-                  placeholder ? formatNumber(placeholder.weightKg) : "0"
-                }
-                className="h-10 text-center tabular-nums"
-              />
-              <Input
-                inputMode="numeric"
-                enterKeyHint="done"
-                aria-label={`Set ${index + 1} reps`}
-                aria-invalid={issue === "reps"}
-                value={s.reps}
-                onChange={(event) =>
-                  updateSet(s.id, { reps: event.target.value })
-                }
-                placeholder={placeholder ? String(placeholder.reps) : "0"}
-                className="h-10 text-center tabular-nums"
-              />
+              {cardio ? (
+                <>
+                  <Input
+                    inputMode="decimal"
+                    enterKeyHint="next"
+                    aria-label={`Set ${index + 1} time in minutes or mm:ss`}
+                    aria-invalid={issue === "duration"}
+                    value={s.duration}
+                    onChange={(event) =>
+                      updateSet(s.id, { duration: event.target.value })
+                    }
+                    placeholder={
+                      placeholder?.durationSeconds
+                        ? formatClock(placeholder.durationSeconds)
+                        : "min"
+                    }
+                    className="h-10 text-center tabular-nums"
+                  />
+                  <Input
+                    inputMode="decimal"
+                    enterKeyHint="done"
+                    aria-label={`Set ${index + 1} distance in km`}
+                    aria-invalid={issue === "distance"}
+                    value={s.distanceKm}
+                    onChange={(event) =>
+                      updateSet(s.id, { distanceKm: event.target.value })
+                    }
+                    placeholder={
+                      placeholder?.distanceKm
+                        ? formatNumber(placeholder.distanceKm)
+                        : "–"
+                    }
+                    className="h-10 text-center tabular-nums"
+                  />
+                </>
+              ) : (
+                <>
+                  <Input
+                    inputMode="decimal"
+                    enterKeyHint="next"
+                    aria-label={`Set ${index + 1} weight in kg`}
+                    aria-invalid={issue === "weight"}
+                    value={s.weightKg}
+                    onChange={(event) =>
+                      updateSet(s.id, { weightKg: event.target.value })
+                    }
+                    placeholder={
+                      placeholder ? formatNumber(placeholder.weightKg) : "0"
+                    }
+                    className="h-10 text-center tabular-nums"
+                  />
+                  <Input
+                    inputMode="numeric"
+                    enterKeyHint="done"
+                    aria-label={`Set ${index + 1} reps`}
+                    aria-invalid={issue === "reps"}
+                    value={s.reps}
+                    onChange={(event) =>
+                      updateSet(s.id, { reps: event.target.value })
+                    }
+                    placeholder={placeholder ? String(placeholder.reps) : "0"}
+                    className="h-10 text-center tabular-nums"
+                  />
+                </>
+              )}
               <Button
                 variant="ghost"
                 size="icon"
@@ -211,6 +266,22 @@ export function WorkoutExerciseCard({
       )}
     </section>
   );
+}
+
+/** "30:00 · 5 km, 10:00" */
+function formatLastCardio(
+  sets: { durationSeconds: number | null; distanceKm: number | null }[],
+) {
+  return sets
+    .map((s) =>
+      [
+        s.durationSeconds !== null && formatClock(s.durationSeconds),
+        s.distanceKm && formatKm(s.distanceKm),
+      ]
+        .filter(Boolean)
+        .join(" · "),
+    )
+    .join(", ");
 }
 
 /** "80 kg × 5, 5, 4" or "60 kg × 8, 70 kg × 6" when weights differ */

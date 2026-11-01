@@ -1,4 +1,12 @@
-import { MAX_REPS, MAX_WEIGHT_KG, type WorkoutSaveInput } from "@/constants";
+import {
+  isCardio,
+  MAX_DISTANCE_KM,
+  MAX_DURATION_SECONDS,
+  MAX_REPS,
+  MAX_WEIGHT_KG,
+  type WorkoutSaveInput,
+} from "@/constants";
+import { formatClock } from "@/lib/utils";
 import type { RouterOutputs } from "@/trpc/react";
 
 /** Inputs stay strings while typing so "82," or "" don't get coerced */
@@ -6,11 +14,16 @@ export interface DraftSet {
   id: string;
   weightKg: string;
   reps: string;
+  /** Cardio only, typed as minutes or "mm:ss" */
+  duration: string;
+  distanceKm: string;
 }
 
 export interface DraftExercise {
   id: string;
   exerciseId: string;
+  /** Picks which set fields apply; drafts from before cardio leave it out */
+  cardio?: boolean;
   note: string;
   sets: DraftSet[];
 }
@@ -37,11 +50,17 @@ export const createDraftSet = (from?: DraftSet): DraftSet => ({
   id: crypto.randomUUID(),
   weightKg: from?.weightKg ?? "",
   reps: from?.reps ?? "",
+  duration: from?.duration ?? "",
+  distanceKm: from?.distanceKm ?? "",
 });
 
-export const createDraftExercise = (exerciseId: string): DraftExercise => ({
+export const createDraftExercise = (
+  exerciseId: string,
+  cardio: boolean,
+): DraftExercise => ({
   id: crypto.randomUUID(),
   exerciseId,
+  cardio,
   note: "",
   sets: [createDraftSet()],
 });
@@ -54,14 +73,67 @@ export function parseDecimal(value: string) {
   return Number.isFinite(number) ? number : Number.NaN;
 }
 
-const isBlank = (s: DraftSet) =>
-  s.weightKg.trim() === "" && s.reps.trim() === "";
+/** Minutes ("30", "12,5"), "mm:ss" or "h:mm:ss", in whole seconds */
+export function parseDuration(value: string) {
+  const trimmed = value.trim();
+  if (trimmed === "") return null;
 
-export type SetIssue = "weight" | "reps";
+  if (!trimmed.includes(":")) {
+    const minutes = parseDecimal(trimmed);
+    return minutes === null ? null : Math.round(minutes * 60);
+  }
+
+  const parts = trimmed.split(":");
+  if (parts.length > 3 || parts.some((p) => !/^\d+$/.test(p))) {
+    return Number.NaN;
+  }
+
+  const [first, ...rest] = parts.map(Number);
+  if (rest.some((n) => n >= 60)) return Number.NaN;
+
+  return rest.reduce((total, n) => total * 60 + n, first!);
+}
+
+const isBlank = (s: DraftSet, cardio: boolean) =>
+  cardio
+    ? s.duration.trim() === "" && s.distanceKm.trim() === ""
+    : s.weightKg.trim() === "" && s.reps.trim() === "";
+
+export type SetIssue = "weight" | "reps" | "duration" | "distance";
+
+const hasAtMostTwoDecimals = (n: number) =>
+  Math.abs(n * 100 - Math.round(n * 100)) <= 1e-6;
+
+function getCardioSetIssue(s: DraftSet): SetIssue | null {
+  const durationSeconds = parseDuration(s.duration);
+  const distanceKm = parseDecimal(s.distanceKm);
+
+  if (
+    durationSeconds === null ||
+    Number.isNaN(durationSeconds) ||
+    durationSeconds < 1 ||
+    durationSeconds > MAX_DURATION_SECONDS
+  ) {
+    return "duration";
+  }
+
+  if (
+    distanceKm !== null &&
+    (Number.isNaN(distanceKm) ||
+      distanceKm < 0 ||
+      distanceKm > MAX_DISTANCE_KM ||
+      !hasAtMostTwoDecimals(distanceKm))
+  ) {
+    return "distance";
+  }
+
+  return null;
+}
 
 /** Why a set can't be saved, or null when it's fine or left blank */
-export function getSetIssue(s: DraftSet): SetIssue | null {
-  if (isBlank(s)) return null;
+export function getSetIssue(s: DraftSet, cardio: boolean): SetIssue | null {
+  if (isBlank(s, cardio)) return null;
+  if (cardio) return getCardioSetIssue(s);
 
   const weightKg = parseDecimal(s.weightKg);
   const reps = parseDecimal(s.reps);
@@ -71,7 +143,7 @@ export function getSetIssue(s: DraftSet): SetIssue | null {
     Number.isNaN(weightKg) ||
     weightKg < 0 ||
     weightKg > MAX_WEIGHT_KG ||
-    Math.abs(weightKg * 100 - Math.round(weightKg * 100)) > 1e-6
+    !hasAtMostTwoDecimals(weightKg)
   ) {
     return "weight";
   }
@@ -97,7 +169,9 @@ export function toSaveInput(
   draft: WorkoutDraft,
   finishedAt: Date,
 ): { input: WorkoutSaveInput } | { error: string } {
-  if (draft.exercises.some((e) => e.sets.some(getSetIssue))) {
+  if (
+    draft.exercises.some((e) => e.sets.some((s) => getSetIssue(s, !!e.cardio)))
+  ) {
     return { error: "Fix the highlighted sets first" };
   }
 
@@ -107,12 +181,20 @@ export function toSaveInput(
       exerciseId: e.exerciseId,
       note: e.note,
       sets: e.sets
-        .filter((s) => !isBlank(s))
-        .map((s) => ({
-          id: s.id,
-          weightKg: parseDecimal(s.weightKg)!,
-          reps: parseDecimal(s.reps)!,
-        })),
+        .filter((s) => !isBlank(s, !!e.cardio))
+        .map((s) =>
+          e.cardio
+            ? {
+                id: s.id,
+                durationSeconds: parseDuration(s.duration)!,
+                distanceKm: parseDecimal(s.distanceKm),
+              }
+            : {
+                id: s.id,
+                weightKg: parseDecimal(s.weightKg)!,
+                reps: parseDecimal(s.reps)!,
+              },
+        ),
     }))
     .filter((e) => e.sets.length > 0);
 
@@ -143,11 +225,16 @@ export function fromWorkout(
     exercises: workout.exercises.map((e) => ({
       id: e.id,
       exerciseId: e.exerciseId,
+      cardio: isCardio(e.exercise.muscleGroup),
       note: e.note ?? "",
       sets: e.sets.map((s) => ({
         id: s.id,
         weightKg: String(s.weightKg).replace(".", ","),
         reps: String(s.reps),
+        duration:
+          s.durationSeconds === null ? "" : formatClock(s.durationSeconds),
+        distanceKm:
+          s.distanceKm === null ? "" : String(s.distanceKm).replace(".", ","),
       })),
     })),
   };

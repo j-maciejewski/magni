@@ -11,6 +11,7 @@ export const MUSCLE_GROUPS = [
   "calves",
   "core",
   "full_body",
+  "cardio",
 ] as const;
 export type MuscleGroup = (typeof MUSCLE_GROUPS)[number];
 
@@ -39,7 +40,11 @@ export const MUSCLE_GROUP_LABELS: Record<MuscleGroup, string> = {
   calves: "Calves",
   core: "Core",
   full_body: "Full body",
+  cardio: "Cardio",
 };
+
+/** Cardio is logged as time and distance instead of weight × reps */
+export const isCardio = (muscleGroup: MuscleGroup) => muscleGroup === "cardio";
 
 export const EQUIPMENT_LABELS: Record<Equipment, string> = {
   barbell: "Barbell",

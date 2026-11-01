@@ -4,12 +4,19 @@ type SeedExercise = Pick<
   typeof exercise.$inferInsert,
   "name" | "muscleGroup" | "equipment" | "cue"
 > & {
-  /** Also the `exercise.slug`, so reseeding updates rows in place */
-  musclewiki: string;
   /** Folder id in free-exercise-db, the first frame is used as the image */
   image: string;
   isBodyweight?: boolean;
-};
+} & (
+    | {
+        /** Also the `exercise.slug`, so reseeding updates rows in place */
+        musclewiki: string;
+      }
+    | {
+        /** For exercises without a checked MuscleWiki page */
+        slug: string;
+      }
+  );
 
 export const MUSCLEWIKI_EXERCISE_URL = "https://musclewiki.com/exercise/";
 
@@ -616,5 +623,95 @@ export const seedExercises: SeedExercise[] = [
     muscleGroup: "core",
     equipment: "cable",
     cue: "Kneel, hips still, crunch the elbows toward the knees.",
+  },
+
+  // Cardio
+  {
+    name: "Treadmill Run",
+    slug: "treadmill-run",
+    image: "Running_Treadmill",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Tall posture, short quick steps landing under the hips, hands off the rails.",
+  },
+  {
+    name: "Incline Treadmill Walk",
+    slug: "treadmill-incline-walk",
+    image: "Walking_Treadmill",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Set the incline, stand upright and swing the arms instead of holding on.",
+  },
+  {
+    name: "Outdoor Run",
+    slug: "outdoor-run",
+    image: "Trail_Running_Walking",
+    muscleGroup: "cardio",
+    equipment: "other",
+    cue: "Start easy enough to hold a conversation, relaxed shoulders and hands.",
+  },
+  {
+    name: "Stationary Bike",
+    slug: "stationary-bike",
+    image: "Bicycling_Stationary",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Seat at hip height, slight knee bend at the bottom of the pedal stroke.",
+  },
+  {
+    name: "Recumbent Bike",
+    slug: "recumbent-bike",
+    image: "Recumbent_Bike",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Back against the pad, push through the whole foot, knees track straight.",
+  },
+  {
+    name: "Outdoor Cycling",
+    slug: "outdoor-cycling",
+    image: "Bicycling",
+    muscleGroup: "cardio",
+    equipment: "other",
+    cue: "Steady cadence around 80–90 rpm, shift gears instead of grinding.",
+  },
+  {
+    name: "Rowing Machine",
+    slug: "rowing-machine",
+    image: "Rowing_Stationary",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Legs, then lean back, then arms; reverse that order on the way in.",
+  },
+  {
+    name: "Elliptical",
+    slug: "elliptical",
+    image: "Elliptical_Trainer",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Stay upright, push through the heels and let the arms drive the handles.",
+  },
+  {
+    name: "Stair Climber",
+    slug: "stair-climber",
+    image: "Stairmaster",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Whole foot on each step, light grip on the rails, don't lean on them.",
+  },
+  {
+    name: "Jump Rope",
+    slug: "jump-rope",
+    image: "Rope_Jumping",
+    muscleGroup: "cardio",
+    equipment: "other",
+    cue: "Small hops on the balls of the feet, turn the rope from the wrists.",
+  },
+  {
+    name: "Sled Push",
+    slug: "sled-push",
+    image: "Prowler_Sprint",
+    muscleGroup: "cardio",
+    equipment: "other",
+    cue: "Arms locked, low body angle, drive with short powerful steps.",
   },
 ];

@@ -22,19 +22,20 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { getHistoryWorkoutPath, Path } from "@/config";
-import { MUSCLE_GROUP_LABELS } from "@/constants";
+import { isCardio, MUSCLE_GROUP_LABELS } from "@/constants";
 import {
+  CARDIO_METRICS,
   MAX_COMPARED_EXERCISES,
   METRIC_DESCRIPTIONS,
   METRIC_LABELS,
   METRIC_UNITS,
-  METRICS,
   type Metric,
   RANGES,
   type RangeKey,
   SERIES_COLORS,
+  STRENGTH_METRICS,
 } from "@/lib/metrics";
-import { cn, formatDate, formatKg } from "@/lib/utils";
+import { cn, formatDate, formatKg, formatKm, formatNumber } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
 import { type ChartSeries, ProgressChart } from "./ProgressChart";
@@ -72,13 +73,21 @@ export function ProgressView() {
     return exercise ? [{ ...exercise, color: SERIES_COLORS[s.slot]! }] : [];
   });
 
+  // Only exercises of the same kind can be compared, so the first decides
+  const cardio =
+    !!selectedExercises[0] && isCardio(selectedExercises[0].muscleGroup);
+  const metrics: readonly Metric[] = cardio ? CARDIO_METRICS : STRENGTH_METRICS;
+
   // Bodyweight lifts default to reps; added weight alone says little
   const metric: Metric =
-    metricChoice ??
-    (selectedExercises.every((e) => e.isBodyweight) &&
-    selectedExercises.length > 0
-      ? "maxReps"
-      : "e1rm");
+    metricChoice && metrics.includes(metricChoice)
+      ? metricChoice
+      : cardio
+        ? "duration"
+        : selectedExercises.every((e) => e.isBodyweight) &&
+            selectedExercises.length > 0
+          ? "maxReps"
+          : "e1rm";
 
   const from = useMemo(() => {
     const months = RANGES.find((r) => r.key === range)?.months;
@@ -95,8 +104,18 @@ export function ProgressView() {
   );
 
   const unit = METRIC_UNITS[metric];
-  const formatValue = (value: number) =>
-    unit === "kg" ? formatKg(Math.round(value * 10) / 10) : `${value} reps`;
+  const formatValue = (value: number) => {
+    switch (unit) {
+      case "kg":
+        return formatKg(Math.round(value * 10) / 10);
+      case "km":
+        return formatKm(Math.round(value * 100) / 100);
+      case "min":
+        return `${formatNumber(Math.round(value * 10) / 10)} min`;
+      case "reps":
+        return `${value} reps`;
+    }
+  };
 
   const series: ChartSeries[] = selectedExercises.map((e) => ({
     id: e.id,
@@ -222,7 +241,12 @@ export function ProgressView() {
               </SheetHeader>
               <ul className="flex-1 divide-y overflow-y-auto border-t">
                 {logged
-                  .filter((e) => !selected.some((s) => s.id === e.id))
+                  .filter(
+                    (e) =>
+                      !selected.some((s) => s.id === e.id) &&
+                      (!selectedExercises.length ||
+                        isCardio(e.muscleGroup) === cardio),
+                  )
                   .map((e) => (
                     <li key={e.id}>
                       <button
@@ -252,7 +276,7 @@ export function ProgressView() {
           label="Metric"
           value={metric}
           onChange={setMetricChoice}
-          options={METRICS.map((m) => ({ value: m, label: METRIC_LABELS[m] }))}
+          options={metrics.map((m) => ({ value: m, label: METRIC_LABELS[m] }))}
         />
         <p className="text-muted-foreground text-xs">
           {METRIC_DESCRIPTIONS[metric]}

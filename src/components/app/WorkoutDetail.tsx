@@ -20,7 +20,16 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { getExercisePath, Path } from "@/config";
-import { formatDate, formatDuration, formatKg, formatTime } from "@/lib/utils";
+import { isCardio } from "@/constants";
+import {
+  formatClock,
+  formatDate,
+  formatDuration,
+  formatKg,
+  formatKm,
+  formatPace,
+  formatTime,
+} from "@/lib/utils";
 import {
   fromWorkout,
   toSaveInput,
@@ -191,14 +200,28 @@ export function WorkoutDetail({ id }: { id: string }) {
                 <span className="text-muted-foreground w-5 text-sm">
                   {index + 1}
                 </span>
-                <span className="flex-1">
-                  {e.exercise.isBodyweight
-                    ? set.weightKg > 0
-                      ? `BW + ${formatKg(set.weightKg)}`
-                      : "Bodyweight"
-                    : formatKg(set.weightKg)}
-                </span>
-                <span>× {set.reps}</span>
+                {isCardio(e.exercise.muscleGroup) ? (
+                  <>
+                    <span className="flex-1">
+                      {formatClock(set.durationSeconds ?? 0)}
+                      {set.distanceKm ? ` · ${formatKm(set.distanceKm)}` : ""}
+                    </span>
+                    <span className="text-muted-foreground text-sm">
+                      {formatPace(set.durationSeconds ?? 0, set.distanceKm)}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="flex-1">
+                      {e.exercise.isBodyweight
+                        ? set.weightKg > 0
+                          ? `BW + ${formatKg(set.weightKg)}`
+                          : "Bodyweight"
+                        : formatKg(set.weightKg)}
+                    </span>
+                    <span>× {set.reps}</span>
+                  </>
+                )}
               </li>
             ))}
           </ol>

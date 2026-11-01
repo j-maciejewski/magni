@@ -42,6 +42,12 @@ export function WorkoutHistory() {
                 sum + e.sets.reduce((s, set) => s + set.weightKg * set.reps, 0),
               0,
             );
+            const cardioSeconds = workout.exercises.reduce(
+              (sum, e) =>
+                sum +
+                e.sets.reduce((s, set) => s + (set.durationSeconds ?? 0), 0),
+              0,
+            );
 
             return (
               <li key={workout.id}>
@@ -66,7 +72,13 @@ export function WorkoutHistory() {
                         .join(", ")}
                     </p>
                     <span className="text-muted-foreground text-xs tabular-nums">
-                      {formatKg(Math.round(volume))} volume
+                      {[
+                        volume > 0 && `${formatKg(Math.round(volume))} volume`,
+                        cardioSeconds > 0 &&
+                          `${Math.round(cardioSeconds / 60)} min cardio`,
+                      ]
+                        .filter(Boolean)
+                        .join(" · ")}
                     </span>
                   </div>
                   <ChevronRightIcon className="text-muted-foreground size-4" />

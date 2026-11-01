@@ -169,13 +169,22 @@ export const set = pgTable(
       .notNull()
       .references(() => workoutExercise.id, { onDelete: "cascade" }),
     position: integer("position").notNull(),
-    /** Added weight for bodyweight exercises */
+    /** Added weight for bodyweight exercises, 0 for cardio */
     weightKg: numeric("weight_kg", {
       precision: 6,
       scale: 2,
       mode: "number",
     }).notNull(),
+    /** 0 for cardio */
     reps: integer("reps").notNull(),
+    /** Only cardio sets have one */
+    durationSeconds: integer("duration_seconds"),
+    /** Optional on cardio sets, null otherwise */
+    distanceKm: numeric("distance_km", {
+      precision: 6,
+      scale: 2,
+      mode: "number",
+    }),
   },
   (t) => [index("set_workout_exercise_idx").on(t.workoutExerciseId)],
 );

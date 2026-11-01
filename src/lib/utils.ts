@@ -58,3 +58,25 @@ export function formatDuration(from: Date, to: Date) {
 
   return hours > 0 ? `${hours} h ${pad(minutes % 60)} min` : `${minutes} min`;
 }
+
+/** 5,25 km */
+export function formatKm(km: number) {
+  return `${formatNumber(km)} km`;
+}
+
+/** "25:30" or "1:05:00", like a treadmill display */
+export function formatClock(totalSeconds: number) {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = totalSeconds % 60;
+
+  return hours > 0
+    ? `${hours}:${pad(minutes)}:${pad(seconds)}`
+    : `${minutes}:${pad(seconds)}`;
+}
+
+/** "5:30 /km", or null when there's no distance to pace against */
+export function formatPace(durationSeconds: number, distanceKm: number | null) {
+  if (!distanceKm) return null;
+  return `${formatClock(Math.round(durationSeconds / distanceKm))} /km`;
+}

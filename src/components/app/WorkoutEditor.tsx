@@ -4,6 +4,7 @@ import { PlusIcon } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { Button, Input, Label, Textarea } from "@/components/ui";
+import { isCardio } from "@/constants";
 import { toDateTimeLocal } from "@/lib/utils";
 import { createDraftExercise, type WorkoutDraft } from "@/lib/workoutDraft";
 import { api } from "@/trpc/react";
@@ -51,9 +52,12 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
     exercises?.find((e) => e.id === id) ?? archived?.find((e) => e.id === id);
 
   const addExercise = (exerciseId: string) => {
+    const exercise = findExercise(exerciseId);
+    const cardio = !!exercise && isCardio(exercise.muscleGroup);
+
     onChange({
       ...value,
-      exercises: [...value.exercises, createDraftExercise(exerciseId)],
+      exercises: [...value.exercises, createDraftExercise(exerciseId, cardio)],
     });
     setPickerOpen(false);
   };

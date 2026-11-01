@@ -28,6 +28,36 @@ export const weightKgSchema = z
 
 export const repsSchema = z.number().int().min(1).max(MAX_REPS);
 
+export const MAX_DURATION_SECONDS = 24 * 60 * 60;
+export const MAX_DISTANCE_KM = 1000;
+
+export const durationSecondsSchema = z
+  .number()
+  .int()
+  .min(1)
+  .max(MAX_DURATION_SECONDS);
+
+/** Up to 2 decimals, so 10 m steps */
+export const distanceKmSchema = z
+  .number()
+  .min(0)
+  .max(MAX_DISTANCE_KM)
+  .refine((km) => Math.abs(km * 100 - Math.round(km * 100)) < 1e-6, {
+    message: "At most 2 decimals",
+  });
+
+export const strengthSetSchema = z.object({
+  id: z.uuid(),
+  weightKg: weightKgSchema,
+  reps: repsSchema,
+});
+
+export const cardioSetSchema = z.object({
+  id: z.uuid(),
+  durationSeconds: durationSecondsSchema,
+  distanceKm: distanceKmSchema.nullable(),
+});
+
 export const workoutSaveSchema = z.object({
   id: z.uuid(),
   startedAt: z.date(),
@@ -40,13 +70,7 @@ export const workoutSaveSchema = z.object({
         exerciseId: z.uuid(),
         note: z.string().trim().max(500),
         sets: z
-          .array(
-            z.object({
-              id: z.uuid(),
-              weightKg: weightKgSchema,
-              reps: repsSchema,
-            }),
-          )
+          .array(z.union([strengthSetSchema, cardioSetSchema]))
           .min(1)
           .max(50),
       }),

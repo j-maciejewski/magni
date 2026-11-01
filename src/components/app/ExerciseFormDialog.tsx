@@ -2,7 +2,7 @@
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
 
 import {
@@ -34,6 +34,7 @@ import {
   EQUIPMENT_LABELS,
   type ExerciseFormValues,
   exerciseFormSchema,
+  isCardio,
   MUSCLE_GROUP_LABELS,
   MUSCLE_GROUPS,
 } from "@/constants";
@@ -87,14 +88,22 @@ export function ExerciseFormDialog({
     onSaved?.(saved);
   };
 
-  const create = api.exercise.create.useMutation({ onSuccess });
-  const update = api.exercise.update.useMutation({ onSuccess });
+  const onError = (error: { message: string }) => toast.error(error.message);
+
+  const create = api.exercise.create.useMutation({ onSuccess, onError });
+  const update = api.exercise.update.useMutation({ onSuccess, onError });
   const isPending = create.isPending || update.isPending;
 
-  const onSubmit = (values: ExerciseFormValues) =>
-    exercise
-      ? update.mutate({ ...values, id: exercise.id })
-      : create.mutate(values);
+  const cardio = isCardio(
+    useWatch({ control: form.control, name: "muscleGroup" }),
+  );
+
+  // Cardio is logged as time and distance, so added weight doesn't apply
+  const onSubmit = (values: ExerciseFormValues) => {
+    const row = cardio ? { ...values, isBodyweight: false } : values;
+    if (exercise) update.mutate({ ...row, id: exercise.id });
+    else create.mutate(row);
+  };
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -171,27 +180,29 @@ export function ExerciseFormDialog({
                 )}
               />
             </div>
-            <FormField
-              control={form.control}
-              name="isBodyweight"
-              render={({ field }) => (
-                <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
-                  <div className="flex flex-col gap-1">
-                    <FormLabel>Bodyweight exercise</FormLabel>
-                    <FormDescription>
-                      Weight is logged as added weight, 0 kg means bodyweight
-                      only.
-                    </FormDescription>
-                  </div>
-                  <FormControl>
-                    <Switch
-                      checked={field.value}
-                      onCheckedChange={field.onChange}
-                    />
-                  </FormControl>
-                </FormItem>
-              )}
-            />
+            {!cardio && (
+              <FormField
+                control={form.control}
+                name="isBodyweight"
+                render={({ field }) => (
+                  <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
+                    <div className="flex flex-col gap-1">
+                      <FormLabel>Bodyweight exercise</FormLabel>
+                      <FormDescription>
+                        Weight is logged as added weight, 0 kg means bodyweight
+                        only.
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Switch
+                        checked={field.value}
+                        onCheckedChange={field.onChange}
+                      />
+                    </FormControl>
+                  </FormItem>
+                )}
+              />
+            )}
             <FormField
               control={form.control}
               name="musclewikiUrl"

@@ -2,7 +2,11 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { type ExerciseFormValues, exerciseFormSchema } from "@/constants";
+import {
+  type ExerciseFormValues,
+  exerciseFormSchema,
+  isCardio,
+} from "@/constants";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { exercise, workoutExercise } from "@/server/db/schema";
 
@@ -69,6 +73,30 @@ export const exerciseRouter = createTRPCRouter({
   update: authenticatedProcedure
     .input(exerciseFormSchema.extend({ id: z.uuid() }))
     .mutation(async ({ ctx, input: { id, ...values } }) => {
+      const [current] = await ctx.db
+        .select({ muscleGroup: exercise.muscleGroup })
+        .from(exercise)
+        .where(ownedBy(id, ctx.user.id));
+
+      if (!current) throw new TRPCError({ code: "NOT_FOUND" });
+
+      // Logged sets are either time and distance or weight × reps
+      if (isCardio(current.muscleGroup) !== isCardio(values.muscleGroup)) {
+        const [used] = await ctx.db
+          .select({ id: workoutExercise.id })
+          .from(workoutExercise)
+          .where(eq(workoutExercise.exerciseId, id))
+          .limit(1);
+
+        if (used) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message:
+              "This exercise is already logged, so it can't switch to or from cardio",
+          });
+        }
+      }
+
       const [row] = await ctx.db
         .update(exercise)
         .set(toRow(values))

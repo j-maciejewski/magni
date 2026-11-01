@@ -41,6 +41,8 @@ export const progressRouter = createTRPCRouter({
           exerciseId: workoutExercise.exerciseId,
           weightKg: set.weightKg,
           reps: set.reps,
+          durationSeconds: set.durationSeconds,
+          distanceKm: set.distanceKm,
         })
         .from(set)
         .innerJoin(
@@ -60,7 +62,10 @@ export const progressRouter = createTRPCRouter({
       // Same exercise twice in one workout counts as one session
       const grouped = new Map<
         string,
-        Map<string, { date: Date; sets: { weightKg: number; reps: number }[] }>
+        Map<
+          string,
+          { date: Date; sets: Parameters<typeof summarizeSession>[2] }
+        >
       >(input.exerciseIds.map((id) => [id, new Map()]));
 
       for (const row of rows) {
@@ -69,7 +74,7 @@ export const progressRouter = createTRPCRouter({
           date: row.startedAt,
           sets: [],
         };
-        session.sets.push({ weightKg: row.weightKg, reps: row.reps });
+        session.sets.push(row);
         sessions.set(row.workoutId, session);
       }
 

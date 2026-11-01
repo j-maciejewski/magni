@@ -15,6 +15,13 @@
       "when": 1793484253454,
       "tag": "0001_exercise_image",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1793527912877,
+      "tag": "0002_cardio",
+      "breakpoints": true
     }
   ]
 }

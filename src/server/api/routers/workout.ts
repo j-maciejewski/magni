@@ -2,11 +2,16 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt, ne, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { workoutSaveSchema } from "@/constants";
+import { isCardio, workoutSaveSchema } from "@/constants";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { exercise, set, workout, workoutExercise } from "@/server/db/schema";
 
 const PAGE_SIZE = 20;
+
+type LoggedSet = Pick<
+  typeof set.$inferSelect,
+  "weightKg" | "reps" | "durationSeconds" | "distanceKm"
+>;
 
 export const workoutRouter = createTRPCRouter({
   /**
@@ -30,7 +35,7 @@ export const workoutRouter = createTRPCRouter({
           ...new Set(input.exercises.map((e) => e.exerciseId)),
         ];
         const visible = await tx
-          .select({ id: exercise.id })
+          .select({ id: exercise.id, muscleGroup: exercise.muscleGroup })
           .from(exercise)
           .where(
             and(
@@ -43,6 +48,22 @@ export const workoutRouter = createTRPCRouter({
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "Unknown exercise",
+          });
+        }
+
+        const cardioIds = new Set(
+          visible.filter((e) => isCardio(e.muscleGroup)).map((e) => e.id),
+        );
+        const mismatched = input.exercises.some((e) =>
+          e.sets.some(
+            (s) => "durationSeconds" in s !== cardioIds.has(e.exerciseId),
+          ),
+        );
+
+        if (mismatched) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "Cardio sets need a time, other sets weight and reps",
           });
         }
 
@@ -78,8 +99,14 @@ export const workoutRouter = createTRPCRouter({
               id: s.id,
               workoutExerciseId: e.id,
               position,
-              weightKg: s.weightKg,
-              reps: s.reps,
+              ...("durationSeconds" in s
+                ? {
+                    weightKg: 0,
+                    reps: 0,
+                    durationSeconds: s.durationSeconds,
+                    distanceKm: s.distanceKm,
+                  }
+                : { weightKg: s.weightKg, reps: s.reps }),
             })),
           ),
         );
@@ -139,7 +166,14 @@ export const workoutRouter = createTRPCRouter({
             columns: { id: true },
             with: {
               exercise: { columns: { name: true } },
-              sets: { columns: { weightKg: true, reps: true } },
+              sets: {
+                columns: {
+                  weightKg: true,
+                  reps: true,
+                  durationSeconds: true,
+                  distanceKm: true,
+                },
+              },
             },
           },
         },
@@ -189,6 +223,8 @@ export const workoutRouter = createTRPCRouter({
           workoutExerciseId: set.workoutExerciseId,
           weightKg: set.weightKg,
           reps: set.reps,
+          durationSeconds: set.durationSeconds,
+          distanceKm: set.distanceKm,
         })
         .from(set)
         .where(
@@ -207,9 +243,6 @@ export const workoutRouter = createTRPCRouter({
             sets: sets.filter((s) => s.workoutExerciseId === row.id),
           },
         ]),
-      ) as Record<
-        string,
-        { startedAt: Date; sets: { weightKg: number; reps: number }[] }
-      >;
+      ) as Record<string, { startedAt: Date; sets: LoggedSet[] }>;
     }),
 });

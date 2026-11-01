@@ -15,14 +15,22 @@ import {
  * ids stay the same so logged sets keep pointing at the right exercise.
  */
 export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
-  const rows = seedExercises.map(({ musclewiki, image, ...rest }) => ({
-    ...rest,
-    slug: musclewiki,
-    musclewikiUrl: MUSCLEWIKI_EXERCISE_URL + musclewiki,
-    imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
-    isBodyweight: rest.isBodyweight ?? false,
-    userId: null,
-  }));
+  const rows = seedExercises.map(({ image, ...rest }) => {
+    const { name, muscleGroup, equipment, cue, isBodyweight } = rest;
+
+    return {
+      name,
+      muscleGroup,
+      equipment,
+      cue,
+      slug: "musclewiki" in rest ? rest.musclewiki : rest.slug,
+      musclewikiUrl:
+        "musclewiki" in rest ? MUSCLEWIKI_EXERCISE_URL + rest.musclewiki : null,
+      imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
+      isBodyweight: isBodyweight ?? false,
+      userId: null,
+    };
+  });
 
   await db
     .insert(exercise)
