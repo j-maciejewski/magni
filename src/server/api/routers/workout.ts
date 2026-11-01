@@ -1,9 +1,23 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, desc, eq, inArray, isNull, lt, ne, or } from "drizzle-orm";
+import {
+  and,
+  asc,
+  desc,
+  eq,
+  inArray,
+  isNull,
+  lt,
+  max,
+  ne,
+  or,
+  sql,
+} from "drizzle-orm";
 import { z } from "zod";
 
 import { isCardio, workoutSaveSchema } from "@/constants";
+import { findRecords, type PersonalRecord } from "@/lib/metrics";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
+import type { db } from "@/server/db";
 import { exercise, set, workout, workoutExercise } from "@/server/db/schema";
 
 const PAGE_SIZE = 20;
@@ -12,6 +26,70 @@ type LoggedSet = Pick<
   typeof set.$inferSelect,
   "weightKg" | "reps" | "durationSeconds" | "distanceKm"
 >;
+
+type ExerciseRecord = PersonalRecord & { exerciseId: string };
+
+/**
+ * Sets that beat every workout of the same exercise that started before
+ * `startedAt`. One grouped query; pass strength exercises only.
+ */
+async function findWorkoutRecords(
+  database: Pick<typeof db, "select">,
+  userId: string,
+  startedAt: Date,
+  exercises: {
+    exerciseId: string;
+    isBodyweight: boolean;
+    sets: { id: string; weightKg: number; reps: number }[];
+  }[],
+): Promise<ExerciseRecord[]> {
+  // The same exercise can appear twice in one workout
+  const grouped = new Map<string, (typeof exercises)[number]>();
+  for (const e of exercises) {
+    const current = grouped.get(e.exerciseId);
+    grouped.set(
+      e.exerciseId,
+      current ? { ...current, sets: [...current.sets, ...e.sets] } : e,
+    );
+  }
+
+  if (grouped.size === 0) return [];
+
+  const previous = await database
+    .select({
+      exerciseId: workoutExercise.exerciseId,
+      // Mirrors estimateOneRepMax
+      e1rm: sql<
+        number | null
+      >`max(case when ${set.reps} = 1 then ${set.weightKg} else ${set.weightKg} * (1 + ${set.reps} / 30.0) end)`.mapWith(
+        Number,
+      ),
+      topSet: max(set.weightKg),
+      maxReps: sql<
+        number | null
+      >`max(${set.reps}) filter (where ${set.weightKg} = 0)`.mapWith(Number),
+    })
+    .from(set)
+    .innerJoin(workoutExercise, eq(workoutExercise.id, set.workoutExerciseId))
+    .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+    .where(
+      and(
+        eq(workout.userId, userId),
+        inArray(workoutExercise.exerciseId, [...grouped.keys()]),
+        lt(workout.startedAt, startedAt),
+      ),
+    )
+    .groupBy(workoutExercise.exerciseId);
+
+  // An exercise's first session has no row here, so it sets no records
+  return previous.flatMap((best) => {
+    const e = grouped.get(best.exerciseId)!;
+    return findRecords(e.sets, e.isBodyweight, best).map((record) => ({
+      ...record,
+      exerciseId: e.exerciseId,
+    }));
+  });
+}
 
 export const workoutRouter = createTRPCRouter({
   /**
@@ -35,7 +113,12 @@ export const workoutRouter = createTRPCRouter({
           ...new Set(input.exercises.map((e) => e.exerciseId)),
         ];
         const visible = await tx
-          .select({ id: exercise.id, muscleGroup: exercise.muscleGroup })
+          .select({
+            id: exercise.id,
+            name: exercise.name,
+            muscleGroup: exercise.muscleGroup,
+            isBodyweight: exercise.isBodyweight,
+          })
           .from(exercise)
           .where(
             and(
@@ -111,7 +194,34 @@ export const workoutRouter = createTRPCRouter({
           ),
         );
 
-        return { id: input.id };
+        const strength = new Map(
+          visible.filter((e) => !cardioIds.has(e.id)).map((e) => [e.id, e]),
+        );
+        const records = await findWorkoutRecords(
+          tx,
+          ctx.user.id,
+          input.startedAt,
+          input.exercises.flatMap((e) => {
+            const info = strength.get(e.exerciseId);
+            return info
+              ? [
+                  {
+                    exerciseId: e.exerciseId,
+                    isBodyweight: info.isBodyweight,
+                    sets: e.sets.flatMap((s) => ("reps" in s ? [s] : [])),
+                  },
+                ]
+              : [];
+          }),
+        );
+
+        return {
+          id: input.id,
+          records: records.map((r) => ({
+            ...r,
+            exerciseName: strength.get(r.exerciseId)!.name,
+          })),
+        };
       }),
     ),
 
@@ -146,7 +256,20 @@ export const workoutRouter = createTRPCRouter({
 
       if (!row) throw new TRPCError({ code: "NOT_FOUND" });
 
-      return row;
+      const records = await findWorkoutRecords(
+        ctx.db,
+        ctx.user.id,
+        row.startedAt,
+        row.exercises
+          .filter((e) => !isCardio(e.exercise.muscleGroup))
+          .map((e) => ({
+            exerciseId: e.exerciseId,
+            isBodyweight: e.exercise.isBodyweight,
+            sets: e.sets,
+          })),
+      );
+
+      return { ...row, records };
     }),
 
   /** Newest first, paged by `startedAt` */

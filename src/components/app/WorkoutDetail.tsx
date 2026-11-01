@@ -22,12 +22,14 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
+  Badge,
   Button,
   Skeleton,
 } from "@/components/ui";
 import { getExercisePath, Path } from "@/config";
 import { isCardio } from "@/constants";
 import { useWorkoutDraft } from "@/hooks";
+import { METRIC_LABELS } from "@/lib/metrics";
 import {
   formatClock,
   formatDate,
@@ -157,6 +159,14 @@ export function WorkoutDetail({ id }: { id: string }) {
       startRepeat();
     }
   };
+
+  const recordLabels = new Map<string, string[]>();
+  for (const r of workout.records) {
+    recordLabels.set(r.setId, [
+      ...(recordLabels.get(r.setId) ?? []),
+      METRIC_LABELS[r.metric],
+    ]);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -312,6 +322,13 @@ export function WorkoutDetail({ id }: { id: string }) {
                           : "Bodyweight"
                         : formatKg(set.weightKg)}
                     </span>
+                    {recordLabels.has(set.id) && (
+                      <Badge
+                        title={`New PR: ${recordLabels.get(set.id)!.join(", ")}`}
+                      >
+                        PR
+                      </Badge>
+                    )}
                     <span className="font-display text-xl font-semibold">
                       × {set.reps}
                     </span>

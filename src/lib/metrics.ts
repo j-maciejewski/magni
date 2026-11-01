@@ -81,3 +81,57 @@ export function summarizeSession(
     distance: sets.reduce((sum, s) => sum + (s.distanceKm ?? 0), 0),
   };
 }
+
+export const RECORD_METRICS = ["e1rm", "topSet", "maxReps"] as const;
+export type RecordMetric = (typeof RECORD_METRICS)[number];
+
+/** Best of each metric over earlier workouts, null when there's nothing to beat */
+export type PreviousBest = Record<RecordMetric, number | null>;
+
+export type PersonalRecord = {
+  setId: string;
+  metric: RecordMetric;
+  value: number;
+};
+
+/** Absorbs float noise between the database's e1RM and ours */
+const RECORD_EPSILON = 1e-6;
+
+const recordValue: Record<
+  RecordMetric,
+  (s: { weightKg: number; reps: number }) => number
+> = {
+  e1rm: (s) => estimateOneRepMax(s.weightKg, s.reps),
+  topSet: (s) => s.weightKg,
+  maxReps: (s) => s.reps,
+};
+
+/**
+ * The best set per metric when it beats `previous`. Bodyweight exercises only
+ * count reps on sets without added weight.
+ */
+export function findRecords(
+  sets: { id: string; weightKg: number; reps: number }[],
+  isBodyweight: boolean,
+  previous: PreviousBest,
+): PersonalRecord[] {
+  const metrics: RecordMetric[] = isBodyweight
+    ? ["maxReps"]
+    : ["e1rm", "topSet"];
+  const eligible = isBodyweight ? sets.filter((s) => s.weightKg === 0) : sets;
+
+  return metrics.flatMap((metric) => {
+    const best = previous[metric];
+    if (best === null) return [];
+
+    let record: PersonalRecord | null = null;
+    for (const s of eligible) {
+      const value = recordValue[metric](s);
+      if (value > best + RECORD_EPSILON && (!record || value > record.value)) {
+        record = { setId: s.id, metric, value };
+      }
+    }
+
+    return record ? [record] : [];
+  });
+}
