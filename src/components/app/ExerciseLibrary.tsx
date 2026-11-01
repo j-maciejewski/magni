@@ -22,7 +22,9 @@ export function ExerciseLibrary() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">Exercises</h1>
+        <h1 className="font-display text-4xl leading-none font-bold">
+          Exercises
+        </h1>
         <ExerciseFormDialog>
           <Button size="sm">
             <PlusIcon />
@@ -42,7 +44,7 @@ export function ExerciseLibrary() {
           No exercises match.
         </p>
       ) : (
-        <ul className="bg-card flex flex-col divide-y rounded-lg border">
+        <ul className="bg-card flex flex-col divide-y rounded-2xl border">
           {filtered.map((exercise) => (
             <li key={exercise.id}>
               <Link

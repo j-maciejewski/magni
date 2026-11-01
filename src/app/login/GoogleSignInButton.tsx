@@ -30,7 +30,7 @@ export function GoogleSignInButton() {
     <Button
       size="lg"
       variant="outline"
-      className="w-full max-w-xs"
+      className="h-14 w-full"
       onClick={signIn}
       disabled={isPending}
     >

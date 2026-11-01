@@ -1,12 +1,20 @@
 import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Metadata, Viewport } from "next";
+import { Barlow_Condensed } from "next/font/google";
 
 import { Toaster } from "@/components/ui";
 import { APP_DESCRIPTION, APP_NAME, BACKGROUND_COLOR } from "@/consts";
 import { SerwistProvider } from "@/context";
 import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
+
+// Stamped-plate numerals for headings and logged numbers
+const barlowCondensed = Barlow_Condensed({
+  subsets: ["latin"],
+  weight: ["500", "600", "700"],
+  variable: "--font-barlow-condensed",
+});
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -31,7 +39,7 @@ export default function ({ children }: React.PropsWithChildren) {
   return (
     <html
       lang="en"
-      className={`dark ${GeistSans.variable} ${GeistMono.variable}`}
+      className={`dark ${GeistSans.variable} ${GeistMono.variable} ${barlowCondensed.variable}`}
     >
       <body className="min-h-dvh font-sans antialiased">
         <SerwistProvider swUrl="/serwist/sw.js">

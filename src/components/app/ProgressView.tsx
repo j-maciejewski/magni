@@ -151,7 +151,7 @@ export function ProgressView() {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <ChartLineIcon className="text-muted-foreground size-10" />
-        <h1 className="text-xl font-semibold">No progress yet</h1>
+        <h1 className="font-display text-3xl font-bold">No progress yet</h1>
         <p className="text-muted-foreground max-w-xs">
           Finish a workout and your lifts show up here.
         </p>
@@ -166,7 +166,7 @@ export function ProgressView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-semibold">Progress</h1>
+      <h1 className="font-display text-4xl leading-none font-bold">Progress</h1>
 
       {/* Doubles as the legend: line key, name, latest value and change */}
       <div className="flex flex-col gap-2">
@@ -179,10 +179,10 @@ export function ProgressView() {
           return (
             <div
               key={s.id}
-              className="bg-card flex items-center gap-3 rounded-lg border px-3 py-2"
+              className="bg-card flex items-center gap-3 rounded-2xl border px-3 py-2.5"
             >
               <span
-                className="h-0.5 w-4 shrink-0 rounded-full"
+                className="h-8 w-1.5 shrink-0 rounded-full"
                 style={{ backgroundColor: s.color }}
               />
               <div className="flex min-w-0 flex-1 flex-col">
@@ -193,7 +193,7 @@ export function ProgressView() {
                   ) : (
                     <>
                       Latest{" "}
-                      <strong className="text-foreground">
+                      <strong className="text-foreground font-display text-base font-semibold">
                         {formatValue(last)}
                       </strong>
                       {change !== null && s.points.length > 1 && (
@@ -283,7 +283,7 @@ export function ProgressView() {
         </p>
       </div>
 
-      <div className="bg-card flex flex-col gap-3 rounded-lg border p-3">
+      <div className="bg-card flex flex-col gap-3 rounded-2xl border p-3">
         <div className="flex items-center justify-between gap-2">
           <SegmentedControl
             label="Time range"
@@ -404,7 +404,7 @@ function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       aria-label={label}
-      className="bg-muted inline-flex rounded-md p-0.5"
+      className="bg-muted inline-flex rounded-lg p-1"
     >
       {options.map((option) => (
         <button
@@ -414,8 +414,8 @@ function SegmentedControl<T extends string>({
           aria-checked={option.value === value}
           onClick={() => onChange(option.value)}
           className={cn(
-            "text-muted-foreground rounded px-3 py-1.5 text-xs font-medium transition-colors",
-            option.value === value && "bg-background text-foreground shadow-sm",
+            "text-muted-foreground rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
+            option.value === value && "bg-foreground text-background shadow-sm",
           )}
         >
           {option.label}

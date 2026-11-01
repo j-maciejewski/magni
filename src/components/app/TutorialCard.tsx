@@ -15,7 +15,7 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
     : null;
 
   return (
-    <div className="bg-card flex flex-col gap-3 rounded-lg border p-4">
+    <div className="bg-card flex flex-col gap-3 rounded-2xl border p-4">
       {exercise.imageUrl && (
         <ExerciseImage
           exercise={exercise}

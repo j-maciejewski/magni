@@ -117,7 +117,11 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
         onPick={addExercise}
         selectedIds={exerciseIds}
       >
-        <Button variant="outline" size="lg" className="w-full border-dashed">
+        <Button
+          variant="outline"
+          size="lg"
+          className="text-primary hover:text-primary h-14 w-full rounded-2xl border-2 border-dashed"
+        >
           <PlusIcon />
           Add exercise
         </Button>

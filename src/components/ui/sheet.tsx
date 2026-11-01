@@ -66,13 +66,19 @@ function SheetContent({
           side === "top" &&
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
-            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom inset-x-0 bottom-0 h-auto border-t",
+            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom bg-card pb-safe inset-x-0 bottom-0 mx-auto h-auto max-w-xl rounded-t-3xl border-t",
           className,
         )}
         {...props}
       >
+        {side === "bottom" && (
+          <div
+            aria-hidden
+            className="bg-muted-foreground/40 absolute top-2 left-1/2 h-1 w-10 -translate-x-1/2 rounded-full"
+          />
+        )}
         {children}
-        <SheetPrimitive.Close className="ring-offset-background focus:ring-ring data-[state=open]:bg-secondary absolute top-4 right-4 rounded-xs opacity-70 transition-opacity hover:opacity-100 focus:ring-2 focus:ring-offset-2 focus:outline-hidden disabled:pointer-events-none">
+        <SheetPrimitive.Close className="focus-visible:ring-ring bg-secondary text-muted-foreground hover:text-foreground absolute top-3 right-3 flex size-8 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />
           <span className="sr-only">Close</span>
         </SheetPrimitive.Close>
@@ -85,7 +91,7 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="sheet-header"
-      className={cn("flex flex-col gap-1.5 p-4", className)}
+      className={cn("flex flex-col gap-1.5 p-4 pt-5", className)}
       {...props}
     />
   );
@@ -108,7 +114,10 @@ function SheetTitle({
   return (
     <SheetPrimitive.Title
       data-slot="sheet-title"
-      className={cn("text-foreground font-semibold", className)}
+      className={cn(
+        "font-display text-foreground text-2xl leading-none font-bold",
+        className,
+      )}
       {...props}
     />
   );

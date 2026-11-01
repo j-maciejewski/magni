@@ -32,7 +32,7 @@ export function ExerciseImage({
   return (
     <div
       className={cn(
-        "flex shrink-0 items-center justify-center overflow-hidden rounded-md",
+        "flex shrink-0 items-center justify-center overflow-hidden rounded-lg",
         isCustom
           ? "bg-primary/10 text-primary"
           : "bg-muted text-muted-foreground",

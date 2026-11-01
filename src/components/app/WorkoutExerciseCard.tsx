@@ -38,8 +38,13 @@ import {
 } from "@/lib/workoutDraft";
 import type { RouterOutputs } from "@/trpc/react";
 
+import { ExerciseImage } from "./ExerciseImage";
 import { SortableList } from "./SortableList";
 import { TutorialCard } from "./TutorialCard";
+
+/** Big stamped-plate numerals, readable at arm's length mid-set */
+const setInputClass =
+  "font-display h-12 text-center text-2xl font-semibold tabular-nums placeholder:font-medium placeholder:text-muted-foreground/60 md:text-2xl";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
 type LastPerformance =
@@ -83,16 +88,19 @@ export function WorkoutExerciseCard({
     onChange({ ...value, sets: value.sets.filter((s) => s.id !== id) });
 
   return (
-    <section className="bg-card rounded-lg border">
-      <header className="flex items-center gap-1 py-2 pr-1 pl-1">
+    <section className="bg-card rounded-2xl border">
+      <header className="flex items-center gap-2 py-2.5 pr-1.5 pl-1">
         {handle}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <h2 className="truncate font-semibold">
+        {exercise && <ExerciseImage exercise={exercise} className="size-10" />}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <h2 className="truncate leading-tight font-semibold">
             {exercise?.name ?? "Unknown exercise"}
           </h2>
           {last && (
             <p className="text-muted-foreground truncate text-xs">
-              Last time ({formatDate(last.startedAt)}):{" "}
+              <span className="text-foreground/80">
+                {formatDate(last.startedAt)}:
+              </span>{" "}
               {cardio ? formatLastCardio(last.sets) : formatLastSets(last.sets)}
             </p>
           )}
@@ -136,9 +144,9 @@ export function WorkoutExerciseCard({
         </div>
       )}
 
-      <div className="text-muted-foreground grid grid-cols-[2rem_1.5rem_1fr_1fr_2.25rem] items-center gap-x-2 px-1 pb-1 text-xs">
+      <div className="text-muted-foreground grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 border-t px-1.5 pt-2 pb-1 text-center text-xs font-medium">
         <span />
-        <span className="text-center">#</span>
+        <span>Set</span>
         {cardio ? (
           <>
             <span>Time</span>
@@ -162,9 +170,9 @@ export function WorkoutExerciseCard({
           const placeholder = last?.sets[index] ?? last?.sets.at(-1);
 
           return (
-            <div className="grid grid-cols-[2rem_1.5rem_1fr_1fr_2.25rem] items-center gap-x-2 px-1 py-1">
+            <div className="grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 px-1.5 py-1">
               {setHandle}
-              <span className="text-muted-foreground text-center text-sm tabular-nums">
+              <span className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
                 {index + 1}
               </span>
               {cardio ? (
@@ -183,7 +191,7 @@ export function WorkoutExerciseCard({
                         ? formatClock(placeholder.durationSeconds)
                         : "min"
                     }
-                    className="h-10 text-center tabular-nums"
+                    className={setInputClass}
                   />
                   <Input
                     inputMode="decimal"
@@ -199,7 +207,7 @@ export function WorkoutExerciseCard({
                         ? formatNumber(placeholder.distanceKm)
                         : "–"
                     }
-                    className="h-10 text-center tabular-nums"
+                    className={setInputClass}
                   />
                 </>
               ) : (
@@ -216,7 +224,7 @@ export function WorkoutExerciseCard({
                     placeholder={
                       placeholder ? formatNumber(placeholder.weightKg) : "0"
                     }
-                    className="h-10 text-center tabular-nums"
+                    className={setInputClass}
                   />
                   <Input
                     inputMode="numeric"
@@ -228,13 +236,14 @@ export function WorkoutExerciseCard({
                       updateSet(s.id, { reps: event.target.value })
                     }
                     placeholder={placeholder ? String(placeholder.reps) : "0"}
-                    className="h-10 text-center tabular-nums"
+                    className={setInputClass}
                   />
                 </>
               )}
               <Button
                 variant="ghost"
                 size="icon"
+                className="text-muted-foreground"
                 aria-label={`Remove set ${index + 1}`}
                 onClick={() => removeSet(s.id)}
               >
@@ -245,7 +254,7 @@ export function WorkoutExerciseCard({
         }}
       />
 
-      <div className="p-2">
+      <div className="p-2.5 pt-1.5">
         <Button variant="secondary" className="w-full" onClick={addSet}>
           <PlusIcon />
           Add set

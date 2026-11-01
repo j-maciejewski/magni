@@ -15,7 +15,7 @@ export default async function ({ children }: React.PropsWithChildren) {
     <SessionUserProvider user={session.user}>
       <div className="flex min-h-dvh flex-col">
         <AppHeader user={session.user} />
-        <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-4 pb-28">
+        <main className="mx-auto w-full max-w-xl flex-1 px-4 pt-2 pb-32">
           {children}
         </main>
         <TabBar />

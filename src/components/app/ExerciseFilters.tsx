@@ -31,7 +31,7 @@ export function ExerciseFilters({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder="Search exercises"
-          className="pl-9"
+          className="h-11 rounded-xl pl-9"
         />
       </div>
       <div className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4 pb-1">
@@ -39,12 +39,11 @@ export function ExerciseFilters({
           <button
             key={group ?? "all"}
             type="button"
+            aria-pressed={group === muscleGroup}
             onClick={() => onMuscleGroupChange(group)}
             className={cn(
-              "shrink-0 rounded-full border px-3 py-1 text-sm font-medium transition-colors",
-              group === muscleGroup
-                ? "border-primary bg-primary text-primary-foreground"
-                : "text-muted-foreground",
+              "bg-secondary text-secondary-foreground h-9 shrink-0 rounded-full px-4 text-sm font-medium transition-colors",
+              group === muscleGroup && "bg-primary text-primary-foreground",
             )}
           >
             {group ? MUSCLE_GROUP_LABELS[group] : "All"}

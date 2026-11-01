@@ -24,8 +24,8 @@ export function TabBar() {
   const pathname = usePathname();
 
   return (
-    <nav className="pb-safe bg-background/90 fixed inset-x-0 bottom-0 z-40 border-t backdrop-blur">
-      <ul className="mx-auto grid max-w-xl grid-cols-4">
+    <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)]">
+      <ul className="bg-card/85 pointer-events-auto mx-auto grid max-w-md grid-cols-4 rounded-2xl border p-1.5 shadow-[0_8px_32px_-8px_oklch(0_0_0/0.6)] backdrop-blur-lg">
         {tabs.map(({ href, label, icon: Icon }) => {
           const isActive =
             href === Path.WORKOUT
@@ -38,11 +38,11 @@ export function TabBar() {
                 href={href}
                 aria-current={isActive ? "page" : undefined}
                 className={cn(
-                  "text-muted-foreground flex flex-col items-center gap-1 py-2.5 text-xs font-medium transition-colors",
-                  isActive && "text-primary",
+                  "text-muted-foreground flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-colors",
+                  isActive && "bg-primary/12 text-primary",
                 )}
               >
-                <Icon className="size-5" />
+                <Icon className="size-5" strokeWidth={isActive ? 2.25 : 2} />
                 {label}
               </Link>
             </li>

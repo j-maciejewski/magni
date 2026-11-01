@@ -104,7 +104,9 @@ export function WorkoutDetail({ id }: { id: string }) {
     return (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="text-2xl font-semibold">Edit workout</h1>
+          <h1 className="font-display text-4xl leading-none font-bold">
+            Edit workout
+          </h1>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => setEditing(null)}>
               Cancel
@@ -129,7 +131,7 @@ export function WorkoutDetail({ id }: { id: string }) {
       </Button>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold">
+          <h1 className="font-display text-4xl leading-none font-bold">
             {formatDate(workout.startedAt)}
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -173,13 +175,13 @@ export function WorkoutDetail({ id }: { id: string }) {
       </div>
 
       {workout.note && (
-        <p className="bg-card rounded-lg border p-3 text-sm whitespace-pre-line">
+        <p className="bg-card rounded-2xl border p-3 text-sm whitespace-pre-line">
           {workout.note}
         </p>
       )}
 
       {workout.exercises.map((e) => (
-        <section key={e.id} className="bg-card rounded-lg border">
+        <section key={e.id} className="bg-card rounded-2xl border">
           <header className="border-b px-4 py-3">
             <Link
               href={getExercisePath(e.exerciseId)}
@@ -195,14 +197,14 @@ export function WorkoutDetail({ id }: { id: string }) {
             {e.sets.map((set, index) => (
               <li
                 key={set.id}
-                className="flex items-center gap-4 px-4 py-2 tabular-nums"
+                className="flex items-center gap-4 px-4 py-2.5 tabular-nums"
               >
-                <span className="text-muted-foreground w-5 text-sm">
+                <span className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold">
                   {index + 1}
                 </span>
                 {isCardio(e.exercise.muscleGroup) ? (
                   <>
-                    <span className="flex-1">
+                    <span className="font-display flex-1 text-xl font-semibold">
                       {formatClock(set.durationSeconds ?? 0)}
                       {set.distanceKm ? ` · ${formatKm(set.distanceKm)}` : ""}
                     </span>
@@ -212,14 +214,16 @@ export function WorkoutDetail({ id }: { id: string }) {
                   </>
                 ) : (
                   <>
-                    <span className="flex-1">
+                    <span className="font-display flex-1 text-xl font-semibold">
                       {e.exercise.isBodyweight
                         ? set.weightKg > 0
                           ? `BW + ${formatKg(set.weightKg)}`
                           : "Bodyweight"
                         : formatKg(set.weightKg)}
                     </span>
-                    <span>× {set.reps}</span>
+                    <span className="font-display text-xl font-semibold">
+                      × {set.reps}
+                    </span>
                   </>
                 )}
               </li>

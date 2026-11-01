@@ -2,11 +2,14 @@
 
 import {
   CheckIcon,
+  ChevronRightIcon,
   CloudOffIcon,
   Loader2Icon,
-  NotebookPenIcon,
+  PlayIcon,
   Trash2Icon,
 } from "lucide-react";
+import Link from "next/link";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -21,9 +24,17 @@ import {
   AlertDialogTrigger,
   Button,
 } from "@/components/ui";
+import { getHistoryWorkoutPath } from "@/config";
 import { useOnline, useWorkoutDraft } from "@/hooks";
-import { formatDate, formatTime } from "@/lib/utils";
-import { createDraft, toSaveInput } from "@/lib/workoutDraft";
+import { formatClock, formatDate, formatKg, formatTime } from "@/lib/utils";
+import {
+  createDraft,
+  parseDecimal,
+  parseDuration,
+  toSaveInput,
+  type WorkoutDraft,
+} from "@/lib/workoutDraft";
+import { api } from "@/trpc/react";
 
 import { WorkoutEditor } from "./WorkoutEditor";
 
@@ -33,17 +44,25 @@ export function ActiveWorkout() {
 
   if (!draft) {
     return (
-      <div className="flex flex-col items-center gap-4 py-16 text-center">
-        <NotebookPenIcon className="text-primary size-12" />
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-semibold">Ready to train?</h1>
-          <p className="text-muted-foreground">
-            Your workout is saved on this phone as you go.
+      <div className="flex flex-col gap-6 pt-10">
+        <div className="flex flex-col gap-4">
+          <h1 className="font-display text-6xl leading-[0.9] font-bold">
+            Ready to train?
+          </h1>
+          <p className="text-muted-foreground max-w-xs">
+            Every set is saved on this phone as you log it, so a dead zone in
+            the gym won't lose anything.
           </p>
         </div>
-        <Button size="lg" onClick={() => setDraft(createDraft())}>
+        <Button
+          size="lg"
+          className="h-14 text-lg"
+          onClick={() => setDraft(createDraft())}
+        >
+          <PlayIcon className="fill-current" />
           Start workout
         </Button>
+        <LastWorkout />
       </div>
     );
   }
@@ -56,7 +75,7 @@ export function ActiveWorkout() {
         ) : (
           <CloudOffIcon className="text-muted-foreground size-10" />
         )}
-        <h1 className="text-xl font-semibold">
+        <h1 className="font-display text-3xl font-bold">
           {isOnline ? "Saving workout…" : "Waiting for a connection"}
         </h1>
         <p className="text-muted-foreground max-w-xs text-sm">
@@ -81,18 +100,14 @@ export function ActiveWorkout() {
     setDraft({ ...draft, finishedAt: finishedAt.toISOString() });
   };
 
-  const startedAt = new Date(draft.startedAt);
-
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-start justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-semibold">Workout</h1>
-          <p className="text-muted-foreground text-sm">
-            {formatDate(startedAt)}, {formatTime(startedAt)}
-          </p>
+      <div className="bg-background/85 sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex items-center justify-between gap-3 px-4 py-2 backdrop-blur-lg">
+        <div className="flex min-w-0 flex-col">
+          <h1 className="text-muted-foreground text-sm font-medium">Workout</h1>
+          <Elapsed since={draft.startedAt} />
         </div>
-        <div className="flex gap-1">
+        <div className="flex gap-1.5">
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button variant="ghost" size="icon" aria-label="Discard workout">
@@ -120,7 +135,95 @@ export function ActiveWorkout() {
           </Button>
         </div>
       </div>
+      <Tally draft={draft} />
       <WorkoutEditor value={draft} onChange={setDraft} />
     </div>
+  );
+}
+
+/** Running clock since the workout started, ticking each second */
+function Elapsed({ since }: { since: string }) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
+  const seconds = Math.max(
+    0,
+    Math.floor((now - new Date(since).getTime()) / 1000),
+  );
+
+  return (
+    <time
+      dateTime={since}
+      className="font-display text-3xl leading-none font-bold tabular-nums"
+    >
+      {formatClock(seconds)}
+    </time>
+  );
+}
+
+/** Exercises, completed sets and lifted volume so far */
+function Tally({ draft }: { draft: WorkoutDraft }) {
+  let sets = 0;
+  let volume = 0;
+
+  for (const exercise of draft.exercises) {
+    for (const s of exercise.sets) {
+      const weight = parseDecimal(s.weightKg);
+      const reps = parseDecimal(s.reps);
+      if (exercise.cardio ? parseDuration(s.duration) : reps) sets++;
+      if (!exercise.cardio && weight && reps) volume += weight * reps;
+    }
+  }
+
+  const stats = [
+    { label: "Exercises", value: String(draft.exercises.length) },
+    { label: "Sets", value: String(sets) },
+    { label: "Volume", value: formatKg(Math.round(volume)) },
+  ];
+
+  return (
+    <dl className="bg-card grid grid-cols-3 divide-x rounded-2xl border py-3">
+      {stats.map((stat) => (
+        <div key={stat.label} className="flex flex-col items-center gap-0.5">
+          <dt className="text-muted-foreground text-xs">{stat.label}</dt>
+          <dd className="font-display text-2xl leading-none font-semibold tabular-nums">
+            {stat.value}
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Shares its cache with the history list, so it's usually instant */
+function LastWorkout() {
+  const { data } = api.workout.list.useInfiniteQuery(
+    {},
+    { getNextPageParam: (page) => page.nextCursor },
+  );
+  const last = data?.pages[0]?.items[0];
+
+  if (!last) return null;
+
+  return (
+    <Link
+      href={getHistoryWorkoutPath(last.id)}
+      className="bg-card active:bg-accent flex items-center gap-3 rounded-2xl border p-4"
+    >
+      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="text-muted-foreground text-xs">
+          Last workout, {formatDate(last.startedAt)} at{" "}
+          {formatTime(last.startedAt)}
+        </span>
+        <span className="truncate font-medium">
+          {last.exercises.map((e) => e.exercise.name).join(", ")}
+        </span>
+      </div>
+      <ChevronRightIcon className="text-muted-foreground size-4" />
+    </Link>
   );
 }

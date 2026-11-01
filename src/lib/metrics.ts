@@ -2,7 +2,7 @@
 export const MAX_COMPARED_EXERCISES = 3;
 
 /** Colour slots, validated as a set on the dark card surface */
-export const SERIES_COLORS = ["#00a99a", "#d95926", "#9085e9"] as const;
+export const SERIES_COLORS = ["#4c86f5", "#f5c518", "#ef5a4c"] as const;
 
 export const RANGES = [
   { key: "1m", label: "1M", months: 1 },
