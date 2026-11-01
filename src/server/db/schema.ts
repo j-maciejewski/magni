@@ -88,7 +88,7 @@ export const verification = pgTable(
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
 
-// Gym log
+// Barbell log
 
 export const muscleGroupEnum = pgEnum("muscle_group", MUSCLE_GROUPS);
 

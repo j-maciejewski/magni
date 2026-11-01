@@ -1,4 +1,4 @@
-import { useCallback, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useSessionUser } from "@/context";
 import type { WorkoutDraft } from "@/lib/workoutDraft";
@@ -9,7 +9,20 @@ let cache: { raw: string | null; draft: WorkoutDraft | null } = {
   draft: null,
 };
 
-const getKey = (userId: string) => `gym-log:draft:${userId}`;
+const getKey = (userId: string) => `barbell-log:draft:${userId}`;
+// Drafts saved before the rename to Barbell Log
+const getLegacyKey = (userId: string) => `gym-log:draft:${userId}`;
+
+function migrateLegacyDraft(userId: string) {
+  const legacyKey = getLegacyKey(userId);
+  const raw = localStorage.getItem(legacyKey);
+  if (raw === null) return;
+
+  if (localStorage.getItem(getKey(userId)) === null) {
+    localStorage.setItem(getKey(userId), raw);
+  }
+  localStorage.removeItem(legacyKey);
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
@@ -37,6 +50,11 @@ function read(key: string) {
 export function useWorkoutDraft() {
   const { id: userId } = useSessionUser();
   const key = getKey(userId);
+
+  useEffect(() => {
+    migrateLegacyDraft(userId);
+    for (const listener of listeners) listener();
+  }, [userId]);
 
   const draft = useSyncExternalStore(
     subscribe,

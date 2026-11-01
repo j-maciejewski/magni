@@ -1,6 +1,6 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Gym Log
+# Barbell Log
 
 Log workouts on your phone, see your history, and graph your progress per exercise. An installable PWA built with Next.js, deployed on Vercel.
 

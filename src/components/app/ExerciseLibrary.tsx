@@ -16,7 +16,7 @@ import { ExerciseImage } from "./ExerciseImage";
 export function ExerciseLibrary() {
   const { data: exercises, isPending } = api.exercise.list.useQuery();
   const { filtered, filterProps } = useExerciseFilter(exercises, {
-    persistKey: "gym-log:exercises:muscle-group",
+    persistKey: "barbell-log:exercises:muscle-group",
   });
 
   return (

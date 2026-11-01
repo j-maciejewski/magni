@@ -12,7 +12,7 @@ import SuperJSON from "superjson";
 import type { AppRouter } from "@/server/api/root";
 
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
-const PERSIST_KEY = "gym-log:queries";
+const PERSIST_KEY = "barbell-log:queries";
 
 // Short stale time so tab switches reuse data without refetching every time;
 // long gc time so persisted queries outlive an unmounted screen

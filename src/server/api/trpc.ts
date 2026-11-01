@@ -80,5 +80,5 @@ const isAuthenticated = middleware(async ({ ctx, next }) => {
 
 export const publicProcedure = t.procedure;
 
-/** Every gym-log query is scoped to `ctx.user.id` */
+/** Every barbell-log query is scoped to `ctx.user.id` */
 export const authenticatedProcedure = t.procedure.use(isAuthenticated);
