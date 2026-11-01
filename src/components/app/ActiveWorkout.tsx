@@ -30,8 +30,8 @@ import { useOnline, useWakeLock, useWorkoutDraft } from "@/hooks";
 import { formatClock, formatDate, formatKg, formatTime } from "@/lib/utils";
 import {
   createDraft,
+  isBlank,
   parseDecimal,
-  parseDuration,
   repeatWorkout,
   toSaveInput,
   type WorkoutDraft,
@@ -179,7 +179,7 @@ function Tally({ draft }: { draft: WorkoutDraft }) {
     for (const s of exercise.sets) {
       const weight = parseDecimal(s.weightKg);
       const reps = parseDecimal(s.reps);
-      if (exercise.cardio ? parseDuration(s.duration) : reps) sets++;
+      if (s.done && !isBlank(s, !!exercise.cardio)) sets++;
       if (!exercise.cardio && weight && reps) volume += weight * reps;
     }
   }

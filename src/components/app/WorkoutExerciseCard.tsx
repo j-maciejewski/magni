@@ -2,11 +2,11 @@
 
 import {
   BookOpenIcon,
+  CheckIcon,
   EllipsisVerticalIcon,
   NotebookTextIcon,
   PlusIcon,
   Trash2Icon,
-  XIcon,
 } from "lucide-react";
 import { useState } from "react";
 
@@ -24,6 +24,7 @@ import {
   Textarea,
 } from "@/components/ui";
 import {
+  cn,
   formatClock,
   formatDate,
   formatKg,
@@ -35,6 +36,7 @@ import {
   type DraftExercise,
   type DraftSet,
   getSetIssue,
+  isBlank,
 } from "@/lib/workoutDraft";
 import type { RouterOutputs } from "@/trpc/react";
 
@@ -168,13 +170,35 @@ export function WorkoutExerciseCard({
         renderItem={(s, index, setHandle) => {
           const issue = getSetIssue(s, cardio);
           const placeholder = last?.sets[index] ?? last?.sets.at(-1);
+          const blank = isBlank(s, cardio);
+          const done = !!s.done && !blank;
+          const fill = blank && placeholder && toFill(placeholder, cardio);
 
           return (
-            <div className="grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 px-1.5 py-1">
+            <div
+              className={cn(
+                "grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 px-1.5 py-1 transition-colors",
+                done && "bg-primary/10",
+              )}
+            >
               {setHandle}
-              <span className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums">
-                {index + 1}
-              </span>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  aria-label={`Set ${index + 1} options`}
+                  className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums"
+                >
+                  {index + 1}
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="start">
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => removeSet(s.id)}
+                  >
+                    <Trash2Icon />
+                    Remove set
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               {cardio ? (
                 <>
                   <Input
@@ -241,13 +265,20 @@ export function WorkoutExerciseCard({
                 </>
               )}
               <Button
-                variant="ghost"
+                variant={done ? "default" : "ghost"}
                 size="icon"
-                className="text-muted-foreground"
-                aria-label={`Remove set ${index + 1}`}
-                onClick={() => removeSet(s.id)}
+                className={cn("rounded-full", !done && "text-muted-foreground")}
+                aria-label={`Set ${index + 1} done`}
+                aria-pressed={done}
+                disabled={blank && !fill}
+                onClick={() =>
+                  updateSet(
+                    s.id,
+                    fill ? { ...fill, done: true } : { done: !done },
+                  )
+                }
               >
-                <XIcon />
+                <CheckIcon />
               </Button>
             </div>
           );
@@ -275,6 +306,26 @@ export function WorkoutExerciseCard({
       )}
     </section>
   );
+}
+
+/** Last session's set as typed input, decimal comma included */
+function toFill(
+  last: NonNullable<LastPerformance>["sets"][number],
+  cardio: boolean,
+): Partial<DraftSet> | null {
+  if (!cardio) {
+    return {
+      weightKg: String(last.weightKg).replace(".", ","),
+      reps: String(last.reps),
+    };
+  }
+  if (last.durationSeconds === null) return null;
+
+  return {
+    duration: formatClock(last.durationSeconds),
+    distanceKm:
+      last.distanceKm === null ? "" : String(last.distanceKm).replace(".", ","),
+  };
 }
 
 /** "30:00 · 5 km, 10:00" */
