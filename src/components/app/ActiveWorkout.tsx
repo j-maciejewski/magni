@@ -6,6 +6,7 @@ import {
   CloudOffIcon,
   Loader2Icon,
   PlayIcon,
+  RepeatIcon,
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
@@ -31,6 +32,7 @@ import {
   createDraft,
   parseDecimal,
   parseDuration,
+  repeatWorkout,
   toSaveInput,
   type WorkoutDraft,
 } from "@/lib/workoutDraft";
@@ -63,7 +65,7 @@ export function ActiveWorkout() {
           <PlayIcon className="fill-current" />
           Start workout
         </Button>
-        <LastWorkout />
+        <LastWorkout onRepeat={setDraft} />
       </div>
     );
   }
@@ -201,30 +203,58 @@ function Tally({ draft }: { draft: WorkoutDraft }) {
 }
 
 /** Shares its cache with the history list, so it's usually instant */
-function LastWorkout() {
+function LastWorkout({
+  onRepeat,
+}: {
+  onRepeat: (draft: WorkoutDraft) => void;
+}) {
+  const utils = api.useUtils();
   const { data } = api.workout.list.useInfiniteQuery(
     {},
     { getNextPageParam: (page) => page.nextCursor },
   );
+  const [repeating, setRepeating] = useState(false);
   const last = data?.pages[0]?.items[0];
 
   if (!last) return null;
 
+  // The list only has exercise names, so the full workout is fetched on tap
+  const repeat = async () => {
+    setRepeating(true);
+    try {
+      onRepeat(repeatWorkout(await utils.workout.byId.fetch({ id: last.id })));
+    } catch {
+      toast.error("Couldn't load the last workout");
+      setRepeating(false);
+    }
+  };
+
   return (
-    <Link
-      href={getHistoryWorkoutPath(last.id)}
-      className="bg-card active:bg-accent flex items-center gap-3 rounded-2xl border p-4"
-    >
-      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-        <span className="text-muted-foreground text-xs">
-          Last workout, {formatDate(last.startedAt)} at{" "}
-          {formatTime(last.startedAt)}
-        </span>
-        <span className="truncate font-medium">
-          {last.exercises.map((e) => e.exercise.name).join(", ")}
-        </span>
-      </div>
-      <ChevronRightIcon className="text-muted-foreground size-4" />
-    </Link>
+    <div className="bg-card flex items-center rounded-2xl border">
+      <Link
+        href={getHistoryWorkoutPath(last.id)}
+        className="active:bg-accent flex min-w-0 flex-1 items-center gap-3 rounded-l-2xl p-4"
+      >
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <span className="text-muted-foreground text-xs">
+            Last workout, {formatDate(last.startedAt)} at{" "}
+            {formatTime(last.startedAt)}
+          </span>
+          <span className="truncate font-medium">
+            {last.exercises.map((e) => e.exercise.name).join(", ")}
+          </span>
+        </div>
+        <ChevronRightIcon className="text-muted-foreground size-4" />
+      </Link>
+      <Button
+        variant="ghost"
+        className="mr-2"
+        onClick={repeat}
+        disabled={repeating}
+      >
+        {repeating ? <Loader2Icon className="animate-spin" /> : <RepeatIcon />}
+        Repeat
+      </Button>
+    </div>
   );
 }
