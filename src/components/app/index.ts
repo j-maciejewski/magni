@@ -9,6 +9,8 @@ export { ExerciseLibrary } from "./ExerciseLibrary";
 export { ExercisePicker } from "./ExercisePicker";
 export { ProgressChart } from "./ProgressChart";
 export { ProgressView } from "./ProgressView";
+export { RoutineList } from "./RoutineList";
+export { RoutineNameDialog } from "./RoutineNameDialog";
 export { SortableList } from "./SortableList";
 export { TabBar } from "./TabBar";
 export { TutorialCard } from "./TutorialCard";

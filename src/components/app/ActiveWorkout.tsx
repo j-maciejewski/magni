@@ -38,6 +38,7 @@ import {
 } from "@/lib/workoutDraft";
 import { api } from "@/trpc/react";
 
+import { RoutineList } from "./RoutineList";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function ActiveWorkout() {
@@ -65,6 +66,7 @@ export function ActiveWorkout() {
           <PlayIcon className="fill-current" />
           Start workout
         </Button>
+        <RoutineList onStart={setDraft} />
         <LastWorkout onRepeat={setDraft} />
       </div>
     );

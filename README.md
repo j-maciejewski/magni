@@ -5,6 +5,7 @@
 Log workouts on your phone, see your history, and graph your progress per exercise. An installable PWA built with Next.js, deployed on Vercel.
 
 - **Workout**: start a session, add exercises, log kg × reps. The workout in progress is saved on the phone as you type and uploads when you tap Finish, retrying until there's a connection. Each exercise shows what you did last time.
+- **Routines**: save a past workout as a named routine, then start a workout from it with the same exercises and set counts. Rename or delete routines from the home screen.
 - **History**: every finished workout, which you can view, edit (including the date) or delete.
 - **Progress**: estimated 1RM, top set, volume or max reps over time, with up to 3 exercises overlaid.
 - **Exercises**: 71 built-in lifts with form cues and MuscleWiki tutorial links, plus your own custom exercises.

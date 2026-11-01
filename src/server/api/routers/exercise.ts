@@ -8,7 +8,7 @@ import {
   isCardio,
 } from "@/constants";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
-import { exercise, workoutExercise } from "@/server/db/schema";
+import { exercise, routineExercise, workoutExercise } from "@/server/db/schema";
 
 /** Built-in exercises plus the user's own */
 const visibleTo = (userId: string) =>
@@ -108,15 +108,23 @@ export const exerciseRouter = createTRPCRouter({
       return row;
     }),
 
-  /** Archives instead of deleting when the exercise is already in a workout */
+  /** Archives instead of deleting when a workout or routine uses it */
   remove: authenticatedProcedure
     .input(z.object({ id: z.uuid() }))
     .mutation(async ({ ctx, input }) => {
-      const [used] = await ctx.db
-        .select({ id: workoutExercise.id })
-        .from(workoutExercise)
-        .where(eq(workoutExercise.exerciseId, input.id))
-        .limit(1);
+      const [[logged], [planned]] = await Promise.all([
+        ctx.db
+          .select({ id: workoutExercise.id })
+          .from(workoutExercise)
+          .where(eq(workoutExercise.exerciseId, input.id))
+          .limit(1),
+        ctx.db
+          .select({ id: routineExercise.id })
+          .from(routineExercise)
+          .where(eq(routineExercise.exerciseId, input.id))
+          .limit(1),
+      ]);
+      const used = logged ?? planned;
 
       const [row] = used
         ? await ctx.db
