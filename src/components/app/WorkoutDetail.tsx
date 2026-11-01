@@ -1,6 +1,11 @@
 "use client";
 
-import { ArrowLeftIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import {
+  ArrowLeftIcon,
+  PencilIcon,
+  RepeatIcon,
+  Trash2Icon,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -21,6 +26,7 @@ import {
 } from "@/components/ui";
 import { getExercisePath, Path } from "@/config";
 import { isCardio } from "@/constants";
+import { useWorkoutDraft } from "@/hooks";
 import {
   formatClock,
   formatDate,
@@ -32,6 +38,7 @@ import {
 } from "@/lib/utils";
 import {
   fromWorkout,
+  repeatWorkout,
   toSaveInput,
   type WorkoutDraft,
 } from "@/lib/workoutDraft";
@@ -50,6 +57,8 @@ export function WorkoutDetail({ id }: { id: string }) {
     id,
   });
   const [editing, setEditing] = useState<WorkoutDraft | null>(null);
+  const [draft, setDraft] = useWorkoutDraft();
+  const [confirmingRepeat, setConfirmingRepeat] = useState(false);
 
   const save = api.workout.save.useMutation({
     onSuccess: () => {
@@ -121,6 +130,22 @@ export function WorkoutDetail({ id }: { id: string }) {
     );
   }
 
+  const startRepeat = () => {
+    setDraft(repeatWorkout(workout));
+    router.push(Path.WORKOUT);
+  };
+
+  const onRepeat = () => {
+    // A finished draft is still uploading, replacing it would lose it
+    if (draft?.finishedAt) {
+      toast.error("Your last workout is still saving");
+    } else if (draft) {
+      setConfirmingRepeat(true);
+    } else {
+      startRepeat();
+    }
+  };
+
   return (
     <div className="flex flex-col gap-4">
       <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
@@ -141,6 +166,35 @@ export function WorkoutDetail({ id }: { id: string }) {
           </p>
         </div>
         <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label="Repeat workout"
+            onClick={onRepeat}
+          >
+            <RepeatIcon />
+          </Button>
+          <AlertDialog
+            open={confirmingRepeat}
+            onOpenChange={setConfirmingRepeat}
+          >
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>
+                  Replace the workout in progress?
+                </AlertDialogTitle>
+                <AlertDialogDescription>
+                  Everything logged in it will be lost.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Keep it</AlertDialogCancel>
+                <AlertDialogAction onClick={startRepeat}>
+                  Replace
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           <Button
             variant="ghost"
             size="icon"

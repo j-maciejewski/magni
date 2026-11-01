@@ -239,3 +239,35 @@ export function fromWorkout(
     })),
   };
 }
+
+export interface DraftTemplateExercise {
+  exerciseId: string;
+  cardio: boolean;
+  note: string;
+  setCount: number;
+}
+
+/** A new workout with these exercises and blank sets, ready to fill in */
+export const createDraftFrom = (
+  exercises: DraftTemplateExercise[],
+): WorkoutDraft => ({
+  ...createDraft(),
+  exercises: exercises.map((e) => ({
+    ...createDraftExercise(e.exerciseId, e.cardio),
+    note: e.note,
+    sets: Array.from({ length: Math.max(1, e.setCount) }, () =>
+      createDraftSet(),
+    ),
+  })),
+});
+
+/** Starts a new workout with a past one's exercises, notes and set counts */
+export const repeatWorkout = (workout: RouterOutputs["workout"]["byId"]) =>
+  createDraftFrom(
+    workout.exercises.map((e) => ({
+      exerciseId: e.exerciseId,
+      cardio: isCardio(e.exercise.muscleGroup),
+      note: e.note ?? "",
+      setCount: e.sets.length,
+    })),
+  );
