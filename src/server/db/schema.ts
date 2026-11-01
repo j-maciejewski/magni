@@ -189,14 +189,55 @@ export const set = pgTable(
   (t) => [index("set_workout_exercise_idx").on(t.workoutExerciseId)],
 );
 
+/** A named list of exercises to start a workout from */
+export const routine = pgTable(
+  "routine",
+  {
+    id: uuid("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("routine_user_id_idx").on(t.userId)],
+);
+
+export const routineExercise = pgTable(
+  "routine_exercise",
+  {
+    id: uuid("id").primaryKey(),
+    routineId: uuid("routine_id")
+      .notNull()
+      .references(() => routine.id, { onDelete: "cascade" }),
+    exerciseId: uuid("exercise_id")
+      .notNull()
+      .references(() => exercise.id, { onDelete: "restrict" }),
+    position: integer("position").notNull(),
+    setCount: integer("set_count").notNull(),
+  },
+  (t) => [
+    index("routine_exercise_routine_idx").on(t.routineId),
+    index("routine_exercise_exercise_idx").on(t.exerciseId),
+  ],
+);
+
 export const userRelations = relations(user, ({ many }) => ({
   workouts: many(workout),
   exercises: many(exercise),
+  routines: many(routine),
 }));
 
 export const exerciseRelations = relations(exercise, ({ one, many }) => ({
   user: one(user, { fields: [exercise.userId], references: [user.id] }),
   workoutExercises: many(workoutExercise),
+  routineExercises: many(routineExercise),
 }));
 
 export const workoutRelations = relations(workout, ({ one, many }) => ({
@@ -225,3 +266,22 @@ export const setRelations = relations(set, ({ one }) => ({
     references: [workoutExercise.id],
   }),
 }));
+
+export const routineRelations = relations(routine, ({ one, many }) => ({
+  user: one(user, { fields: [routine.userId], references: [user.id] }),
+  exercises: many(routineExercise),
+}));
+
+export const routineExerciseRelations = relations(
+  routineExercise,
+  ({ one }) => ({
+    routine: one(routine, {
+      fields: [routineExercise.routineId],
+      references: [routine.id],
+    }),
+    exercise: one(exercise, {
+      fields: [routineExercise.exerciseId],
+      references: [exercise.id],
+    }),
+  }),
+);

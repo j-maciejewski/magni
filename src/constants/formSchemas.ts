@@ -80,3 +80,26 @@ export const workoutSaveSchema = z.object({
 });
 
 export type WorkoutSaveInput = z.infer<typeof workoutSaveSchema>;
+
+export const routineNameSchema = z
+  .string()
+  .trim()
+  .min(1, "Name is required")
+  .max(50);
+
+export const routineSaveSchema = z.object({
+  id: z.uuid(),
+  name: routineNameSchema,
+  exercises: z
+    .array(
+      z.object({
+        id: z.uuid(),
+        exerciseId: z.uuid(),
+        setCount: z.number().int().min(1).max(50),
+      }),
+    )
+    .min(1)
+    .max(50),
+});
+
+export type RoutineSaveInput = z.infer<typeof routineSaveSchema>;
