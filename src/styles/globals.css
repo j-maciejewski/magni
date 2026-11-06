@@ -31,6 +31,8 @@
   --color-plate-red: var(--plate-red);
   --color-plate-blue: var(--plate-blue);
   --color-plate-yellow: var(--plate-yellow);
+  --color-figure: var(--figure);
+  --color-figure-muscle: var(--figure-muscle);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -68,6 +70,9 @@
     --chart-2: var(--plate-yellow);
     --chart-3: var(--plate-red);
     --radius: 0.875rem;
+    /* Body diagrams on the exercise library */
+    --figure: oklch(0.86 0.015 260);
+    --figure-muscle: oklch(0.74 0.025 260);
   }
 
   * {
