@@ -12,15 +12,18 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-const isMuscleGroup = (value: string | null): value is MuscleGroup =>
-  MUSCLE_GROUPS.includes(value as MuscleGroup);
+/** `"all"` is an explicit pick, `null` means nothing has been picked yet */
+export type MuscleGroupSelection = MuscleGroup | "all" | null;
+
+const isSelection = (value: string | null): value is MuscleGroupSelection =>
+  value === "all" || MUSCLE_GROUPS.includes(value as MuscleGroup);
 
 /**
  * Muscle group kept in sessionStorage under `key`, so it's still selected
  * after opening an exercise and coming back. Without a key it's plain state.
  */
 function useMuscleGroup(key: string | undefined) {
-  const [local, setLocal] = useState<MuscleGroup | null>(null);
+  const [local, setLocal] = useState<MuscleGroupSelection>(null);
 
   const stored = useSyncExternalStore(
     subscribe,
@@ -29,7 +32,7 @@ function useMuscleGroup(key: string | undefined) {
   );
 
   const setStored = useCallback(
-    (group: MuscleGroup | null) => {
+    (group: MuscleGroupSelection) => {
       if (!key) return;
       if (group) sessionStorage.setItem(key, group);
       else sessionStorage.removeItem(key);
@@ -39,7 +42,7 @@ function useMuscleGroup(key: string | undefined) {
   );
 
   return key
-    ? ([isMuscleGroup(stored) ? stored : null, setStored] as const)
+    ? ([isSelection(stored) ? stored : null, setStored] as const)
     : ([local, setLocal] as const);
 }
 
@@ -59,18 +62,29 @@ export function useExerciseFilter(
     [exercises],
   );
 
+  const counts = useMemo(() => {
+    const counts: Partial<Record<MuscleGroup, number>> = {};
+    for (const { muscleGroup } of exercises ?? []) {
+      counts[muscleGroup] = (counts[muscleGroup] ?? 0) + 1;
+    }
+    return counts;
+  }, [exercises]);
+
   const filtered = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 
     return (exercises ?? []).filter(
       (exercise) =>
-        (!muscleGroup || exercise.muscleGroup === muscleGroup) &&
+        (!muscleGroup ||
+          muscleGroup === "all" ||
+          exercise.muscleGroup === muscleGroup) &&
         words.every((word) => exercise.name.toLowerCase().includes(word)),
     );
   }, [exercises, query, muscleGroup]);
 
   return {
     filtered,
+    counts,
     filterProps: {
       query,
       onQueryChange: setQuery,
