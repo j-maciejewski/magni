@@ -1,6 +1,7 @@
 "use client";
 
 import { Loader2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -10,6 +11,7 @@ import { Path } from "@/config";
 import { authClient } from "@/lib/auth-client";
 
 export function GoogleSignInButton() {
+  const t = useTranslations("login");
   const [isPending, setIsPending] = useState(false);
 
   const signIn = async () => {
@@ -22,7 +24,7 @@ export function GoogleSignInButton() {
 
     if (error) {
       setIsPending(false);
-      toast.error(error.message ?? "Couldn't sign in with Google");
+      toast.error(t("signInFailed"));
     }
   };
 
@@ -35,7 +37,7 @@ export function GoogleSignInButton() {
       disabled={isPending}
     >
       {isPending ? <Loader2Icon className="animate-spin" /> : <GoogleIcon />}
-      Continue with Google
+      {t("continueWithGoogle")}
     </Button>
   );
 }

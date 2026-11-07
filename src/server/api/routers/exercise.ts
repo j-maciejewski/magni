@@ -3,6 +3,7 @@ import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
 import {
+  type ErrorCode,
   type ExerciseFormValues,
   exerciseFormSchema,
   isCardio,
@@ -91,8 +92,7 @@ export const exerciseRouter = createTRPCRouter({
         if (used) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message:
-              "This exercise is already logged, so it can't switch to or from cardio",
+            message: "EXERCISE_CARDIO_LOCKED" satisfies ErrorCode,
           });
         }
       }

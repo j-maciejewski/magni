@@ -1,6 +1,7 @@
 "use client";
 
 import { CheckIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import {
   Badge,
@@ -10,8 +11,7 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui";
-import { MUSCLE_GROUP_LABELS } from "@/constants";
-import { useExerciseFilter } from "@/hooks";
+import { useExerciseFilter, useExerciseText } from "@/hooks";
 import { api } from "@/trpc/react";
 
 import { ExerciseFilters } from "./ExerciseFilters";
@@ -33,6 +33,8 @@ export function ExercisePicker({
   selectedIds,
   children,
 }: ExercisePickerProps) {
+  const t = useTranslations();
+  const exerciseText = useExerciseText();
   const { data: exercises } = api.exercise.list.useQuery();
   const { filtered, filterProps } = useExerciseFilter(exercises);
 
@@ -41,7 +43,7 @@ export function ExercisePicker({
       <SheetTrigger asChild>{children}</SheetTrigger>
       <SheetContent side="bottom" className="flex h-[85dvh] flex-col gap-0">
         <SheetHeader>
-          <SheetTitle>Add exercise</SheetTitle>
+          <SheetTitle>{t("picker.title")}</SheetTitle>
         </SheetHeader>
         <div className="px-4 pb-3">
           <ExerciseFilters {...filterProps} />
@@ -56,12 +58,16 @@ export function ExercisePicker({
               >
                 <ExerciseImage exercise={exercise} className="size-10" />
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <span className="truncate font-medium">{exercise.name}</span>
+                  <span className="truncate font-medium">
+                    {exerciseText.name(exercise)}
+                  </span>
                   <span className="text-muted-foreground text-xs">
-                    {MUSCLE_GROUP_LABELS[exercise.muscleGroup]}
+                    {t(`muscleGroups.${exercise.muscleGroup}`)}
                   </span>
                 </div>
-                {exercise.userId && <Badge variant="outline">Custom</Badge>}
+                {exercise.userId && (
+                  <Badge variant="outline">{t("common.custom")}</Badge>
+                )}
                 {selectedIds.includes(exercise.id) && (
                   <CheckIcon className="text-primary size-4" />
                 )}

@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 import { toast } from "sonner";
@@ -31,13 +32,12 @@ import {
 } from "@/components/ui";
 import {
   EQUIPMENT,
-  EQUIPMENT_LABELS,
   type ExerciseFormValues,
   exerciseFormSchema,
   isCardio,
-  MUSCLE_GROUP_LABELS,
   MUSCLE_GROUPS,
 } from "@/constants";
+import { useErrorMessage } from "@/hooks";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
@@ -63,6 +63,8 @@ export function ExerciseFormDialog({
   onSaved,
   children,
 }: ExerciseFormDialogProps) {
+  const t = useTranslations();
+  const errorMessage = useErrorMessage();
   const [open, setOpen] = useState(false);
   const utils = api.useUtils();
 
@@ -82,13 +84,16 @@ export function ExerciseFormDialog({
 
   const onSuccess = (saved: Exercise) => {
     void utils.exercise.invalidate();
-    toast.success(exercise ? "Exercise updated" : "Exercise added");
+    toast.success(
+      exercise ? t("exerciseForm.updated") : t("exerciseForm.added"),
+    );
     setOpen(false);
     if (!exercise) form.reset(emptyValues);
     onSaved?.(saved);
   };
 
-  const onError = (error: { message: string }) => toast.error(error.message);
+  const onError = (error: { message: string }) =>
+    toast.error(errorMessage(error));
 
   const create = api.exercise.create.useMutation({ onSuccess, onError });
   const update = api.exercise.update.useMutation({ onSuccess, onError });
@@ -111,7 +116,9 @@ export function ExerciseFormDialog({
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            {exercise ? "Edit exercise" : "New exercise"}
+            {exercise
+              ? t("exerciseForm.editTitle")
+              : t("exerciseForm.newTitle")}
           </DialogTitle>
         </DialogHeader>
         <Form {...form}>
@@ -124,9 +131,12 @@ export function ExerciseFormDialog({
               name="name"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Name</FormLabel>
+                  <FormLabel>{t("exerciseForm.name")}</FormLabel>
                   <FormControl>
-                    <Input placeholder="Incline Smith Press" {...field} />
+                    <Input
+                      placeholder={t("exerciseForm.namePlaceholder")}
+                      {...field}
+                    />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -138,7 +148,7 @@ export function ExerciseFormDialog({
                 name="muscleGroup"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Muscle group</FormLabel>
+                    <FormLabel>{t("exerciseForm.muscleGroup")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -148,7 +158,7 @@ export function ExerciseFormDialog({
                       <SelectContent>
                         {MUSCLE_GROUPS.map((group) => (
                           <SelectItem key={group} value={group}>
-                            {MUSCLE_GROUP_LABELS[group]}
+                            {t(`muscleGroups.${group}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -161,7 +171,7 @@ export function ExerciseFormDialog({
                 name="equipment"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Equipment</FormLabel>
+                    <FormLabel>{t("exerciseForm.equipment")}</FormLabel>
                     <Select value={field.value} onValueChange={field.onChange}>
                       <FormControl>
                         <SelectTrigger className="w-full">
@@ -171,7 +181,7 @@ export function ExerciseFormDialog({
                       <SelectContent>
                         {EQUIPMENT.map((equipment) => (
                           <SelectItem key={equipment} value={equipment}>
-                            {EQUIPMENT_LABELS[equipment]}
+                            {t(`equipment.${equipment}`)}
                           </SelectItem>
                         ))}
                       </SelectContent>
@@ -187,10 +197,9 @@ export function ExerciseFormDialog({
                 render={({ field }) => (
                   <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
                     <div className="flex flex-col gap-1">
-                      <FormLabel>Bodyweight exercise</FormLabel>
+                      <FormLabel>{t("exerciseForm.bodyweight")}</FormLabel>
                       <FormDescription>
-                        Weight is logged as added weight, 0 kg means bodyweight
-                        only.
+                        {t("exerciseForm.bodyweightHint")}
                       </FormDescription>
                     </div>
                     <FormControl>
@@ -208,7 +217,7 @@ export function ExerciseFormDialog({
               name="musclewikiUrl"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Tutorial link</FormLabel>
+                  <FormLabel>{t("exerciseForm.tutorialLink")}</FormLabel>
                   <FormControl>
                     <Input
                       type="url"
@@ -226,11 +235,11 @@ export function ExerciseFormDialog({
               name="cue"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Form cue</FormLabel>
+                  <FormLabel>{t("exerciseForm.cue")}</FormLabel>
                   <FormControl>
                     <Textarea
                       rows={2}
-                      placeholder="Elbows tucked, pause at the bottom"
+                      placeholder={t("exerciseForm.cuePlaceholder")}
                       {...field}
                     />
                   </FormControl>
@@ -240,7 +249,7 @@ export function ExerciseFormDialog({
             />
             <DialogFooter>
               <Button type="submit" disabled={isPending}>
-                {exercise ? "Save" : "Add exercise"}
+                {exercise ? t("common.save") : t("exerciseForm.add")}
               </Button>
             </DialogFooter>
           </form>

@@ -1,6 +1,9 @@
+import { useLocale } from "next-intl";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 
 import { MUSCLE_GROUPS, type MuscleGroup } from "@/constants";
+import { INTL_LOCALES } from "@/i18n/config";
+import { getExerciseName } from "@/lib/exerciseText";
 import type { RouterOutputs } from "@/trpc/react";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
@@ -46,13 +49,31 @@ function useMuscleGroup(key: string | undefined) {
     : ([local, setLocal] as const);
 }
 
-/** Search and muscle-group filter shared by the library and the picker */
+/**
+ * Search and muscle-group filter shared by the library and the picker.
+ * Sorted by the translated name; search also matches the English one, since
+ * gym English is common in any language.
+ */
 export function useExerciseFilter(
   exercises: Exercise[] | undefined,
   { persistKey }: { persistKey?: string } = {},
 ) {
   const [query, setQuery] = useState("");
   const [muscleGroup, setMuscleGroup] = useMuscleGroup(persistKey);
+  const locale = useLocale();
+
+  const sorted = useMemo(() => {
+    const collator = new Intl.Collator(INTL_LOCALES[locale]);
+
+    return (exercises ?? [])
+      .map((exercise) => {
+        const name = getExerciseName(exercise, locale);
+        const searchText =
+          name === exercise.name ? name : `${name} ${exercise.name}`;
+        return { exercise, name, searchText: searchText.toLowerCase() };
+      })
+      .sort((a, b) => collator.compare(a.name, b.name));
+  }, [exercises, locale]);
 
   const muscleGroups = useMemo(
     () =>
@@ -73,14 +94,16 @@ export function useExerciseFilter(
   const filtered = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
 
-    return (exercises ?? []).filter(
-      (exercise) =>
-        (!muscleGroup ||
-          muscleGroup === "all" ||
-          exercise.muscleGroup === muscleGroup) &&
-        words.every((word) => exercise.name.toLowerCase().includes(word)),
-    );
-  }, [exercises, query, muscleGroup]);
+    return sorted
+      .filter(
+        ({ exercise, searchText }) =>
+          (!muscleGroup ||
+            muscleGroup === "all" ||
+            exercise.muscleGroup === muscleGroup) &&
+          words.every((word) => searchText.includes(word)),
+      )
+      .map(({ exercise }) => exercise);
+  }, [sorted, query, muscleGroup]);
 
   return {
     filtered,

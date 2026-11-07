@@ -2,26 +2,22 @@
 
 import { ChevronRightIcon, HistoryIcon } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Button, Skeleton } from "@/components/ui";
 import { getHistoryWorkoutPath, Path } from "@/config";
-import { formatDuration, formatKg, formatTime } from "@/lib/utils";
+import { useExerciseText, useFormat } from "@/hooks";
+import type { Format } from "@/lib/format";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type Workout = RouterOutputs["workout"]["list"]["items"][number];
 
-const weekdayFormatter = new Intl.DateTimeFormat("en-GB", { weekday: "short" });
-const monthFormatter = new Intl.DateTimeFormat("en-GB", {
-  month: "long",
-  year: "numeric",
-});
-
 /** Newest first in, newest first out: consecutive runs of the same month */
-function groupByMonth(workouts: Workout[]) {
+function groupByMonth(workouts: Workout[], format: Format) {
   const groups: { month: string; items: Workout[] }[] = [];
 
   for (const workout of workouts) {
-    const month = monthFormatter.format(workout.startedAt);
+    const month = format.month(workout.startedAt);
     const group = groups.at(-1);
     if (group?.month === month) group.items.push(workout);
     else groups.push({ month, items: [workout] });
@@ -31,6 +27,9 @@ function groupByMonth(workouts: Workout[]) {
 }
 
 export function WorkoutHistory() {
+  const t = useTranslations("history");
+  const format = useFormat();
+  const exerciseText = useExerciseText();
   const { data, isPending, hasNextPage, fetchNextPage, isFetchingNextPage } =
     api.workout.list.useInfiniteQuery(
       {},
@@ -41,7 +40,7 @@ export function WorkoutHistory() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-4xl font-bold">History</h1>
+      <h1 className="font-display text-4xl font-bold">{t("heading")}</h1>
       {isPending ? (
         <div className="flex flex-col gap-3">
           {Array.from({ length: 4 }, (_, i) => (
@@ -51,14 +50,14 @@ export function WorkoutHistory() {
       ) : workouts.length === 0 ? (
         <div className="flex flex-col items-center gap-3 py-16 text-center">
           <HistoryIcon className="text-muted-foreground size-10" />
-          <p className="text-muted-foreground">No workouts logged yet.</p>
+          <p className="text-muted-foreground">{t("empty")}</p>
           <Button asChild>
-            <Link href={Path.WORKOUT}>Start your first workout</Link>
+            <Link href={Path.WORKOUT}>{t("startFirst")}</Link>
           </Button>
         </div>
       ) : (
         <div className="flex flex-col gap-6">
-          {groupByMonth(workouts).map(({ month, items }) => (
+          {groupByMonth(workouts, format).map(({ month, items }) => (
             <section key={month} className="flex flex-col gap-2">
               <h2 className="text-muted-foreground px-1 text-sm font-medium">
                 {month}
@@ -89,7 +88,7 @@ export function WorkoutHistory() {
                       >
                         <div className="bg-secondary flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5">
                           <span className="text-muted-foreground text-[11px] font-medium">
-                            {weekdayFormatter.format(workout.startedAt)}
+                            {format.weekday(workout.startedAt)}
                           </span>
                           <span className="font-display text-3xl leading-none font-bold tabular-nums">
                             {workout.startedAt.getDate()}
@@ -99,21 +98,24 @@ export function WorkoutHistory() {
                           <p className="line-clamp-2 text-sm leading-snug font-medium">
                             {workout.exercises
                               .map(
-                                (e) => `${e.exercise.name} ×${e.sets.length}`,
+                                (e) =>
+                                  `${exerciseText.name(e.exercise)} ×${e.sets.length}`,
                               )
                               .join(", ")}
                           </p>
                           <span className="text-muted-foreground text-xs tabular-nums">
                             {[
-                              formatTime(workout.startedAt),
+                              format.time(workout.startedAt),
                               workout.finishedAt &&
-                                formatDuration(
+                                format.duration(
                                   workout.startedAt,
                                   workout.finishedAt,
                                 ),
-                              volume > 0 && formatKg(Math.round(volume)),
+                              volume > 0 && format.kg(Math.round(volume)),
                               cardioSeconds > 0 &&
-                                `${Math.round(cardioSeconds / 60)} min cardio`,
+                                t("cardio", {
+                                  minutes: Math.round(cardioSeconds / 60),
+                                }),
                             ]
                               .filter(Boolean)
                               .join(", ")}
@@ -135,7 +137,7 @@ export function WorkoutHistory() {
           onClick={() => fetchNextPage()}
           disabled={isFetchingNextPage}
         >
-          Load older workouts
+          {t("loadOlder")}
         </Button>
       )}
     </div>

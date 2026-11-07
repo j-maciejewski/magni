@@ -8,6 +8,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 
 import {
@@ -24,12 +25,17 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { getExerciseProgressPath, Path } from "@/config";
+import { useErrorMessage, useExerciseText } from "@/hooks";
 import { api } from "@/trpc/react";
 
 import { ExerciseFormDialog } from "./ExerciseFormDialog";
 import { TutorialCard } from "./TutorialCard";
 
 export function ExerciseDetail({ id }: { id: string }) {
+  const t = useTranslations("exerciseDetail");
+  const tCommon = useTranslations("common");
+  const errorMessage = useErrorMessage();
+  const exerciseText = useExerciseText();
   const router = useRouter();
   const utils = api.useUtils();
   const {
@@ -43,13 +49,10 @@ export function ExerciseDetail({ id }: { id: string }) {
   const remove = api.exercise.remove.useMutation({
     onSuccess: ({ archived }) => {
       void utils.exercise.invalidate();
-      toast.success(
-        archived
-          ? "Exercise archived, your logged sets are kept"
-          : "Exercise deleted",
-      );
+      toast.success(archived ? t("archived") : t("deleted"));
       router.replace(Path.EXERCISES);
     },
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   return (
@@ -57,7 +60,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
         <Link href={Path.EXERCISES}>
           <ArrowLeftIcon />
-          Exercises
+          {t("back")}
         </Link>
       </Button>
       {isPending ? (
@@ -66,43 +69,45 @@ export function ExerciseDetail({ id }: { id: string }) {
           <Skeleton className="h-32" />
         </>
       ) : error ? (
-        <p className="text-muted-foreground">Exercise not found.</p>
+        <p className="text-muted-foreground">{t("notFound")}</p>
       ) : (
         <>
           <div className="flex items-start justify-between gap-3">
             <h1 className="font-display text-4xl leading-none font-bold">
-              {exercise.name}
+              {exerciseText.name(exercise)}
             </h1>
             {exercise.userId && (
               <div className="flex gap-1">
                 <ExerciseFormDialog exercise={exercise}>
-                  <Button variant="ghost" size="icon" aria-label="Edit">
+                  <Button variant="ghost" size="icon" aria-label={t("edit")}>
                     <PencilIcon />
                   </Button>
                 </ExerciseFormDialog>
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="icon" aria-label="Delete">
+                    <Button
+                      variant="ghost"
+                      size="icon"
+                      aria-label={tCommon("delete")}
+                    >
                       <Trash2Icon />
                     </Button>
                   </AlertDialogTrigger>
                   <AlertDialogContent>
                     <AlertDialogHeader>
                       <AlertDialogTitle>
-                        Delete {exercise.name}?
+                        {t("deleteTitle", { name: exercise.name })}
                       </AlertDialogTitle>
                       <AlertDialogDescription>
-                        If you've already logged it, it's archived instead:
-                        hidden from the picker but kept in your history and
-                        progress.
+                        {t("deleteBody")}
                       </AlertDialogDescription>
                     </AlertDialogHeader>
                     <AlertDialogFooter>
-                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
                       <AlertDialogAction
                         onClick={() => remove.mutate({ id: exercise.id })}
                       >
-                        Delete
+                        {tCommon("delete")}
                       </AlertDialogAction>
                     </AlertDialogFooter>
                   </AlertDialogContent>
@@ -114,7 +119,7 @@ export function ExerciseDetail({ id }: { id: string }) {
           <Button asChild variant="secondary">
             <Link href={getExerciseProgressPath(exercise.id)}>
               <ChartLineIcon />
-              View progress
+              {t("viewProgress")}
             </Link>
           </Button>
         </>

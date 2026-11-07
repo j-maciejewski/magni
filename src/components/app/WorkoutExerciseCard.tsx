@@ -8,6 +8,7 @@ import {
   PlusIcon,
   Trash2Icon,
 } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -23,14 +24,9 @@ import {
   SheetTitle,
   Textarea,
 } from "@/components/ui";
-import {
-  cn,
-  formatClock,
-  formatDate,
-  formatKg,
-  formatKm,
-  formatNumber,
-} from "@/lib/utils";
+import { useExerciseText, useFormat } from "@/hooks";
+import type { Format } from "@/lib/format";
+import { cn, formatClock } from "@/lib/utils";
 import {
   createDraftSet,
   type DraftExercise,
@@ -70,6 +66,9 @@ export function WorkoutExerciseCard({
   last,
   handle,
 }: WorkoutExerciseCardProps) {
+  const t = useTranslations("exerciseCard");
+  const format = useFormat();
+  const exerciseText = useExerciseText();
   const [showNote, setShowNote] = useState(!!value.note);
   const [showTutorial, setShowTutorial] = useState(false);
   const cardio = !!value.cardio;
@@ -96,20 +95,22 @@ export function WorkoutExerciseCard({
         {exercise && <ExerciseImage exercise={exercise} className="size-10" />}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <h2 className="truncate leading-tight font-semibold">
-            {exercise?.name ?? "Unknown exercise"}
+            {exercise ? exerciseText.name(exercise) : t("unknown")}
           </h2>
           {last && (
             <p className="text-muted-foreground truncate text-xs">
               <span className="text-foreground/80">
-                {formatDate(last.startedAt)}:
+                {format.date(last.startedAt)}:
               </span>{" "}
-              {cardio ? formatLastCardio(last.sets) : formatLastSets(last.sets)}
+              {cardio
+                ? formatLastCardio(last.sets, format)
+                : formatLastSets(last.sets, format)}
             </p>
           )}
         </div>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" aria-label="Exercise options">
+            <Button variant="ghost" size="icon" aria-label={t("options")}>
               <EllipsisVerticalIcon />
             </Button>
           </DropdownMenuTrigger>
@@ -117,16 +118,16 @@ export function WorkoutExerciseCard({
             {exercise && (
               <DropdownMenuItem onSelect={() => setShowTutorial(true)}>
                 <BookOpenIcon />
-                Tutorial
+                {t("tutorial")}
               </DropdownMenuItem>
             )}
             <DropdownMenuItem onSelect={() => setShowNote(true)}>
               <NotebookTextIcon />
-              Add note
+              {t("addNote")}
             </DropdownMenuItem>
             <DropdownMenuItem variant="destructive" onSelect={onRemove}>
               <Trash2Icon />
-              Remove exercise
+              {t("remove")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -140,7 +141,7 @@ export function WorkoutExerciseCard({
             onChange={(event) =>
               onChange({ ...value, note: event.target.value })
             }
-            placeholder="Note, e.g. seat height 4"
+            placeholder={t("notePlaceholder")}
             className="min-h-9"
           />
         </div>
@@ -148,16 +149,16 @@ export function WorkoutExerciseCard({
 
       <div className="text-muted-foreground grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 border-t px-1.5 pt-2 pb-1 text-center text-xs font-medium">
         <span />
-        <span>Set</span>
+        <span>{t("set")}</span>
         {cardio ? (
           <>
-            <span>Time</span>
+            <span>{t("time")}</span>
             <span>km</span>
           </>
         ) : (
           <>
             <span>{exercise?.isBodyweight ? "+kg" : "kg"}</span>
-            <span>Reps</span>
+            <span>{t("reps")}</span>
           </>
         )}
         <span />
@@ -168,11 +169,13 @@ export function WorkoutExerciseCard({
         onReorder={(sets) => onChange({ ...value, sets })}
         className="flex flex-col"
         renderItem={(s, index, setHandle) => {
+          const number = index + 1;
           const issue = getSetIssue(s, cardio);
           const placeholder = last?.sets[index] ?? last?.sets.at(-1);
           const blank = isBlank(s, cardio);
           const done = !!s.done && !blank;
-          const fill = blank && placeholder && toFill(placeholder, cardio);
+          const fill =
+            blank && placeholder && toFill(placeholder, cardio, format);
 
           return (
             <div
@@ -184,10 +187,10 @@ export function WorkoutExerciseCard({
               {setHandle}
               <DropdownMenu>
                 <DropdownMenuTrigger
-                  aria-label={`Set ${index + 1} options`}
+                  aria-label={t("setOptions", { number })}
                   className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums"
                 >
-                  {index + 1}
+                  {number}
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="start">
                   <DropdownMenuItem
@@ -195,7 +198,7 @@ export function WorkoutExerciseCard({
                     onSelect={() => removeSet(s.id)}
                   >
                     <Trash2Icon />
-                    Remove set
+                    {t("removeSet")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
@@ -204,7 +207,7 @@ export function WorkoutExerciseCard({
                   <Input
                     inputMode="decimal"
                     enterKeyHint="next"
-                    aria-label={`Set ${index + 1} time in minutes or mm:ss`}
+                    aria-label={t("setTime", { number })}
                     aria-invalid={issue === "duration"}
                     value={s.duration}
                     onChange={(event) =>
@@ -213,14 +216,14 @@ export function WorkoutExerciseCard({
                     placeholder={
                       placeholder?.durationSeconds
                         ? formatClock(placeholder.durationSeconds)
-                        : "min"
+                        : t("minutes")
                     }
                     className={setInputClass}
                   />
                   <Input
                     inputMode="decimal"
                     enterKeyHint="done"
-                    aria-label={`Set ${index + 1} distance in km`}
+                    aria-label={t("setDistance", { number })}
                     aria-invalid={issue === "distance"}
                     value={s.distanceKm}
                     onChange={(event) =>
@@ -228,7 +231,7 @@ export function WorkoutExerciseCard({
                     }
                     placeholder={
                       placeholder?.distanceKm
-                        ? formatNumber(placeholder.distanceKm)
+                        ? format.decimal(placeholder.distanceKm)
                         : "–"
                     }
                     className={setInputClass}
@@ -239,21 +242,21 @@ export function WorkoutExerciseCard({
                   <Input
                     inputMode="decimal"
                     enterKeyHint="next"
-                    aria-label={`Set ${index + 1} weight in kg`}
+                    aria-label={t("setWeight", { number })}
                     aria-invalid={issue === "weight"}
                     value={s.weightKg}
                     onChange={(event) =>
                       updateSet(s.id, { weightKg: event.target.value })
                     }
                     placeholder={
-                      placeholder ? formatNumber(placeholder.weightKg) : "0"
+                      placeholder ? format.decimal(placeholder.weightKg) : "0"
                     }
                     className={setInputClass}
                   />
                   <Input
                     inputMode="numeric"
                     enterKeyHint="done"
-                    aria-label={`Set ${index + 1} reps`}
+                    aria-label={t("setReps", { number })}
                     aria-invalid={issue === "reps"}
                     value={s.reps}
                     onChange={(event) =>
@@ -268,7 +271,7 @@ export function WorkoutExerciseCard({
                 variant={done ? "default" : "ghost"}
                 size="icon"
                 className={cn("rounded-full", !done && "text-muted-foreground")}
-                aria-label={`Set ${index + 1} done`}
+                aria-label={t("setDone", { number })}
                 aria-pressed={done}
                 disabled={blank && !fill}
                 onClick={() =>
@@ -288,7 +291,7 @@ export function WorkoutExerciseCard({
       <div className="p-2.5 pt-1.5">
         <Button variant="secondary" className="w-full" onClick={addSet}>
           <PlusIcon />
-          Add set
+          {t("addSet")}
         </Button>
       </div>
 
@@ -296,7 +299,7 @@ export function WorkoutExerciseCard({
         <Sheet open={showTutorial} onOpenChange={setShowTutorial}>
           <SheetContent side="bottom">
             <SheetHeader>
-              <SheetTitle>{exercise.name}</SheetTitle>
+              <SheetTitle>{exerciseText.name(exercise)}</SheetTitle>
             </SheetHeader>
             <div className="px-4 pb-6">
               <TutorialCard exercise={exercise} />
@@ -308,14 +311,15 @@ export function WorkoutExerciseCard({
   );
 }
 
-/** Last session's set as typed input, decimal comma included */
+/** Last session's set as typed input, in the language's decimal style */
 function toFill(
   last: NonNullable<LastPerformance>["sets"][number],
   cardio: boolean,
+  format: Format,
 ): Partial<DraftSet> | null {
   if (!cardio) {
     return {
-      weightKg: String(last.weightKg).replace(".", ","),
+      weightKg: format.decimal(last.weightKg),
       reps: String(last.reps),
     };
   }
@@ -323,20 +327,20 @@ function toFill(
 
   return {
     duration: formatClock(last.durationSeconds),
-    distanceKm:
-      last.distanceKm === null ? "" : String(last.distanceKm).replace(".", ","),
+    distanceKm: last.distanceKm === null ? "" : format.decimal(last.distanceKm),
   };
 }
 
 /** "30:00 · 5 km, 10:00" */
 function formatLastCardio(
   sets: { durationSeconds: number | null; distanceKm: number | null }[],
+  format: Format,
 ) {
   return sets
     .map((s) =>
       [
         s.durationSeconds !== null && formatClock(s.durationSeconds),
-        s.distanceKm && formatKm(s.distanceKm),
+        s.distanceKm && format.km(s.distanceKm),
       ]
         .filter(Boolean)
         .join(" · "),
@@ -345,12 +349,15 @@ function formatLastCardio(
 }
 
 /** "80 kg × 5, 5, 4" or "60 kg × 8, 70 kg × 6" when weights differ */
-function formatLastSets(sets: { weightKg: number; reps: number }[]) {
+function formatLastSets(
+  sets: { weightKg: number; reps: number }[],
+  format: Format,
+) {
   const sameWeight = sets.every((s) => s.weightKg === sets[0]?.weightKg);
 
   if (sameWeight && sets[0]) {
-    return `${formatKg(sets[0].weightKg)} × ${sets.map((s) => s.reps).join(", ")}`;
+    return `${format.kg(sets[0].weightKg)} × ${sets.map((s) => s.reps).join(", ")}`;
   }
 
-  return sets.map((s) => `${formatKg(s.weightKg)} × ${s.reps}`).join(", ");
+  return sets.map((s) => `${format.kg(s.weightKg)} × ${s.reps}`).join(", ");
 }

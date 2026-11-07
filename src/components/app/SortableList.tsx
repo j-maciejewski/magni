@@ -22,6 +22,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { GripVerticalIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 import { cn } from "@/lib/utils";
 
@@ -85,6 +86,7 @@ function SortableItem({
   id: string;
   children: (handle: React.ReactNode) => React.ReactNode;
 }) {
+  const t = useTranslations("common");
   const {
     attributes,
     listeners,
@@ -99,7 +101,7 @@ function SortableItem({
     <button
       ref={setActivatorNodeRef}
       type="button"
-      aria-label="Drag to reorder"
+      aria-label={t("dragToReorder")}
       className="text-muted-foreground flex size-8 shrink-0 cursor-grab touch-none items-center justify-center"
       {...attributes}
       {...listeners}

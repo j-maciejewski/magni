@@ -19,7 +19,9 @@ export const routineRouter = createTRPCRouter({
         exercises: {
           orderBy: asc(routineExercise.position),
           with: {
-            exercise: { columns: { name: true, muscleGroup: true } },
+            exercise: {
+              columns: { name: true, slug: true, muscleGroup: true },
+            },
           },
         },
       },

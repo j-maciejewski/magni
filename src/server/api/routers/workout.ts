@@ -14,7 +14,7 @@ import {
 } from "drizzle-orm";
 import { z } from "zod";
 
-import { isCardio, workoutSaveSchema } from "@/constants";
+import { type ErrorCode, isCardio, workoutSaveSchema } from "@/constants";
 import { findRecords, type PersonalRecord } from "@/lib/metrics";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import type { db } from "@/server/db";
@@ -116,6 +116,7 @@ export const workoutRouter = createTRPCRouter({
           .select({
             id: exercise.id,
             name: exercise.name,
+            slug: exercise.slug,
             muscleGroup: exercise.muscleGroup,
             isBodyweight: exercise.isBodyweight,
           })
@@ -130,7 +131,7 @@ export const workoutRouter = createTRPCRouter({
         if (visible.length !== exerciseIds.length) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "Unknown exercise",
+            message: "UNKNOWN_EXERCISE" satisfies ErrorCode,
           });
         }
 
@@ -146,7 +147,7 @@ export const workoutRouter = createTRPCRouter({
         if (mismatched) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "Cardio sets need a time, other sets weight and reps",
+            message: "SET_TYPE_MISMATCH" satisfies ErrorCode,
           });
         }
 
@@ -220,6 +221,7 @@ export const workoutRouter = createTRPCRouter({
           records: records.map((r) => ({
             ...r,
             exerciseName: strength.get(r.exerciseId)!.name,
+            exerciseSlug: strength.get(r.exerciseId)!.slug,
           })),
         };
       }),
@@ -288,7 +290,7 @@ export const workoutRouter = createTRPCRouter({
             orderBy: asc(workoutExercise.position),
             columns: { id: true },
             with: {
-              exercise: { columns: { name: true } },
+              exercise: { columns: { name: true, slug: true } },
               sets: {
                 columns: {
                   weightKg: true,

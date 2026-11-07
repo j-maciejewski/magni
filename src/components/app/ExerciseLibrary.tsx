@@ -2,15 +2,16 @@
 
 import { ChevronRightIcon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 import { Badge, Button, Skeleton } from "@/components/ui";
 import { getExercisePath } from "@/config";
+import type { MuscleGroup } from "@/constants";
 import {
-  EQUIPMENT_LABELS,
-  MUSCLE_GROUP_LABELS,
-  type MuscleGroup,
-} from "@/constants";
-import { type MuscleGroupSelection, useExerciseFilter } from "@/hooks";
+  type MuscleGroupSelection,
+  useExerciseFilter,
+  useExerciseText,
+} from "@/hooks";
 import type { RouterOutputs } from "@/trpc/react";
 import { api } from "@/trpc/react";
 
@@ -21,15 +22,13 @@ import { MuscleFigure } from "./MuscleFigure";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
 
-const countLabel = (count: number) =>
-  `${count} ${count === 1 ? "exercise" : "exercises"}`;
-
 /**
  * Starts on a grid of muscle groups, picking one (or searching) switches to
  * the exercises. The search field stays at the same spot in the tree in both
  * views, so typing on the grid doesn't drop focus when the view switches.
  */
 export function ExerciseLibrary() {
+  const t = useTranslations();
   const { data: exercises, isPending } = api.exercise.list.useQuery();
   const { filtered, counts, filterProps } = useExerciseFilter(exercises, {
     persistKey: "barbell-log:exercises:muscle-group",
@@ -57,26 +56,26 @@ export function ExerciseLibrary() {
               variant="ghost"
               size="icon"
               onClick={close}
-              aria-label="Back to muscle groups"
+              aria-label={t("library.back")}
               className="-ml-2"
             >
               <XIcon />
             </Button>
             <h1 className="font-display flex-1 truncate text-3xl leading-none font-bold">
               {muscleGroup && muscleGroup !== "all"
-                ? MUSCLE_GROUP_LABELS[muscleGroup]
-                : "All exercises"}
+                ? t(`muscleGroups.${muscleGroup}`)
+                : t("library.allExercises")}
             </h1>
           </>
         ) : (
           <h1 className="font-display flex-1 text-4xl leading-none font-bold">
-            Exercises
+            {t("library.heading")}
           </h1>
         )}
         <ExerciseFormDialog>
           <Button size="sm">
             <PlusIcon />
-            New
+            {t("library.new")}
           </Button>
         </ExerciseFormDialog>
       </div>
@@ -114,6 +113,8 @@ function MuscleGroupGrid({
   isPending,
   onSelect,
 }: MuscleGroupGridProps) {
+  const t = useTranslations();
+
   return (
     <section className="flex flex-col gap-3">
       <button
@@ -122,15 +123,17 @@ function MuscleGroupGrid({
         className="bg-card active:bg-accent flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors"
       >
         <span className="flex flex-col">
-          <span className="font-medium">All exercises</span>
+          <span className="font-medium">{t("library.allExercises")}</span>
           <span className="text-muted-foreground text-xs">
-            {isPending ? "Loading…" : countLabel(total)}
+            {isPending
+              ? t("common.loading")
+              : t("library.count", { count: total })}
           </span>
         </span>
         <ChevronRightIcon className="text-muted-foreground size-4" />
       </button>
       <h2 className="font-display mt-2 text-2xl leading-none font-bold">
-        Muscle groups
+        {t("library.muscleGroups")}
       </h2>
       <ul className="grid grid-cols-3 gap-2.5">
         {isPending
@@ -151,7 +154,7 @@ function MuscleGroupGrid({
                     className="aspect-square w-full"
                   />
                   <span className="mt-1.5 text-sm leading-tight font-semibold">
-                    {MUSCLE_GROUP_LABELS[group]}
+                    {t(`muscleGroups.${group}`)}
                   </span>
                   <span className="text-muted-foreground text-xs">
                     {counts[group] ?? 0}
@@ -171,6 +174,9 @@ function ExerciseGrid({
   exercises: Exercise[];
   isPending: boolean;
 }) {
+  const t = useTranslations();
+  const exerciseText = useExerciseText();
+
   if (isPending) {
     return (
       <div className="grid grid-cols-2 gap-3">
@@ -184,7 +190,7 @@ function ExerciseGrid({
   if (exercises.length === 0) {
     return (
       <p className="text-muted-foreground py-8 text-center">
-        No exercises match.
+        {t("library.noMatch")}
       </p>
     );
   }
@@ -192,7 +198,7 @@ function ExerciseGrid({
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-muted-foreground text-sm font-medium">
-        {countLabel(exercises.length)}
+        {t("library.count", { count: exercises.length })}
       </h2>
       <ul className="grid grid-cols-2 gap-3">
         {exercises.map((exercise) => (
@@ -206,15 +212,17 @@ function ExerciseGrid({
                 className="aspect-[4/3] w-full rounded-none"
               />
               {exercise.userId && (
-                <Badge className="absolute top-2 left-2">Custom</Badge>
+                <Badge className="absolute top-2 left-2">
+                  {t("common.custom")}
+                </Badge>
               )}
               <div className="flex flex-1 flex-col gap-0.5 p-3">
                 <span className="line-clamp-2 text-sm leading-snug font-semibold">
-                  {exercise.name}
+                  {exerciseText.name(exercise)}
                 </span>
                 <span className="text-muted-foreground mt-auto text-xs">
-                  {MUSCLE_GROUP_LABELS[exercise.muscleGroup]} ·{" "}
-                  {EQUIPMENT_LABELS[exercise.equipment]}
+                  {t(`muscleGroups.${exercise.muscleGroup}`)} ·{" "}
+                  {t(`equipment.${exercise.equipment}`)}
                 </span>
               </div>
             </Link>

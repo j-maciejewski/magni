@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import {
@@ -22,12 +23,11 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { getHistoryWorkoutPath, Path } from "@/config";
-import { isCardio, MUSCLE_GROUP_LABELS } from "@/constants";
+import { isCardio } from "@/constants";
+import { useExerciseText, useFormat } from "@/hooks";
 import {
   CARDIO_METRICS,
   MAX_COMPARED_EXERCISES,
-  METRIC_DESCRIPTIONS,
-  METRIC_LABELS,
   METRIC_UNITS,
   type Metric,
   RANGES,
@@ -35,7 +35,7 @@ import {
   SERIES_COLORS,
   STRENGTH_METRICS,
 } from "@/lib/metrics";
-import { cn, formatDate, formatKg, formatKm, formatNumber } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
 import { type ChartSeries, ProgressChart } from "./ProgressChart";
@@ -50,6 +50,9 @@ const nextFreeSlot = (selected: Selected[]) =>
   [0, 1, 2].find((slot) => !selected.some((s) => s.slot === slot)) ?? 0;
 
 export function ProgressView() {
+  const t = useTranslations();
+  const format = useFormat();
+  const exerciseText = useExerciseText();
   const searchParams = useSearchParams();
   const { data: logged, isPending } = api.progress.loggedExercises.useQuery();
 
@@ -107,19 +110,19 @@ export function ProgressView() {
   const formatValue = (value: number) => {
     switch (unit) {
       case "kg":
-        return formatKg(Math.round(value * 10) / 10);
+        return format.kg(Math.round(value * 10) / 10);
       case "km":
-        return formatKm(Math.round(value * 100) / 100);
+        return format.km(Math.round(value * 100) / 100);
       case "min":
-        return `${formatNumber(Math.round(value * 10) / 10)} min`;
+        return `${format.number(Math.round(value * 10) / 10)} min`;
       case "reps":
-        return `${value} reps`;
+        return t("progress.reps", { count: value });
     }
   };
 
   const series: ChartSeries[] = selectedExercises.map((e) => ({
     id: e.id,
-    name: e.name,
+    name: exerciseText.name(e),
     color: e.color,
     points: (sessions?.[e.id] ?? []).map((p) => ({
       date: p.date,
@@ -151,12 +154,14 @@ export function ProgressView() {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <ChartLineIcon className="text-muted-foreground size-10" />
-        <h1 className="font-display text-3xl font-bold">No progress yet</h1>
+        <h1 className="font-display text-3xl font-bold">
+          {t("progress.emptyTitle")}
+        </h1>
         <p className="text-muted-foreground max-w-xs">
-          Finish a workout and your lifts show up here.
+          {t("progress.emptyBody")}
         </p>
         <Button asChild>
-          <Link href={Path.WORKOUT}>Start a workout</Link>
+          <Link href={Path.WORKOUT}>{t("progress.start")}</Link>
         </Button>
       </div>
     );
@@ -166,7 +171,9 @@ export function ProgressView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-4xl leading-none font-bold">Progress</h1>
+      <h1 className="font-display text-4xl leading-none font-bold">
+        {t("progress.heading")}
+      </h1>
 
       {/* Doubles as the legend: line key, name, latest value and change */}
       <div className="flex flex-col gap-2">
@@ -189,10 +196,10 @@ export function ProgressView() {
                 <span className="truncate font-medium">{s.name}</span>
                 <span className="text-muted-foreground text-xs tabular-nums">
                   {last === undefined ? (
-                    "No sessions in this range"
+                    t("progress.noSessionsInRange")
                   ) : (
                     <>
-                      Latest{" "}
+                      {t("progress.latest")}{" "}
                       <strong className="text-foreground font-display text-base font-semibold">
                         {formatValue(last)}
                       </strong>
@@ -214,7 +221,7 @@ export function ProgressView() {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label={`Remove ${s.name}`}
+                aria-label={t("progress.remove", { name: s.name })}
                 onClick={() => toggle(s.id)}
               >
                 <XIcon />
@@ -228,8 +235,8 @@ export function ProgressView() {
               <Button variant="outline" className="border-dashed">
                 <PlusIcon />
                 {selected.length === 0
-                  ? "Pick an exercise"
-                  : "Compare exercise"}
+                  ? t("progress.pick")
+                  : t("progress.compare")}
               </Button>
             </SheetTrigger>
             <SheetContent
@@ -237,7 +244,7 @@ export function ProgressView() {
               className="flex max-h-[85dvh] flex-col gap-0"
             >
               <SheetHeader>
-                <SheetTitle>Compare exercise</SheetTitle>
+                <SheetTitle>{t("progress.compare")}</SheetTitle>
               </SheetHeader>
               <ul className="flex-1 divide-y overflow-y-auto border-t">
                 {logged
@@ -257,10 +264,12 @@ export function ProgressView() {
                         }}
                         className="active:bg-accent flex w-full flex-col px-4 py-3 text-left"
                       >
-                        <span className="font-medium">{e.name}</span>
+                        <span className="font-medium">
+                          {exerciseText.name(e)}
+                        </span>
                         <span className="text-muted-foreground text-xs">
-                          {MUSCLE_GROUP_LABELS[e.muscleGroup]} · {e.sessions}{" "}
-                          {e.sessions === 1 ? "session" : "sessions"}
+                          {t(`muscleGroups.${e.muscleGroup}`)} ·{" "}
+                          {t("progress.sessions", { count: e.sessions })}
                         </span>
                       </button>
                     </li>
@@ -273,28 +282,36 @@ export function ProgressView() {
 
       <div className="flex flex-col gap-2">
         <SegmentedControl
-          label="Metric"
+          label={t("progress.metric")}
           value={metric}
           onChange={setMetricChoice}
-          options={metrics.map((m) => ({ value: m, label: METRIC_LABELS[m] }))}
+          options={metrics.map((m) => ({
+            value: m,
+            label: t(`metrics.${m}`),
+          }))}
         />
         <p className="text-muted-foreground text-xs">
-          {METRIC_DESCRIPTIONS[metric]}
+          {t(`metricDescriptions.${metric}`)}
         </p>
       </div>
 
       <div className="bg-card flex flex-col gap-3 rounded-2xl border p-3">
         <div className="flex items-center justify-between gap-2">
           <SegmentedControl
-            label="Time range"
+            label={t("progress.timeRange")}
             value={range}
             onChange={setRange}
-            options={RANGES.map((r) => ({ value: r.key, label: r.label }))}
+            options={RANGES.map((r) => ({
+              value: r.key,
+              label: t(`ranges.${r.key}`),
+            }))}
           />
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={showTable ? "Show chart" : "Show table"}
+            aria-label={
+              showTable ? t("progress.showChart") : t("progress.showTable")
+            }
             aria-pressed={showTable}
             onClick={() => setShowTable(!showTable)}
           >
@@ -304,13 +321,13 @@ export function ProgressView() {
 
         {selected.length === 0 ? (
           <p className="text-muted-foreground py-16 text-center text-sm">
-            Pick an exercise to see its progress.
+            {t("progress.pickPrompt")}
           </p>
         ) : !sessions && isFetching ? (
           <Skeleton className="h-64" />
         ) : !hasPoints ? (
           <p className="text-muted-foreground py-16 text-center text-sm">
-            No sessions in this range.
+            {t("progress.noSessions")}
           </p>
         ) : showTable ? (
           <ProgressTable
@@ -335,6 +352,8 @@ function ProgressTable({
   formatValue: (value: number) => string;
   sessions: Record<string, { workoutId: string }[]> | undefined;
 }) {
+  const t = useTranslations("progress");
+  const format = useFormat();
   const rows = series
     .flatMap((s) =>
       s.points.map((p, i) => ({
@@ -350,9 +369,9 @@ function ProgressTable({
     <table className="w-full text-sm">
       <thead className="text-muted-foreground text-left text-xs">
         <tr>
-          <th className="py-1 font-normal">Date</th>
-          <th className="py-1 font-normal">Exercise</th>
-          <th className="py-1 text-right font-normal">Value</th>
+          <th className="py-1 font-normal">{t("date")}</th>
+          <th className="py-1 font-normal">{t("exercise")}</th>
+          <th className="py-1 text-right font-normal">{t("value")}</th>
         </tr>
       </thead>
       <tbody className="divide-y">
@@ -364,10 +383,10 @@ function ProgressTable({
                   href={getHistoryWorkoutPath(row.workoutId)}
                   className="underline-offset-4 hover:underline"
                 >
-                  {formatDate(row.date)}
+                  {format.date(row.date)}
                 </Link>
               ) : (
-                formatDate(row.date)
+                format.date(row.date)
               )}
             </td>
             <td className="py-2">

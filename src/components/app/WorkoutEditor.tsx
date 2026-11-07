@@ -1,6 +1,7 @@
 "use client";
 
 import { PlusIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 
 import { Button, Input, Label, Textarea } from "@/components/ui";
@@ -20,6 +21,7 @@ interface WorkoutEditorProps {
 
 /** Shared by the active workout and editing a past one from history */
 export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
+  const t = useTranslations("editor");
   const [pickerOpen, setPickerOpen] = useState(false);
 
   const { data: exercises } = api.exercise.list.useQuery();
@@ -66,7 +68,7 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-2">
         <Label htmlFor="workout-started-at" className="text-muted-foreground">
-          Started
+          {t("started")}
         </Label>
         <Input
           id="workout-started-at"
@@ -123,16 +125,16 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
           className="text-primary hover:text-primary h-14 w-full rounded-2xl border-2 border-dashed"
         >
           <PlusIcon />
-          Add exercise
+          {t("addExercise")}
         </Button>
       </ExercisePicker>
 
       <Textarea
-        aria-label="Workout note"
+        aria-label={t("noteLabel")}
         rows={2}
         value={value.note}
         onChange={(event) => onChange({ ...value, note: event.target.value })}
-        placeholder="Workout note (optional)"
+        placeholder={t("notePlaceholder")}
       />
     </div>
   );

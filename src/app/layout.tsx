@@ -2,31 +2,37 @@ import { GeistMono } from "geist/font/mono";
 import { GeistSans } from "geist/font/sans";
 import { Metadata, Viewport } from "next";
 import { Barlow_Condensed } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 
 import { Toaster } from "@/components/ui";
-import { APP_DESCRIPTION, APP_NAME, BACKGROUND_COLOR } from "@/consts";
+import { APP_NAME, BACKGROUND_COLOR } from "@/consts";
 import { SerwistProvider } from "@/context";
 import { TRPCReactProvider } from "@/trpc/react";
 import "@/styles/globals.css";
 
 // Stamped-plate numerals for headings and logged numbers
 const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["500", "600", "700"],
   variable: "--font-barlow-condensed",
 });
 
-export const metadata: Metadata = {
-  title: APP_NAME,
-  description: APP_DESCRIPTION,
-  applicationName: APP_NAME,
-  appleWebApp: {
-    capable: true,
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+
+  return {
     title: APP_NAME,
-    statusBarStyle: "black-translucent",
-  },
-  formatDetection: { telephone: false },
-};
+    description: t("description"),
+    applicationName: APP_NAME,
+    appleWebApp: {
+      capable: true,
+      title: APP_NAME,
+      statusBarStyle: "black-translucent",
+    },
+    formatDetection: { telephone: false },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: BACKGROUND_COLOR,
@@ -35,19 +41,23 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-export default function ({ children }: React.PropsWithChildren) {
+export default async function ({ children }: React.PropsWithChildren) {
+  const locale = await getLocale();
+
   return (
     <html
-      lang="en"
+      lang={locale}
       className={`dark ${GeistSans.variable} ${GeistMono.variable} ${barlowCondensed.variable}`}
     >
       <body className="min-h-dvh font-sans antialiased">
-        <SerwistProvider swUrl="/serwist/sw.js">
-          <TRPCReactProvider>
-            {children}
-            <Toaster position="top-center" />
-          </TRPCReactProvider>
-        </SerwistProvider>
+        <NextIntlClientProvider>
+          <SerwistProvider swUrl="/serwist/sw.js">
+            <TRPCReactProvider>
+              {children}
+              <Toaster position="top-center" />
+            </TRPCReactProvider>
+          </SerwistProvider>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

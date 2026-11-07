@@ -1,6 +1,7 @@
 "use client";
 
 import { XIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { Dialog as SheetPrimitive } from "radix-ui";
 import * as React from "react";
 
@@ -80,7 +81,7 @@ function SheetContent({
         {children}
         <SheetPrimitive.Close className="focus-visible:ring-ring bg-secondary text-muted-foreground hover:text-foreground absolute top-3 right-3 flex size-8 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-hidden disabled:pointer-events-none">
           <XIcon className="size-4" />
-          <span className="sr-only">Close</span>
+          <CloseLabel />
         </SheetPrimitive.Close>
       </SheetPrimitive.Content>
     </SheetPortal>
@@ -134,6 +135,12 @@ function SheetDescription({
       {...props}
     />
   );
+}
+
+function CloseLabel() {
+  const t = useTranslations("common");
+
+  return <span className="sr-only">{t("close")}</span>;
 }
 
 export {
