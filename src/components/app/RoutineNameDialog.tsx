@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 
 import {
@@ -55,6 +56,7 @@ function NameForm({
 }: Pick<RoutineNameDialogProps, "isPending" | "onSubmit"> & {
   defaultName: string;
 }) {
+  const t = useTranslations();
   const [name, setName] = useState(defaultName);
   const parsed = routineNameSchema.safeParse(name);
 
@@ -67,8 +69,8 @@ function NameForm({
       }}
     >
       <Input
-        aria-label="Routine name"
-        placeholder="Push day"
+        aria-label={t("routines.nameLabel")}
+        placeholder={t("routines.namePlaceholder")}
         maxLength={50}
         value={name}
         onChange={(event) => setName(event.target.value)}
@@ -76,7 +78,7 @@ function NameForm({
       />
       <DialogFooter>
         <Button type="submit" disabled={!parsed.success || isPending}>
-          Save
+          {t("common.save")}
         </Button>
       </DialogFooter>
     </form>

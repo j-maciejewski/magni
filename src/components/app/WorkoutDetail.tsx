@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -28,17 +29,13 @@ import {
 } from "@/components/ui";
 import { getExercisePath, Path } from "@/config";
 import { isCardio } from "@/constants";
-import { useWorkoutDraft } from "@/hooks";
-import { METRIC_LABELS } from "@/lib/metrics";
 import {
-  formatClock,
-  formatDate,
-  formatDuration,
-  formatKg,
-  formatKm,
-  formatPace,
-  formatTime,
-} from "@/lib/utils";
+  useErrorMessage,
+  useExerciseText,
+  useFormat,
+  useWorkoutDraft,
+} from "@/hooks";
+import { formatClock } from "@/lib/utils";
 import {
   fromWorkout,
   repeatWorkout,
@@ -51,6 +48,11 @@ import { RoutineNameDialog } from "./RoutineNameDialog";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function WorkoutDetail({ id }: { id: string }) {
+  const t = useTranslations("workoutDetail");
+  const tAll = useTranslations();
+  const format = useFormat();
+  const exerciseText = useExerciseText();
+  const errorMessage = useErrorMessage();
   const router = useRouter();
   const utils = api.useUtils();
   const {
@@ -69,27 +71,27 @@ export function WorkoutDetail({ id }: { id: string }) {
     onSuccess: () => {
       void utils.workout.invalidate();
       setEditing(null);
-      toast.success("Workout updated");
+      toast.success(t("updated"));
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const saveRoutine = api.routine.save.useMutation({
     onSuccess: () => {
       void utils.routine.invalidate();
       setSavingRoutine(false);
-      toast.success("Routine saved");
+      toast.success(tAll("routines.saved"));
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const remove = api.workout.remove.useMutation({
     onSuccess: () => {
       void utils.workout.invalidate();
-      toast.success("Workout deleted");
+      toast.success(t("deleted"));
       router.replace(Path.HISTORY);
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   if (isPending) {
@@ -103,7 +105,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   }
 
   if (error) {
-    return <p className="text-muted-foreground">Workout not found.</p>;
+    return <p className="text-muted-foreground">{t("notFound")}</p>;
   }
 
   if (editing) {
@@ -117,7 +119,7 @@ export function WorkoutDetail({ id }: { id: string }) {
       const result = toSaveInput(editing, finishedAt);
 
       if ("error" in result) {
-        toast.error(result.error);
+        toast.error(errorMessage(result.error));
         return;
       }
 
@@ -128,14 +130,14 @@ export function WorkoutDetail({ id }: { id: string }) {
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
           <h1 className="font-display text-4xl leading-none font-bold">
-            Edit workout
+            {t("editTitle")}
           </h1>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={() => setEditing(null)}>
-              Cancel
+              {tAll("common.cancel")}
             </Button>
             <Button onClick={onSave} disabled={save.isPending}>
-              Save
+              {tAll("common.save")}
             </Button>
           </div>
         </div>
@@ -152,7 +154,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   const onRepeat = () => {
     // A finished draft is still uploading, replacing it would lose it
     if (draft?.finishedAt) {
-      toast.error("Your last workout is still saving");
+      toast.error(t("stillSaving"));
     } else if (draft) {
       setConfirmingRepeat(true);
     } else {
@@ -164,7 +166,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   for (const r of workout.records) {
     recordLabels.set(r.setId, [
       ...(recordLabels.get(r.setId) ?? []),
-      METRIC_LABELS[r.metric],
+      tAll(`metrics.${r.metric}`),
     ]);
   }
 
@@ -173,25 +175,25 @@ export function WorkoutDetail({ id }: { id: string }) {
       <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
         <Link href={Path.HISTORY}>
           <ArrowLeftIcon />
-          History
+          {t("back")}
         </Link>
       </Button>
       <div className="flex items-start justify-between gap-3">
         <div>
           <h1 className="font-display text-4xl leading-none font-bold">
-            {formatDate(workout.startedAt)}
+            {format.date(workout.startedAt)}
           </h1>
           <p className="text-muted-foreground text-sm">
-            {formatTime(workout.startedAt)}
+            {format.time(workout.startedAt)}
             {workout.finishedAt &&
-              ` · ${formatDuration(workout.startedAt, workout.finishedAt)}`}
+              ` · ${format.duration(workout.startedAt, workout.finishedAt)}`}
           </p>
         </div>
         <div className="flex gap-1">
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Repeat workout"
+            aria-label={t("repeat")}
             onClick={onRepeat}
           >
             <RepeatIcon />
@@ -202,17 +204,15 @@ export function WorkoutDetail({ id }: { id: string }) {
           >
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>
-                  Replace the workout in progress?
-                </AlertDialogTitle>
+                <AlertDialogTitle>{t("replaceTitle")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Everything logged in it will be lost.
+                  {tAll("workout.loseEverything")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep it</AlertDialogCancel>
+                <AlertDialogCancel>{tAll("common.keepIt")}</AlertDialogCancel>
                 <AlertDialogAction onClick={startRepeat}>
-                  Replace
+                  {t("replace")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -220,7 +220,7 @@ export function WorkoutDetail({ id }: { id: string }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Save as routine"
+            aria-label={t("saveAsRoutine")}
             onClick={() => setSavingRoutine(true)}
           >
             <BookmarkPlusIcon />
@@ -228,7 +228,7 @@ export function WorkoutDetail({ id }: { id: string }) {
           <RoutineNameDialog
             open={savingRoutine}
             onOpenChange={setSavingRoutine}
-            title="Save as routine"
+            title={t("saveAsRoutine")}
             isPending={saveRoutine.isPending}
             onSubmit={(name) =>
               saveRoutine.mutate({
@@ -245,29 +245,28 @@ export function WorkoutDetail({ id }: { id: string }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label="Edit workout"
-            onClick={() => setEditing(fromWorkout(workout))}
+            aria-label={t("editTitle")}
+            onClick={() => setEditing(fromWorkout(workout, format.decimal))}
           >
             <PencilIcon />
           </Button>
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Delete workout">
+              <Button variant="ghost" size="icon" aria-label={t("deleteLabel")}>
                 <Trash2Icon />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Delete this workout?</AlertDialogTitle>
+                <AlertDialogTitle>{t("deleteTitle")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Its sets are removed from your history and progress. This
-                  can't be undone.
+                  {t("deleteBody")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogCancel>{tAll("common.cancel")}</AlertDialogCancel>
                 <AlertDialogAction onClick={() => remove.mutate({ id })}>
-                  Delete
+                  {tAll("common.delete")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
@@ -288,7 +287,7 @@ export function WorkoutDetail({ id }: { id: string }) {
               href={getExercisePath(e.exerciseId)}
               className="font-semibold"
             >
-              {e.exercise.name}
+              {exerciseText.name(e.exercise)}
             </Link>
             {e.note && (
               <p className="text-muted-foreground text-sm">{e.note}</p>
@@ -307,10 +306,10 @@ export function WorkoutDetail({ id }: { id: string }) {
                   <>
                     <span className="font-display flex-1 text-xl font-semibold">
                       {formatClock(set.durationSeconds ?? 0)}
-                      {set.distanceKm ? ` · ${formatKm(set.distanceKm)}` : ""}
+                      {set.distanceKm ? ` · ${format.km(set.distanceKm)}` : ""}
                     </span>
                     <span className="text-muted-foreground text-sm">
-                      {formatPace(set.durationSeconds ?? 0, set.distanceKm)}
+                      {format.pace(set.durationSeconds ?? 0, set.distanceKm)}
                     </span>
                   </>
                 ) : (
@@ -318,15 +317,19 @@ export function WorkoutDetail({ id }: { id: string }) {
                     <span className="font-display flex-1 text-xl font-semibold">
                       {e.exercise.isBodyweight
                         ? set.weightKg > 0
-                          ? `BW + ${formatKg(set.weightKg)}`
-                          : "Bodyweight"
-                        : formatKg(set.weightKg)}
+                          ? t("bodyweightPlus", {
+                              weight: format.kg(set.weightKg),
+                            })
+                          : t("bodyweight")
+                        : format.kg(set.weightKg)}
                     </span>
                     {recordLabels.has(set.id) && (
                       <Badge
-                        title={`New PR: ${recordLabels.get(set.id)!.join(", ")}`}
+                        title={t("newPr", {
+                          metrics: recordLabels.get(set.id)!.join(", "),
+                        })}
                       >
-                        PR
+                        {t("pr")}
                       </Badge>
                     )}
                     <span className="font-display text-xl font-semibold">

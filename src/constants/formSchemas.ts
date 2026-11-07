@@ -2,14 +2,16 @@ import { z } from "zod";
 
 import { EQUIPMENT, MUSCLE_GROUPS } from "./exercise";
 
+/** Messages are keys under `validation`, translated by `FormMessage` */
+
 export const exerciseFormSchema = z.object({
-  name: z.string().trim().min(1, "Name is required").max(80),
+  name: z.string().trim().min(1, "nameRequired").max(80, "nameTooLong"),
   muscleGroup: z.enum(MUSCLE_GROUPS),
   equipment: z.enum(EQUIPMENT),
   isBodyweight: z.boolean(),
   /** Empty strings are stored as null */
-  musclewikiUrl: z.union([z.literal(""), z.url("Must be a link")]),
-  cue: z.string().trim().max(200),
+  musclewikiUrl: z.union([z.literal(""), z.url("invalidUrl")]),
+  cue: z.string().trim().max(200, "cueTooLong"),
 });
 
 export type ExerciseFormValues = z.infer<typeof exerciseFormSchema>;
@@ -84,8 +86,8 @@ export type WorkoutSaveInput = z.infer<typeof workoutSaveSchema>;
 export const routineNameSchema = z
   .string()
   .trim()
-  .min(1, "Name is required")
-  .max(50);
+  .min(1, "nameRequired")
+  .max(50, "nameTooLong");
 
 export const routineSaveSchema = z.object({
   id: z.uuid(),

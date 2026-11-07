@@ -1,12 +1,16 @@
 "use client";
 
 import { TRPCClientError } from "@trpc/client";
+import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { toast } from "sonner";
 
-import { useWorkoutDraft } from "@/hooks";
-import { METRIC_LABELS } from "@/lib/metrics";
-import { formatKg } from "@/lib/utils";
+import {
+  useErrorMessage,
+  useExerciseText,
+  useFormat,
+  useWorkoutDraft,
+} from "@/hooks";
 import { toSaveInput } from "@/lib/workoutDraft";
 import { api, type RouterOutputs } from "@/trpc/react";
 
@@ -15,8 +19,8 @@ type SavedRecord = RouterOutputs["workout"]["save"]["records"][number];
 const isNetworkError = (error: unknown) =>
   !(error instanceof TRPCClientError) || !error.data;
 
-/** "Bench press 100 kg", one per exercise, preferring the top set */
-function describeRecords(records: SavedRecord[]) {
+/** One record per exercise, preferring the top set */
+function pickRecords(records: SavedRecord[]) {
   const byExercise = new Map<string, SavedRecord>();
   for (const metric of ["topSet", "e1rm", "maxReps"] as const) {
     for (const r of records) {
@@ -26,13 +30,34 @@ function describeRecords(records: SavedRecord[]) {
     }
   }
 
-  return [...byExercise.values()].map((r) =>
-    r.metric === "maxReps"
-      ? `${r.exerciseName} ${r.value} reps`
-      : r.metric === "e1rm"
-        ? `${r.exerciseName} ${formatKg(Math.round(r.value * 2) / 2)} ${METRIC_LABELS.e1rm}`
-        : `${r.exerciseName} ${formatKg(r.value)}`,
-  );
+  return [...byExercise.values()];
+}
+
+/** "Bench Press 100 kg", "Pull-up 12 reps" */
+function useDescribeRecord() {
+  const t = useTranslations();
+  const format = useFormat();
+  const exerciseText = useExerciseText();
+
+  return (r: SavedRecord) => {
+    const name = exerciseText.name({
+      name: r.exerciseName,
+      slug: r.exerciseSlug,
+    });
+
+    switch (r.metric) {
+      case "maxReps":
+        return t("sync.recordReps", { name, count: r.value });
+      case "e1rm":
+        return t("sync.recordE1rm", {
+          name,
+          weight: format.kg(Math.round(r.value * 2) / 2),
+          metric: t("metrics.e1rm"),
+        });
+      default:
+        return t("sync.recordWeight", { name, weight: format.kg(r.value) });
+    }
+  };
 }
 
 /**
@@ -40,6 +65,9 @@ function describeRecords(records: SavedRecord[]) {
  * app layout so it also resumes after the app is reopened.
  */
 export function DraftSync() {
+  const t = useTranslations("sync");
+  const describeRecord = useDescribeRecord();
+  const errorMessage = useErrorMessage();
   const [draft, setDraft] = useWorkoutDraft();
   const utils = api.useUtils();
 
@@ -50,17 +78,20 @@ export function DraftSync() {
     onSuccess: ({ id, records }) => {
       setDraft((current) => (current?.id === id ? null : current));
       void utils.workout.invalidate();
-      const prs = describeRecords(records);
+      const prs = pickRecords(records).map(describeRecord);
       toast.success(
         prs.length > 0
-          ? `Workout saved · New PR${prs.length > 1 ? "s" : ""}: ${prs.join(", ")}`
-          : "Workout saved",
+          ? t("savedWithRecords", {
+              count: prs.length,
+              records: prs.join(", "),
+            })
+          : t("saved"),
       );
     },
     onError: (error) => {
       // The server rejected it; hand the draft back for fixing
       setDraft((current) => current && { ...current, finishedAt: null });
-      toast.error(error.message);
+      toast.error(errorMessage(error));
     },
   });
 
@@ -74,7 +105,7 @@ export function DraftSync() {
 
     if ("error" in result) {
       setDraft({ ...draft, finishedAt: null });
-      toast.error(result.error);
+      toast.error(errorMessage(result.error));
       return;
     }
 

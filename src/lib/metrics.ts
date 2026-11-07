@@ -5,10 +5,10 @@ export const MAX_COMPARED_EXERCISES = 3;
 export const SERIES_COLORS = ["#4c86f5", "#f5c518", "#ef5a4c"] as const;
 
 export const RANGES = [
-  { key: "1m", label: "1M", months: 1 },
-  { key: "3m", label: "3M", months: 3 },
-  { key: "1y", label: "1Y", months: 12 },
-  { key: "all", label: "All", months: null },
+  { key: "1m", months: 1 },
+  { key: "3m", months: 3 },
+  { key: "1y", months: 12 },
+  { key: "all", months: null },
 ] as const;
 export type RangeKey = (typeof RANGES)[number]["key"];
 
@@ -23,15 +23,6 @@ export type Metric =
   | (typeof STRENGTH_METRICS)[number]
   | (typeof CARDIO_METRICS)[number];
 
-export const METRIC_LABELS: Record<Metric, string> = {
-  e1rm: "Est. 1RM",
-  topSet: "Top set",
-  volume: "Volume",
-  maxReps: "Max reps",
-  duration: "Time",
-  distance: "Distance",
-};
-
 export const METRIC_UNITS: Record<Metric, "kg" | "reps" | "min" | "km"> = {
   e1rm: "kg",
   topSet: "kg",
@@ -39,15 +30,6 @@ export const METRIC_UNITS: Record<Metric, "kg" | "reps" | "min" | "km"> = {
   maxReps: "reps",
   duration: "min",
   distance: "km",
-};
-
-export const METRIC_DESCRIPTIONS: Record<Metric, string> = {
-  e1rm: "Best set as an estimated one-rep max (Epley), so 100 kg × 5 and 110 kg × 2 compare fairly.",
-  topSet: "Heaviest weight lifted in the session.",
-  volume: "Weight × reps, summed over every set.",
-  maxReps: "Most reps in a single set.",
-  duration: "Total time, summed over every set.",
-  distance: "Total distance, summed over every set.",
 };
 
 /** Epley; a single rep is the max itself */

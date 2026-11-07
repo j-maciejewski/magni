@@ -10,6 +10,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -26,8 +27,15 @@ import {
   Button,
 } from "@/components/ui";
 import { getHistoryWorkoutPath } from "@/config";
-import { useOnline, useWakeLock, useWorkoutDraft } from "@/hooks";
-import { formatClock, formatDate, formatKg, formatTime } from "@/lib/utils";
+import {
+  useErrorMessage,
+  useExerciseText,
+  useFormat,
+  useOnline,
+  useWakeLock,
+  useWorkoutDraft,
+} from "@/hooks";
+import { formatClock } from "@/lib/utils";
 import {
   createDraft,
   isBlank,
@@ -42,6 +50,9 @@ import { RoutineList } from "./RoutineList";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function ActiveWorkout() {
+  const t = useTranslations("workout");
+  const tCommon = useTranslations("common");
+  const errorMessage = useErrorMessage();
   const [draft, setDraft] = useWorkoutDraft();
   const isOnline = useOnline();
   useWakeLock(Boolean(draft && !draft.finishedAt));
@@ -51,12 +62,9 @@ export function ActiveWorkout() {
       <div className="flex flex-col gap-6 pt-10">
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-6xl leading-[0.9] font-bold">
-            Ready to train?
+            {t("readyTitle")}
           </h1>
-          <p className="text-muted-foreground max-w-xs">
-            Every set is saved on this phone as you log it, so a dead zone in
-            the gym won't lose anything.
-          </p>
+          <p className="text-muted-foreground max-w-xs">{t("readyBody")}</p>
         </div>
         <Button
           size="lg"
@@ -64,7 +72,7 @@ export function ActiveWorkout() {
           onClick={() => setDraft(createDraft())}
         >
           <PlayIcon className="fill-current" />
-          Start workout
+          {t("start")}
         </Button>
         <RoutineList onStart={setDraft} />
         <LastWorkout onRepeat={setDraft} />
@@ -81,12 +89,10 @@ export function ActiveWorkout() {
           <CloudOffIcon className="text-muted-foreground size-10" />
         )}
         <h1 className="font-display text-3xl font-bold">
-          {isOnline ? "Saving workout…" : "Waiting for a connection"}
+          {isOnline ? t("saving") : t("waiting")}
         </h1>
         <p className="text-muted-foreground max-w-xs text-sm">
-          {isOnline
-            ? "Hang on a second."
-            : "Your workout is safe on this phone and will upload automatically once you're back online."}
+          {isOnline ? t("hangOn") : t("safeOffline")}
         </p>
       </div>
     );
@@ -97,7 +103,7 @@ export function ActiveWorkout() {
     const result = toSaveInput(draft, finishedAt);
 
     if ("error" in result) {
-      toast.error(result.error);
+      toast.error(errorMessage(result.error));
       return;
     }
 
@@ -109,34 +115,40 @@ export function ActiveWorkout() {
     <div className="flex flex-col gap-4">
       <div className="bg-background/85 sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex items-center justify-between gap-3 px-4 py-2 backdrop-blur-lg">
         <div className="flex min-w-0 flex-col">
-          <h1 className="text-muted-foreground text-sm font-medium">Workout</h1>
+          <h1 className="text-muted-foreground text-sm font-medium">
+            {t("heading")}
+          </h1>
           <Elapsed since={draft.startedAt} />
         </div>
         <div className="flex gap-1.5">
           <AlertDialog>
             <AlertDialogTrigger asChild>
-              <Button variant="ghost" size="icon" aria-label="Discard workout">
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t("discardLabel")}
+              >
                 <Trash2Icon />
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Discard this workout?</AlertDialogTitle>
+                <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
                 <AlertDialogDescription>
-                  Everything logged in it will be lost.
+                  {t("loseEverything")}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Keep it</AlertDialogCancel>
+                <AlertDialogCancel>{tCommon("keepIt")}</AlertDialogCancel>
                 <AlertDialogAction onClick={() => setDraft(null)}>
-                  Discard
+                  {t("discard")}
                 </AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
           <Button onClick={finish}>
             <CheckIcon />
-            Finish
+            {t("finish")}
           </Button>
         </div>
       </div>
@@ -172,6 +184,8 @@ function Elapsed({ since }: { since: string }) {
 
 /** Exercises, completed sets and lifted volume so far */
 function Tally({ draft }: { draft: WorkoutDraft }) {
+  const t = useTranslations("workout");
+  const format = useFormat();
   let sets = 0;
   let volume = 0;
 
@@ -185,9 +199,9 @@ function Tally({ draft }: { draft: WorkoutDraft }) {
   }
 
   const stats = [
-    { label: "Exercises", value: String(draft.exercises.length) },
-    { label: "Sets", value: String(sets) },
-    { label: "Volume", value: formatKg(Math.round(volume)) },
+    { label: t("exercises"), value: format.number(draft.exercises.length) },
+    { label: t("sets"), value: format.number(sets) },
+    { label: t("volume"), value: format.kg(Math.round(volume)) },
   ];
 
   return (
@@ -210,6 +224,9 @@ function LastWorkout({
 }: {
   onRepeat: (draft: WorkoutDraft) => void;
 }) {
+  const t = useTranslations("workout");
+  const format = useFormat();
+  const exerciseText = useExerciseText();
   const utils = api.useUtils();
   const { data } = api.workout.list.useInfiniteQuery(
     {},
@@ -226,7 +243,7 @@ function LastWorkout({
     try {
       onRepeat(repeatWorkout(await utils.workout.byId.fetch({ id: last.id })));
     } catch {
-      toast.error("Couldn't load the last workout");
+      toast.error(t("lastWorkoutFailed"));
       setRepeating(false);
     }
   };
@@ -239,11 +256,15 @@ function LastWorkout({
       >
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
           <span className="text-muted-foreground text-xs">
-            Last workout, {formatDate(last.startedAt)} at{" "}
-            {formatTime(last.startedAt)}
+            {t("lastWorkout", {
+              date: format.date(last.startedAt),
+              time: format.time(last.startedAt),
+            })}
           </span>
           <span className="truncate font-medium">
-            {last.exercises.map((e) => e.exercise.name).join(", ")}
+            {last.exercises
+              .map((e) => exerciseText.name(e.exercise))
+              .join(", ")}
           </span>
         </div>
         <ChevronRightIcon className="text-muted-foreground size-4" />
@@ -255,7 +276,7 @@ function LastWorkout({
         disabled={repeating}
       >
         {repeating ? <Loader2Icon className="animate-spin" /> : <RepeatIcon />}
-        Repeat
+        {t("repeat")}
       </Button>
     </div>
   );

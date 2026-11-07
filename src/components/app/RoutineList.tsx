@@ -1,6 +1,7 @@
 "use client";
 
 import { EllipsisVerticalIcon, PencilIcon, Trash2Icon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toast } from "sonner";
 
@@ -20,6 +21,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui";
 import { isCardio } from "@/constants";
+import { useErrorMessage, useExerciseText } from "@/hooks";
 import { createDraftFrom, type WorkoutDraft } from "@/lib/workoutDraft";
 import { api, type RouterOutputs } from "@/trpc/react";
 
@@ -33,13 +35,16 @@ export function RoutineList({
 }: {
   onStart: (draft: WorkoutDraft) => void;
 }) {
+  const t = useTranslations("routines");
   const { data: routines } = api.routine.list.useQuery();
 
   if (!routines?.length) return null;
 
   return (
     <section className="flex flex-col gap-2">
-      <h2 className="text-muted-foreground text-sm font-medium">Routines</h2>
+      <h2 className="text-muted-foreground text-sm font-medium">
+        {t("heading")}
+      </h2>
       <ul className="bg-card divide-y rounded-2xl border">
         {routines.map((routine) => (
           <RoutineRow
@@ -71,6 +76,10 @@ function RoutineRow({
   routine: Routine;
   onStart: () => void;
 }) {
+  const t = useTranslations("routines");
+  const tCommon = useTranslations("common");
+  const errorMessage = useErrorMessage();
+  const exerciseText = useExerciseText();
   const utils = api.useUtils();
   const [renaming, setRenaming] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -79,17 +88,17 @@ function RoutineRow({
     onSuccess: () => {
       void utils.routine.invalidate();
       setRenaming(false);
-      toast.success("Routine renamed");
+      toast.success(t("renamed"));
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   const remove = api.routine.remove.useMutation({
     onSuccess: () => {
       void utils.routine.invalidate();
-      toast.success("Routine deleted");
+      toast.success(t("deleted"));
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error) => toast.error(errorMessage(error)),
   });
 
   return (
@@ -101,7 +110,9 @@ function RoutineRow({
       >
         <span className="truncate font-medium">{routine.name}</span>
         <span className="text-muted-foreground truncate text-xs">
-          {routine.exercises.map((e) => e.exercise.name).join(", ")}
+          {routine.exercises
+            .map((e) => exerciseText.name(e.exercise))
+            .join(", ")}
         </span>
       </button>
       <DropdownMenu>
@@ -109,7 +120,7 @@ function RoutineRow({
           <Button
             variant="ghost"
             size="icon"
-            aria-label={`${routine.name} options`}
+            aria-label={t("options", { name: routine.name })}
           >
             <EllipsisVerticalIcon />
           </Button>
@@ -117,21 +128,21 @@ function RoutineRow({
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={() => setRenaming(true)}>
             <PencilIcon />
-            Rename
+            {t("rename")}
           </DropdownMenuItem>
           <DropdownMenuItem
             variant="destructive"
             onSelect={() => setDeleting(true)}
           >
             <Trash2Icon />
-            Delete
+            {tCommon("delete")}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       <RoutineNameDialog
         open={renaming}
         onOpenChange={setRenaming}
-        title="Rename routine"
+        title={t("renameTitle")}
         defaultName={routine.name}
         isPending={rename.isPending}
         onSubmit={(name) => rename.mutate({ id: routine.id, name })}
@@ -139,17 +150,17 @@ function RoutineRow({
       <AlertDialog open={deleting} onOpenChange={setDeleting}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete “{routine.name}”?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Your logged workouts aren't affected.
-            </AlertDialogDescription>
+            <AlertDialogTitle>
+              {t("deleteTitle", { name: routine.name })}
+            </AlertDialogTitle>
+            <AlertDialogDescription>{t("deleteBody")}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{tCommon("cancel")}</AlertDialogCancel>
             <AlertDialogAction
               onClick={() => remove.mutate({ id: routine.id })}
             >
-              Delete
+              {tCommon("delete")}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import {
   CartesianGrid,
   Line,
@@ -10,7 +11,7 @@ import {
   YAxis,
 } from "recharts";
 
-import { formatDate } from "@/lib/utils";
+import { useFormat } from "@/hooks";
 
 export interface ChartSeries {
   id: string;
@@ -24,13 +25,10 @@ interface ProgressChartProps {
   formatValue: (value: number) => string;
 }
 
-const shortDate = new Intl.DateTimeFormat("de-DE", {
-  day: "2-digit",
-  month: "2-digit",
-});
-
 /** Overlaid lines on one time axis; each row is one moment, missing series are null */
 export function ProgressChart({ series, formatValue }: ProgressChartProps) {
+  const t = useTranslations("progress");
+  const format = useFormat();
   const rows = new Map<number, Record<string, number>>();
 
   for (const s of series) {
@@ -43,7 +41,7 @@ export function ProgressChart({ series, formatValue }: ProgressChartProps) {
   const data = [...rows.values()].sort((a, b) => a.t! - b.t!);
 
   return (
-    <div className="h-64 w-full" role="img" aria-label="Progress chart">
+    <div className="h-64 w-full" role="img" aria-label={t("chart")}>
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
@@ -59,7 +57,7 @@ export function ProgressChart({ series, formatValue }: ProgressChartProps) {
             type="number"
             scale="time"
             domain={["dataMin", "dataMax"]}
-            tickFormatter={(t: number) => shortDate.format(t)}
+            tickFormatter={(time: number) => format.shortDate(time)}
             tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             tickLine={false}
             axisLine={false}
@@ -127,12 +125,14 @@ function ChartTooltip({
   series: ChartSeries[];
   formatValue: (value: number) => string;
 }) {
+  const format = useFormat();
+
   if (!active || !payload?.length) return null;
 
   return (
     <div className="bg-popover text-popover-foreground flex flex-col gap-1.5 rounded-md border px-3 py-2 text-sm shadow-md">
       <span className="text-muted-foreground text-xs">
-        {formatDate(new Date(label as number))}
+        {format.date(label as number)}
       </span>
       {series.map((s) => {
         const entry = payload.find((p) => p.dataKey === s.id);

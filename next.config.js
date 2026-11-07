@@ -1,4 +1,5 @@
 import { withSerwist } from "@serwist/turbopack";
+import createNextIntlPlugin from "next-intl/plugin";
 
 /**
  * Run `build` or `dev` with `SKIP_ENV_VALIDATION` to skip env validation. This is especially useful
@@ -17,4 +18,6 @@ const config = {
   },
 };
 
-export default withSerwist(config);
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withSerwist(withNextIntl(config));

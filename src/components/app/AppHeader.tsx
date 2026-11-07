@@ -2,6 +2,7 @@
 
 import { LogOutIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import {
   Avatar,
@@ -20,7 +21,10 @@ import { authClient } from "@/lib/auth-client";
 import type { Session } from "@/server/auth";
 import { clearPersistedQueries } from "@/trpc/react";
 
+import { LanguageMenuItems } from "./LanguageSwitcher";
+
 export function AppHeader({ user }: { user: Session["user"] }) {
+  const t = useTranslations("header");
   const router = useRouter();
 
   const signOut = async () => {
@@ -40,7 +44,7 @@ export function AppHeader({ user }: { user: Session["user"] }) {
         <DropdownMenu>
           <DropdownMenuTrigger
             className="rounded-full"
-            aria-label="Account menu"
+            aria-label={t("accountMenu")}
           >
             <Avatar className="ring-border size-9 ring-2">
               {user.image && <AvatarImage src={user.image} alt="" />}
@@ -55,9 +59,11 @@ export function AppHeader({ user }: { user: Session["user"] }) {
               </span>
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
+            <LanguageMenuItems />
+            <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={signOut}>
               <LogOutIcon />
-              Sign out
+              {t("signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

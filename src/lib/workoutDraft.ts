@@ -1,4 +1,5 @@
 import {
+  type ErrorCode,
   isCardio,
   MAX_DISTANCE_KM,
   MAX_DURATION_SECONDS,
@@ -164,17 +165,17 @@ export function getSetIssue(s: DraftSet, cardio: boolean): SetIssue | null {
 }
 
 /**
- * Blank sets and exercises without sets are dropped. Returns an error message
+ * Blank sets and exercises without sets are dropped. Returns an error code
  * when a half-filled set or an empty workout blocks saving.
  */
 export function toSaveInput(
   draft: WorkoutDraft,
   finishedAt: Date,
-): { input: WorkoutSaveInput } | { error: string } {
+): { input: WorkoutSaveInput } | { error: ErrorCode } {
   if (
     draft.exercises.some((e) => e.sets.some((s) => getSetIssue(s, !!e.cardio)))
   ) {
-    return { error: "Fix the highlighted sets first" };
+    return { error: "FIX_SETS" };
   }
 
   const exercises = draft.exercises
@@ -201,7 +202,7 @@ export function toSaveInput(
     .filter((e) => e.sets.length > 0);
 
   if (exercises.length === 0) {
-    return { error: "Log at least one set" };
+    return { error: "NO_SETS" };
   }
 
   return {
@@ -215,9 +216,13 @@ export function toSaveInput(
   };
 }
 
-/** Turns a saved workout back into an editable draft */
+/**
+ * Turns a saved workout back into an editable draft, with decimals written
+ * by `formatDecimal` so they match the language's separator
+ */
 export function fromWorkout(
   workout: RouterOutputs["workout"]["byId"],
+  formatDecimal: (value: number) => string,
 ): WorkoutDraft {
   return {
     id: workout.id,
@@ -231,12 +236,11 @@ export function fromWorkout(
       note: e.note ?? "",
       sets: e.sets.map((s) => ({
         id: s.id,
-        weightKg: String(s.weightKg).replace(".", ","),
+        weightKg: formatDecimal(s.weightKg),
         reps: String(s.reps),
         duration:
           s.durationSeconds === null ? "" : formatClock(s.durationSeconds),
-        distanceKm:
-          s.distanceKm === null ? "" : String(s.distanceKm).replace(".", ","),
+        distanceKm: s.distanceKm === null ? "" : formatDecimal(s.distanceKm),
         done: true,
       })),
     })),

@@ -1,6 +1,7 @@
 "use client";
 
 import { Slot } from "@radix-ui/react-slot";
+import { useTranslations } from "next-intl";
 import { Label as LabelPrimitive } from "radix-ui";
 import * as React from "react";
 import {
@@ -15,6 +16,9 @@ import {
 
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
+import type { Messages } from "@/messages";
+
+type ValidationKey = keyof Messages["validation"];
 
 const Form = FormProvider;
 
@@ -137,8 +141,15 @@ function FormDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
+  const t = useTranslations("validation");
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? "") : props.children;
+  // Schema messages are keys under `validation`; zod's own stay as they are
+  const message = String(error?.message ?? "");
+  const body = error
+    ? t.has(message as ValidationKey)
+      ? t(message as ValidationKey)
+      : message
+    : props.children;
 
   if (!body) {
     return null;

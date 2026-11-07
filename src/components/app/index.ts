@@ -7,6 +7,7 @@ export { ExerciseFormDialog } from "./ExerciseFormDialog";
 export { ExerciseImage } from "./ExerciseImage";
 export { ExerciseLibrary } from "./ExerciseLibrary";
 export { ExercisePicker } from "./ExercisePicker";
+export { LanguageMenuItems, LanguageToggle } from "./LanguageSwitcher";
 export { ProgressChart } from "./ProgressChart";
 export { ProgressView } from "./ProgressView";
 export { RoutineList } from "./RoutineList";

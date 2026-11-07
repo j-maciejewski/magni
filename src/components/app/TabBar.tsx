@@ -9,18 +9,24 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 import { Path } from "@/config";
 import { cn } from "@/lib/utils";
 
-const tabs: { href: Path; label: string; icon: LucideIcon }[] = [
-  { href: Path.WORKOUT, label: "Workout", icon: NotebookPenIcon },
-  { href: Path.HISTORY, label: "History", icon: HistoryIcon },
-  { href: Path.PROGRESS, label: "Progress", icon: ChartLineIcon },
-  { href: Path.EXERCISES, label: "Exercises", icon: DumbbellIcon },
-];
+const tabs = [
+  { href: Path.WORKOUT, label: "workout", icon: NotebookPenIcon },
+  { href: Path.HISTORY, label: "history", icon: HistoryIcon },
+  { href: Path.PROGRESS, label: "progress", icon: ChartLineIcon },
+  { href: Path.EXERCISES, label: "exercises", icon: DumbbellIcon },
+] as const satisfies readonly {
+  href: Path;
+  label: string;
+  icon: LucideIcon;
+}[];
 
 export function TabBar() {
+  const t = useTranslations("tabs");
   const pathname = usePathname();
 
   return (
@@ -43,7 +49,7 @@ export function TabBar() {
                 )}
               >
                 <Icon className="size-5" strokeWidth={isActive ? 2.25 : 2} />
-                {label}
+                {t(label)}
               </Link>
             </li>
           );

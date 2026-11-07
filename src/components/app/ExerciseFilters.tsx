@@ -1,10 +1,11 @@
 "use client";
 
 import { LayoutGridIcon, SearchIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { useEffect, useRef } from "react";
 
 import { Input } from "@/components/ui";
-import { MUSCLE_GROUP_LABELS, type MuscleGroup } from "@/constants";
+import type { MuscleGroup } from "@/constants";
 import type { MuscleGroupSelection } from "@/hooks";
 import { cn } from "@/lib/utils";
 
@@ -16,6 +17,8 @@ interface ExerciseSearchProps {
 }
 
 export function ExerciseSearch({ query, onQueryChange }: ExerciseSearchProps) {
+  const t = useTranslations("filters");
+
   return (
     <div className="relative">
       <SearchIcon className="text-muted-foreground absolute top-1/2 left-3.5 size-4 -translate-y-1/2" />
@@ -23,8 +26,8 @@ export function ExerciseSearch({ query, onQueryChange }: ExerciseSearchProps) {
         type="search"
         value={query}
         onChange={(event) => onQueryChange(event.target.value)}
-        placeholder="Search exercises"
-        aria-label="Search exercises"
+        placeholder={t("search")}
+        aria-label={t("search")}
         className="h-11 rounded-full pl-10"
       />
     </div>
@@ -44,6 +47,7 @@ export function MuscleGroupStrip({
   onMuscleGroupChange,
   muscleGroups,
 }: MuscleGroupStripProps) {
+  const t = useTranslations();
   const selectedRef = useRef<HTMLButtonElement>(null);
 
   // Groups near the end start off screen, e.g. after coming back from an exercise
@@ -84,7 +88,7 @@ export function MuscleGroupStrip({
                 isSelected && "text-foreground font-medium",
               )}
             >
-              {group === "all" ? "All" : MUSCLE_GROUP_LABELS[group]}
+              {group === "all" ? t("filters.all") : t(`muscleGroups.${group}`)}
             </span>
           </button>
         );
