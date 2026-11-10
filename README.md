@@ -8,7 +8,7 @@ Log workouts on your phone, see your history, and graph your progress per exerci
 - **Routines**: save a past workout as a named routine, then start a workout from it with the same exercises and set counts. Rename or delete routines from the home screen.
 - **History**: every finished workout, which you can view, edit (including the date) or delete.
 - **Progress**: estimated 1RM, top set, volume or max reps over time, with up to 3 exercises overlaid.
-- **Exercises**: 71 built-in lifts with form cues and MuscleWiki tutorial links, plus your own custom exercises.
+- **Exercises**: 198 built-in exercises with form cues and MuscleWiki tutorial links, plus your own custom exercises.
 
 Stack: Next.js 16, tRPC, Drizzle on Neon Postgres, Better Auth (Google), Tailwind + shadcn/ui, Recharts, Serwist.
 
