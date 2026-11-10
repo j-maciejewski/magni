@@ -45,6 +45,58 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Pompki na poręczach",
     cue: "Lekki pochył do przodu, schodź, aż barki będą na wysokości łokci.",
   },
+  "barbell-decline-bench-press": {
+    name: "Wyciskanie sztangi na ławce ujemnej",
+    cue: "Nogi zaczepione, opuszczaj sztangę do dolnej części klatki, wypychaj pionowo.",
+  },
+  "smith-machine-bench-press": {
+    name: "Wyciskanie na suwnicy Smitha",
+    cue: "Ustaw ławkę tak, by sztanga schodziła na środek klatki, łopatki ściągnięte.",
+  },
+  "smith-machine-incline-bench-press": {
+    name: "Wyciskanie na suwnicy Smitha na ławce skośnej",
+    cue: "Ławka 30–45°, sztanga do górnej części klatki, łokcie lekko przy tułowiu.",
+  },
+  "machine-incline-chest-press": {
+    name: "Wyciskanie skośne na maszynie",
+    cue: "Uchwyty na wysokości górnej części klatki, wypychaj w górę bez unoszenia barków.",
+  },
+  "dumbbell-decline-bench-press": {
+    name: "Wyciskanie hantli na ławce ujemnej",
+    cue: "Nogi zablokowane, wypychaj hantle nad dolną częścią klatki.",
+  },
+  "dumbbell-incline-chest-fly": {
+    name: "Rozpiętki z hantlami na ławce skośnej",
+    cue: "Ławka ok. 30°, łokcie lekko ugięte, szeroko w dół i ściśnij nad klatką.",
+  },
+  "dumbbell-squeeze-press": {
+    name: "Wyciskanie hantli ściśniętych",
+    cue: "Przez cały ruch mocno dociskaj hantle do siebie.",
+  },
+  "barbell-floor-press": {
+    name: "Wyciskanie leżąc na podłodze",
+    cue: "Leżąc na podłodze opuszczaj, aż ramiona jej dotkną, pauza i wypchnij.",
+  },
+  "cable-standing-incline-chest-fly": {
+    name: "Rozpiętki na wyciągu od dołu",
+    cue: "Wyciągi nisko, prowadź dłonie w górę i do siebie na wysokość brody.",
+  },
+  "cable-chest-press": {
+    name: "Wyciskanie na wyciągu stojąc",
+    cue: "Wykrok dla stabilności, wypychaj uchwyty do przodu i do siebie.",
+  },
+  "dumbbell-pullover": {
+    name: "Przenoszenie hantla za głowę",
+    cue: "Ręce prawie proste, opuszczaj za głowę do rozciągnięcia, wróć nad klatkę.",
+  },
+  "decline-push-up": {
+    name: "Pompki z nogami na podwyższeniu",
+    cue: "Stopy na ławce, ciało w jednej linii, klatka w dół do podłogi.",
+  },
+  "incline-push-up": {
+    name: "Pompki na podwyższeniu",
+    cue: "Dłonie na ławce, ciało proste, klatka do krawędzi.",
+  },
 
   // Back
   "barbell-deadlift": {
@@ -99,6 +151,54 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Szrugsy z hantlami",
     cue: "Ręce wyprostowane, unoś barki prosto w górę bez krążenia.",
   },
+  "machine-assisted-pull-up": {
+    name: "Podciąganie z asystą na maszynie",
+    cue: "Kolana na podporze, broda nad drążek. Mniejszy ciężar asysty to trudniej.",
+  },
+  "cable-close-grip-pulldown": {
+    name: "Ściąganie drążka wąskim chwytem",
+    cue: "Uchwyt V, lekki odchył, ciągnij do górnej części klatki łokciami.",
+  },
+  "cable-rope-lat-prayer": {
+    name: "Ściąganie prostymi rękami na wyciągu",
+    cue: "Ręce proste, lekki skłon, prowadź linkę do ud pracą najszerszych.",
+  },
+  "machine-neutral-row": {
+    name: "Wiosłowanie na maszynie",
+    cue: "Klatka przy oparciu, łokcie do tyłu, ściśnij łopatki.",
+  },
+  "cable-single-arm-neutral-grip-row": {
+    name: "Wiosłowanie jednorącz na wyciągu",
+    cue: "Sięgnij do przodu po rozciągnięcie, ciągnij uchwyt do biodra.",
+  },
+  "barbell-pronated-pendlay-row": {
+    name: "Wiosłowanie Pendlaya",
+    cue: "Tułów równolegle, dynamicznie z podłogi, każde powtórzenie od nowa.",
+  },
+  "barbell-supinated-row": {
+    name: "Wiosłowanie sztangą podchwytem",
+    cue: "Podchwyt, skłon do 45°, ciągnij sztangę do pępka.",
+  },
+  "dumbbell-laying-incline-row": {
+    name: "Wiosłowanie hantlami w podporze na ławce",
+    cue: "Klatka na ławce skośnej, ciągnij hantle do bioder.",
+  },
+  "barbell-meadows-row": {
+    name: "Wiosłowanie Meadowsa",
+    cue: "Stań bokiem do końca sztangi w wykroku, ciągnij ją obok biodra.",
+  },
+  "barbell-rack-pull": {
+    name: "Martwy ciąg z podestów",
+    cue: "Sztanga tuż pod kolanami, napnij brzuch i dokończ ruch biodrami.",
+  },
+  "trap-bar-deadlift": {
+    name: "Martwy ciąg ze sztangą heksagonalną",
+    cue: "Stań w środku sztangi, klatka w górę, odpychaj podłogę.",
+  },
+  "machine-seated-shrug": {
+    name: "Szrugsy na maszynie",
+    cue: "Ręce proste, unoś barki pionowo, sekunda zatrzymania u góry.",
+  },
 
   // Shoulders
   "barbell-overhead-press": {
@@ -132,6 +232,50 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "cable-seated-rope-face-pull": {
     name: "Face pull",
     cue: "Lina na wysokości twarzy, rozciągaj ją w stronę uszu, łokcie wysoko.",
+  },
+  "machine-overhand-overhead-press": {
+    name: "Wyciskanie nad głowę na maszynie",
+    cue: "Uchwyty na wysokości barków, plecy przy oparciu, prawie do wyprostu.",
+  },
+  "smith-machine-seated-overhead-press": {
+    name: "Wyciskanie nad głowę na suwnicy Smitha",
+    cue: "Siedzisko tuż przed sztangą, opuszczaj do brody, wypychaj pionowo.",
+  },
+  "push-press": {
+    name: "Wyciskanie z podrzutem nóg",
+    cue: "Krótkie ugięcie kolan, wybij nogami i wyciśnij nad głowę.",
+  },
+  "dumbbell-front-raise": {
+    name: "Unoszenie hantli przodem",
+    cue: "Łokcie lekko ugięte, unoś do wysokości oczu, bez odchylania.",
+  },
+  "cable-rope-front-raise": {
+    name: "Unoszenie linki przodem na wyciągu",
+    cue: "Tyłem do wyciągu, unoś linkę do wysokości barków pod kontrolą.",
+  },
+  "barbell-upright-row": {
+    name: "Podciąganie sztangi wzdłuż tułowia",
+    cue: "Chwyt na szerokość barków, prowadź łokciami do wysokości klatki.",
+  },
+  "cable-rope-upright-row": {
+    name: "Podciąganie linki wzdłuż tułowia",
+    cue: "Linka z dolnego wyciągu, łokcie wysoko i szeroko.",
+  },
+  "machine-standing-lateral-raise": {
+    name: "Unoszenie ramion bokiem na maszynie",
+    cue: "Wałki na zewnątrz ramion, unoś do wysokości barków, wolno w dół.",
+  },
+  "cable-high-reverse-fly": {
+    name: "Odwrotne rozpiętki na wyciągu",
+    cue: "Linki skrzyżowane na wysokości barków, prowadź ręce szeroko do tyłu.",
+  },
+  "dumbbell-external-rotation": {
+    name: "Rotacja zewnętrzna z hantlem",
+    cue: "Łokieć zgięty pod kątem 90°, obracaj przedramię w górę bez ruchu ramienia.",
+  },
+  "cable-external-rotation": {
+    name: "Rotacja zewnętrzna na wyciągu",
+    cue: "Łokieć przy boku, obracaj uchwyt na zewnątrz od tułowia.",
   },
 
   // Arms
@@ -194,6 +338,122 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "dumbbell-farmer-walk": {
     name: "Spacer farmera",
     cue: "Wyprostowana sylwetka, krótkie szybkie kroki, mocno ściskaj uchwyty.",
+  },
+  "cable-rope-hammer-curl": {
+    name: "Uginanie młotkowe z linką na wyciągu",
+    cue: "Linka na dolnym wyciągu, łokcie przy tułowiu, dłonie zwrócone do siebie.",
+  },
+  "cable-bar-curl": {
+    name: "Uginanie ramion na wyciągu",
+    cue: "Prosty drążek na dolnym wyciągu, łokcie nieruchomo, ściśnij u góry.",
+  },
+  "cable-bilateral-high-cable-curl": {
+    name: "Uginanie ramion z górnych wyciągów",
+    cue: "Ręce w bok na wysokości barków, uginaj uchwyty w stronę uszu.",
+  },
+  "machine-bicep-curl": {
+    name: "Uginanie ramion na maszynie",
+    cue: "Łokcie w osi obrotu maszyny, pełne ugięcie i powolny powrót.",
+  },
+  "machine-preacher-curl": {
+    name: "Uginanie na modlitewniku na maszynie",
+    cue: "Ramiona płasko na podpórce, barki nie uciekają do przodu.",
+  },
+  "ez-bar-preacher-curl": {
+    name: "Uginanie sztangi łamanej na modlitewniku",
+    cue: "Pachy na podpórce, opuszczaj prawie do wyprostu, bez odbijania.",
+  },
+  "dumbbell-incline-curl": {
+    name: "Uginanie hantli na ławce skośnej",
+    cue: "Ławka 45°, ręce zwisają za tułowiem, łokcie nie idą do przodu.",
+  },
+  "dumbbell-incline-hammer-curl": {
+    name: "Uginanie młotkowe na ławce skośnej",
+    cue: "Plecy na ławce 45°, uginaj chwytem neutralnym.",
+  },
+  "dumbbell-concentration-curl": {
+    name: "Uginanie w skupieniu",
+    cue: "Łokieć oparty o wewnętrzną stronę uda, uginaj i ściśnij.",
+  },
+  "dumbbell-spider-curl": {
+    name: "Uginanie hantli w podporze (spider curl)",
+    cue: "Klatka na ławce skośnej, ręce zwisają pionowo, bez bujania.",
+  },
+  "dumbbell-zottman-curl": {
+    name: "Uginanie Zottmana",
+    cue: "W górę podchwytem, u góry obróć nachwytem i powoli opuszczaj.",
+  },
+  "barbell-drag-curl": {
+    name: "Uginanie sztangi przy tułowiu (drag curl)",
+    cue: "Prowadź sztangę po tułowiu, łokcie wędrują do tyłu.",
+  },
+  "machine-dips": {
+    name: "Pompki na poręczach na maszynie siedząc",
+    cue: "Wyprostowana sylwetka, łokcie przy tułowiu, wypychaj uchwyty do pełnego wyprostu.",
+  },
+  "machine-assisted-parallel-bar-dips": {
+    name: "Pompki na poręczach z asystą",
+    cue: "Kolana na podporze, tułów pionowo, zejdź do 90°. Mniejszy ciężar asysty to trudniej.",
+  },
+  "machine-cable-v-bar-push-downs": {
+    name: "Prostowanie ramion na wyciągu z uchwytem V",
+    cue: "Łokcie przy bokach, wypychaj uchwyt w dół do prostych rąk.",
+  },
+  "cable-bar-reverse-grip-pushdown": {
+    name: "Prostowanie ramion na wyciągu podchwytem",
+    cue: "Podchwyt na drążku, łokcie nieruchomo, w dół do wyprostu.",
+  },
+  "cable-single-arm-pushdown": {
+    name: "Prostowanie ramienia jednorącz na wyciągu",
+    cue: "Jeden uchwyt, łokieć przy boku, pełny wyprost i kontrolowany powrót.",
+  },
+  "cable-tricep-kickback": {
+    name: "Prostowanie ramienia w opadzie na wyciągu",
+    cue: "Skłon, ramię równolegle do podłogi, prostuj uchwyt do tyłu.",
+  },
+  "dumbbell-tricep-kickback": {
+    name: "Prostowanie ramienia z hantlem w opadzie",
+    cue: "Ramię przyklejone do boku, prostuj łokieć i ściśnij.",
+  },
+  "machine-overhead-tricep-extension": {
+    name: "Prostowanie ramion na maszynie",
+    cue: "Łokcie na podpórce w osi obrotu, pełny wyprost.",
+  },
+  "dumbbell-skullcrusher": {
+    name: "Wyciskanie francuskie hantli leżąc",
+    cue: "Chwyt neutralny, opuszczaj hantle obok głowy, ramiona nieruchomo.",
+  },
+  "ez-bar-overhead-tricep-extension": {
+    name: "Wyciskanie francuskie sztangi łamanej nad głową",
+    cue: "Łokcie skierowane w górę, sztanga za głowę i wypchnij.",
+  },
+  "barbell-j-m-press": {
+    name: "Wyciskanie JM",
+    cue: "Wąski chwyt, sztanga w stronę brody z łokciami do przodu, wypchnij.",
+  },
+  "dumbbell-tate-press": {
+    name: "Wyciskanie Tate'a",
+    cue: "Łokcie na zewnątrz, opuszczaj hantle do klatki, prostuj w górę.",
+  },
+  "diamond-push-ups": {
+    name: "Pompki diamentowe",
+    cue: "Dłonie razem pod klatką, łokcie blisko żeber.",
+  },
+  "barbell-wrist-extension": {
+    name: "Prostowanie nadgarstków ze sztangą",
+    cue: "Nachwyt, przedramiona na udach, unoś knykcie w górę.",
+  },
+  "dumbbell-wrist-curl": {
+    name: "Uginanie nadgarstka z hantlem",
+    cue: "Przedramię na udzie, podchwyt, uginaj nadgarstek w pełnym zakresie.",
+  },
+  "barbell-reverse-curl": {
+    name: "Uginanie sztangi nachwytem",
+    cue: "Nachwyt, łokcie przy tułowiu, nadgarstki proste.",
+  },
+  "wrist-roller": {
+    name: "Zwijanie linki z obciążeniem",
+    cue: "Ręce proste przed sobą, nawijaj ciężar w górę i powoli rozwijaj.",
   },
 
   // Legs
@@ -285,6 +545,134 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Wspięcia na palce z hantlami",
     cue: "Stań na stopniu, opuść pięty poniżej niego, wznoś się wysoko.",
   },
+  "machine-pendulum-squat": {
+    name: "Przysiad na maszynie wahadłowej",
+    cue: "Plecy przy oparciu, głęboko z kolanami do przodu, równo w górę.",
+  },
+  "machine-belt-squat": {
+    name: "Przysiad z pasem",
+    cue: "Pas na biodrach, tułów pionowo, głęboki przysiad bez obciążania kręgosłupa.",
+  },
+  "machine-single-leg-leg-press": {
+    name: "Wypychanie nogą na suwnicy jednonóż",
+    cue: "Jedna stopa na środku platformy, kontrolowane opuszczanie, biodra przy oparciu.",
+  },
+  "machine-sissy-squat": {
+    name: "Przysiad syzyfowy",
+    cue: "Golenie zablokowane, odchyl się i pozwól kolanom iść do przodu.",
+  },
+  "barbell-pause-box-squat": {
+    name: "Przysiad do skrzyni",
+    cue: "Usiądź na skrzyni, pauza bez rozluźniania, wstań dynamicznie.",
+  },
+  "barbell-zercher-squat": {
+    name: "Przysiad Zerchera",
+    cue: "Sztanga w zgięciach łokci, wyprostowana sylwetka, przysiad między kolana.",
+  },
+  "barbell-forward-lunge": {
+    name: "Wykroki ze sztangą",
+    cue: "Sztanga na plecach, krok do przodu, tylne kolano tuż nad podłogą.",
+  },
+  "dumbbell-reverse-lunge": {
+    name: "Wykroki w tył z hantlami",
+    cue: "Krok w tył, opuść się pionowo, wstań przez piętę przedniej nogi.",
+  },
+  "lunge-walking": {
+    name: "Wykroki chodzone",
+    cue: "Długie kroki, tułów prosto, oba kolana ok. 90°.",
+  },
+  "smith-machine-split-squat": {
+    name: "Przysiad wykroczny na suwnicy Smitha",
+    cue: "Wykrok pod sztangą, tylne kolano opuszczaj pionowo.",
+  },
+  "kettlebell-goblet-squat": {
+    name: "Przysiad goblet z kettlem",
+    cue: "Kettel trzymany za rączkę przy klatce, siadaj między pięty.",
+  },
+  "machine-hip-adduction": {
+    name: "Przywodzenie nóg na maszynie",
+    cue: "Wyprostowana sylwetka, ściśnij poduszki, powoli otwieraj.",
+  },
+  "cable-standing-hip-adduction": {
+    name: "Przywodzenie nogi na wyciągu",
+    cue: "Mankiet na kostce, prowadź nogę w poprzek ciała.",
+  },
+  "machine-hamstring-curl": {
+    name: "Uginanie nóg leżąc na maszynie",
+    cue: "Biodra dociśnięte do ławki, pięty do pośladków.",
+  },
+  "machine-standing-hamstring-curl": {
+    name: "Uginanie nogi stojąc na maszynie",
+    cue: "Biodra prosto, uginaj nogę bez wyginania pleców.",
+  },
+  "barbell-stiff-leg-deadlifts": {
+    name: "Martwy ciąg na prostych nogach",
+    cue: "Kolana prawie proste, płaskie plecy, opuszczaj do granicy rozciągnięcia.",
+  },
+  "smith-machine-romanian-deadlift": {
+    name: "Martwy ciąg rumuński na suwnicy Smitha",
+    cue: "Sztanga blisko ud, biodra w tył, wyprost do pionu.",
+  },
+  "dumbbell-single-leg-stiff-leg-deadlift": {
+    name: "Martwy ciąg rumuński na jednej nodze",
+    cue: "Biodra prosto, wolna noga w tył, gdy tułów pochyla się do przodu.",
+  },
+  "nordic-hamstring-curl": {
+    name: "Uginanie nordyckie",
+    cue: "Pięty zablokowane, opuszczaj tułów jak najwolniej, odepchnij się w górę.",
+  },
+  "glute-ham-raise": {
+    name: "Unoszenie tułowia na ławce GHD",
+    cue: "Kolana za poduszką, podnoś tułów pracą dwugłowych.",
+  },
+  "barbell-glute-bridge": {
+    name: "Mostek biodrowy ze sztangą",
+    cue: "Plecy na podłodze, sztanga na biodrach, wypchnij i ściśnij pośladki.",
+  },
+  "glute-bridge": {
+    name: "Mostek biodrowy",
+    cue: "Pięty blisko bioder, wypychaj przez nie i zatrzymaj u góry.",
+  },
+  "smith-machine-hip-thrust": {
+    name: "Hip thrust na suwnicy Smitha",
+    cue: "Górna część pleców na ławce, sztanga na biodrach, dokończ pośladkami.",
+  },
+  "machine-hip-abduction": {
+    name: "Odwodzenie nóg na maszynie",
+    cue: "Lekki pochył do przodu, rozpychaj poduszki i zatrzymaj.",
+  },
+  "cable-standing-glute-kickback": {
+    name: "Wykop nogi w tył na wyciągu",
+    cue: "Mankiet na kostce, lekki skłon, noga w tył bez wyginania pleców.",
+  },
+  "machine-glute-kickback": {
+    name: "Wykop nogi w tył na maszynie",
+    cue: "Klatka na oparciu, wypychaj stopę w tył i w górę, ściśnij u góry.",
+  },
+  "machine-reverse-hyperextension": {
+    name: "Odwrotne wyprosty tułowia",
+    cue: "Biodra na krawędzi, unoś nogi do linii tułowia pracą pośladków.",
+  },
+  "machine-seated-calf-raises": {
+    name: "Wspięcia na palce siedząc na maszynie",
+    cue: "Poduszka na kolanach, pełne rozciągnięcie, pauza u góry.",
+  },
+  "machine-horizontal-leg-press-calf-raise": {
+    name: "Wspięcia na palce na suwnicy",
+    cue: "Przodostopie na krawędzi platformy, kolana lekko ugięte, wypychaj palcami.",
+  },
+  "smith-machine-calf-raise": {
+    name: "Wspięcia na palce na suwnicy Smitha",
+    cue: "Stań na krążku, pięty poniżej, wspinaj się jak najwyżej.",
+  },
+  "machine-donkey-calf-raise": {
+    name: "Wspięcia na palce w skłonie (donkey)",
+    cue: "Skłon w biodrach, nogi prawie proste, pełny zakres w każdym powtórzeniu.",
+  },
+  "calf-raises": {
+    name: "Wspięcia na palce",
+    cue: "Na stopniu, powoli pięty w dół, pauza u góry.",
+  },
 
   // Core
   crunches: {
@@ -298,6 +686,80 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "cable-rope-kneeling-crunch": {
     name: "Allahy na wyciągu",
     cue: "Klęknij, biodra nieruchomo, przyciągaj łokcie do kolan.",
+  },
+  "hanging-leg-raise": {
+    name: "Unoszenie prostych nóg w zwisie",
+    cue: "Pełny zwis, nogi proste, unoś do bioder lub wyżej bez bujania.",
+  },
+  "laying-leg-raises": {
+    name: "Unoszenie nóg leżąc",
+    cue: "Lędźwie dociśnięte, powoli opuszczaj nogi tuż nad podłogę.",
+  },
+  "reverse-crunch": {
+    name: "Spięcia odwrotne",
+    cue: "Unoś biodra z podłogi w stronę żeber, powoli opuszczaj.",
+  },
+  "bodyweight-situp": {
+    name: "Brzuszki pełne",
+    cue: "Stopy zablokowane, podnoś się kręg po kręgu.",
+  },
+  "decline-crunch": {
+    name: "Spięcia na ławce skośnej",
+    cue: "Nogi zaczepione na ławce ujemnej, przyciągaj żebra do bioder.",
+  },
+  "machine-crunch": {
+    name: "Spięcia brzucha na maszynie",
+    cue: "Przyciągaj żebra do bioder, nie ciągnij rękami.",
+  },
+  "ab-wheel-rollout": {
+    name: "Wałek do brzucha (rollout)",
+    cue: "Z klęku wyjedź z zaokrąglonymi plecami, wróć pracą brzucha.",
+  },
+  "russian-twist": {
+    name: "Skręty rosyjskie",
+    cue: "Odchyl się, klatka w górę, obracaj barki na boki.",
+  },
+  "cable-wood-chopper": {
+    name: "Drwal na wyciągu",
+    cue: "Ręce proste, skręt tułowia z góry na dół, obróć tylną stopę.",
+  },
+  "cable-pallof-press": {
+    name: "Pallof press",
+    cue: "Bokiem do wyciągu, wypchnij uchwyt i nie daj się obrócić.",
+  },
+  "dumbbell-side-bend": {
+    name: "Skłony boczne z hantlem",
+    cue: "Hantel w jednej ręce, skłon tylko w bok, wróć pracą drugiej strony.",
+  },
+  "mountain-climber": {
+    name: "Wspinaczka górska",
+    cue: "Dłonie pod barkami, kolana do klatki, biodra nisko.",
+  },
+
+  // Full body
+  "power-clean": {
+    name: "Zarzut siłowy",
+    cue: "Sztanga blisko, dynamiczny wyprost bioder, łap na barkach w ćwierćprzysiadzie.",
+  },
+  "barbell-clean-and-jerk": {
+    name: "Podrzut",
+    cue: "Zarzut na barki, ugięcie i wybicie, nożyce pod sztangą do wyprostu.",
+  },
+  "barbell-snatch": {
+    name: "Rwanie",
+    cue: "Szeroki chwyt, sztanga blisko, pełny wyprost i wejście w przysiad nad głową.",
+  },
+  "kettlebell-clean-and-press": {
+    name: "Zarzut i wyciskanie kettla",
+    cue: "Zarzut kettla do pozycji przy barku, potem wyciśnij nad głowę z napiętym brzuchem.",
+  },
+  "kettlebell-turkish-get-up": {
+    name: "Tureckie wstawanie",
+    cue: "Wzrok na kettlu, ręka zablokowana nad głową, wstawaj etapami.",
+  },
+  "box-jump": {
+    name: "Wskoki na skrzynię",
+    cue: "Zamach rękami, wskocz na skrzynię, miękko wyląduj i zejdź.",
   },
 
   // Cardio
@@ -344,5 +806,9 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "sled-push": {
     name: "Pchanie sanek",
     cue: "Ręce zablokowane, nisko pochylone ciało, krótkie mocne kroki.",
+  },
+  "battle-ropes": {
+    name: "Liny treningowe",
+    cue: "Pozycja atletyczna, szybkie naprzemienne fale z barków.",
   },
 };
