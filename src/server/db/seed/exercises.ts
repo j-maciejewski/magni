@@ -349,6 +349,14 @@ export const seedExercises: SeedExercise[] = [
     cue: "Arms long, hinge slightly, sweep the rope down to the thighs with the lats.",
   },
   {
+    name: "Cable Pullover",
+    slug: "cable-lying-pullover",
+    image: "Straight-Arm_Dumbbell_Pullover",
+    muscleGroup: "back",
+    equipment: "cable",
+    cue: "Lie on a bench, head toward the low pulley, arms nearly straight, pull the bar from behind the head over the chest.",
+  },
+  {
     name: "Machine Row",
     musclewiki: "machine-neutral-row",
     image: "Leverage_Iso_Row",
