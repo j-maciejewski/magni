@@ -46,7 +46,7 @@ import {
 } from "@/lib/workoutDraft";
 import { api } from "@/trpc/react";
 
-import { RoutineList } from "./RoutineList";
+import { RoutineList, StartWorkoutSheet } from "./RoutineList";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function ActiveWorkout() {
@@ -55,6 +55,8 @@ export function ActiveWorkout() {
   const errorMessage = useErrorMessage();
   const [draft, setDraft] = useWorkoutDraft();
   const isOnline = useOnline();
+  const { data: routines } = api.routine.list.useQuery();
+  const [choosing, setChoosing] = useState(false);
   useWakeLock(Boolean(draft && !draft.finishedAt));
 
   if (!draft) {
@@ -69,11 +71,18 @@ export function ActiveWorkout() {
         <Button
           size="lg"
           className="h-14 text-lg"
-          onClick={() => setDraft(createDraft())}
+          onClick={() =>
+            routines?.length ? setChoosing(true) : setDraft(createDraft())
+          }
         >
           <PlayIcon className="fill-current" />
           {t("start")}
         </Button>
+        <StartWorkoutSheet
+          open={choosing}
+          onOpenChange={setChoosing}
+          onStart={setDraft}
+        />
         <RoutineList onStart={setDraft} />
         <LastWorkout onRepeat={setDraft} />
       </div>

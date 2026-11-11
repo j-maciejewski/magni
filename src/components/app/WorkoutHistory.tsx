@@ -10,6 +10,8 @@ import { useExerciseText, useFormat } from "@/hooks";
 import type { Format } from "@/lib/format";
 import { api, type RouterOutputs } from "@/trpc/react";
 
+import { SaveAsRoutineButton } from "./SaveAsRoutineButton";
+
 type Workout = RouterOutputs["workout"]["list"]["items"][number];
 
 /** Newest first in, newest first out: consecutive runs of the same month */
@@ -81,10 +83,13 @@ export function WorkoutHistory() {
                   );
 
                   return (
-                    <li key={workout.id}>
+                    <li
+                      key={workout.id}
+                      className="bg-card flex items-center rounded-2xl border pr-2"
+                    >
                       <Link
                         href={getHistoryWorkoutPath(workout.id)}
-                        className="bg-card active:bg-accent flex items-center gap-4 rounded-2xl border p-3 pr-4"
+                        className="active:bg-accent flex min-w-0 flex-1 items-center gap-4 rounded-l-2xl p-3 pr-2"
                       >
                         <div className="bg-secondary flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5">
                           <span className="text-muted-foreground text-[11px] font-medium">
@@ -123,6 +128,13 @@ export function WorkoutHistory() {
                         </div>
                         <ChevronRightIcon className="text-muted-foreground size-4" />
                       </Link>
+                      <SaveAsRoutineButton
+                        compact
+                        exercises={workout.exercises.map((e) => ({
+                          exerciseId: e.exerciseId,
+                          setCount: e.sets.length,
+                        }))}
+                      />
                     </li>
                   );
                 })}

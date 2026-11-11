@@ -4,6 +4,7 @@ export enum Path {
   HISTORY = "/history",
   PROGRESS = "/progress",
   EXERCISES = "/exercises",
+  NEW_ROUTINE = "/routines/new",
 
   // Auth
   LOGIN = "/login",
@@ -18,3 +19,5 @@ export const getExercisePath = (id: string) => `${Path.EXERCISES}/${id}`;
 
 export const getExerciseProgressPath = (id: string) =>
   `${Path.PROGRESS}?exercise=${id}`;
+
+export const getRoutinePath = (id: string) => `/routines/${id}`;

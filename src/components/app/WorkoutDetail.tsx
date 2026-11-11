@@ -2,7 +2,6 @@
 
 import {
   ArrowLeftIcon,
-  BookmarkPlusIcon,
   PencilIcon,
   RepeatIcon,
   Trash2Icon,
@@ -44,7 +43,7 @@ import {
 } from "@/lib/workoutDraft";
 import { api } from "@/trpc/react";
 
-import { RoutineNameDialog } from "./RoutineNameDialog";
+import { SaveAsRoutineButton } from "./SaveAsRoutineButton";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function WorkoutDetail({ id }: { id: string }) {
@@ -65,22 +64,12 @@ export function WorkoutDetail({ id }: { id: string }) {
   const [editing, setEditing] = useState<WorkoutDraft | null>(null);
   const [draft, setDraft] = useWorkoutDraft();
   const [confirmingRepeat, setConfirmingRepeat] = useState(false);
-  const [savingRoutine, setSavingRoutine] = useState(false);
 
   const save = api.workout.save.useMutation({
     onSuccess: () => {
       void utils.workout.invalidate();
       setEditing(null);
       toast.success(t("updated"));
-    },
-    onError: (error) => toast.error(errorMessage(error)),
-  });
-
-  const saveRoutine = api.routine.save.useMutation({
-    onSuccess: () => {
-      void utils.routine.invalidate();
-      setSavingRoutine(false);
-      toast.success(tAll("routines.saved"));
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
@@ -220,31 +209,6 @@ export function WorkoutDetail({ id }: { id: string }) {
           <Button
             variant="ghost"
             size="icon"
-            aria-label={t("saveAsRoutine")}
-            onClick={() => setSavingRoutine(true)}
-          >
-            <BookmarkPlusIcon />
-          </Button>
-          <RoutineNameDialog
-            open={savingRoutine}
-            onOpenChange={setSavingRoutine}
-            title={t("saveAsRoutine")}
-            isPending={saveRoutine.isPending}
-            onSubmit={(name) =>
-              saveRoutine.mutate({
-                id: crypto.randomUUID(),
-                name,
-                exercises: workout.exercises.map((e) => ({
-                  id: crypto.randomUUID(),
-                  exerciseId: e.exerciseId,
-                  setCount: e.sets.length,
-                })),
-              })
-            }
-          />
-          <Button
-            variant="ghost"
-            size="icon"
             aria-label={t("editTitle")}
             onClick={() => setEditing(fromWorkout(workout, format.decimal))}
           >
@@ -273,6 +237,13 @@ export function WorkoutDetail({ id }: { id: string }) {
           </AlertDialog>
         </div>
       </div>
+
+      <SaveAsRoutineButton
+        exercises={workout.exercises.map((e) => ({
+          exerciseId: e.exerciseId,
+          setCount: e.sets.length,
+        }))}
+      />
 
       {workout.note && (
         <p className="bg-card rounded-2xl border p-3 text-sm whitespace-pre-line">
