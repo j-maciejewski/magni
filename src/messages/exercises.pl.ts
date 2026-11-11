@@ -163,6 +163,10 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Ściąganie prostymi rękami na wyciągu",
     cue: "Ręce proste, lekki skłon, prowadź linkę do ud pracą najszerszych.",
   },
+  "cable-lying-pullover": {
+    name: "Przenoszenie na wyciągu leżąc",
+    cue: "Leżąc na ławce głową do dolnego wyciągu, ręce prawie proste, prowadź drążek zza głowy nad klatkę.",
+  },
   "machine-neutral-row": {
     name: "Wiosłowanie na maszynie",
     cue: "Klatka przy oparciu, łokcie do tyłu, ściśnij łopatki.",
