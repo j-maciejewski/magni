@@ -350,11 +350,11 @@ export const seedExercises: SeedExercise[] = [
   },
   {
     name: "Cable Pullover",
-    slug: "cable-lying-pullover",
-    image: "Straight-Arm_Dumbbell_Pullover",
+    slug: "cable-standing-pullover",
+    image: "Straight-Arm_Pulldown",
     muscleGroup: "back",
     equipment: "cable",
-    cue: "Lie on a bench, head toward the low pulley, arms nearly straight, pull the bar from behind the head over the chest.",
+    cue: "Face the high pulley with a straight bar, hinge slightly, arms nearly straight, sweep the bar from overhead down to the thighs.",
   },
   {
     name: "Machine Row",

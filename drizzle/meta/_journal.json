@@ -29,6 +29,13 @@
       "when": 1793569324581,
       "tag": "0003_routines",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1794408298515,
+      "tag": "0004_standing_cable_pullover",
+      "breakpoints": true
     }
   ]
 }
