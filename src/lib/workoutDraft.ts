@@ -278,3 +278,16 @@ export const repeatWorkout = (workout: RouterOutputs["workout"]["byId"]) =>
       setCount: e.sets.length,
     })),
   );
+
+/** Starts a new workout with a routine's exercises and set counts */
+export const fromRoutine = (
+  routine: RouterOutputs["routine"]["list"][number],
+) =>
+  createDraftFrom(
+    routine.exercises.map((e) => ({
+      exerciseId: e.exerciseId,
+      cardio: isCardio(e.exercise.muscleGroup),
+      note: "",
+      setCount: e.setCount,
+    })),
+  );

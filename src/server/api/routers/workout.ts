@@ -288,7 +288,7 @@ export const workoutRouter = createTRPCRouter({
         with: {
           exercises: {
             orderBy: asc(workoutExercise.position),
-            columns: { id: true },
+            columns: { id: true, exerciseId: true },
             with: {
               exercise: { columns: { name: true, slug: true } },
               sets: {
