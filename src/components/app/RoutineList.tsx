@@ -1,6 +1,11 @@
 "use client";
 
-import { ChevronRightIcon, PlayIcon, PlusIcon } from "lucide-react";
+import {
+  CalendarRangeIcon,
+  ChevronRightIcon,
+  PlayIcon,
+  PlusIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -46,12 +51,20 @@ export function RoutineList({
         <h2 className="text-muted-foreground text-sm font-medium">
           {t("heading")}
         </h2>
-        <Button asChild variant="ghost" size="sm" className="-mr-2">
-          <Link href={Path.NEW_ROUTINE}>
-            <PlusIcon />
-            {t("new")}
-          </Link>
-        </Button>
+        <div className="-mr-2 flex">
+          <Button asChild variant="ghost" size="sm">
+            <Link href={Path.PLANS}>
+              <CalendarRangeIcon />
+              {t("plan")}
+            </Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm">
+            <Link href={Path.NEW_ROUTINE}>
+              <PlusIcon />
+              {t("new")}
+            </Link>
+          </Button>
+        </div>
       </div>
       {routines?.length ? (
         <ul className="bg-card divide-y rounded-2xl border">

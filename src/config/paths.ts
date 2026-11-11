@@ -5,6 +5,8 @@ export enum Path {
   PROGRESS = "/progress",
   EXERCISES = "/exercises",
   NEW_ROUTINE = "/routines/new",
+  PLANS = "/routines/plans",
+  PLAN_BUILDER = "/routines/plans/build",
 
   // Auth
   LOGIN = "/login",
@@ -21,3 +23,14 @@ export const getExerciseProgressPath = (id: string) =>
   `${Path.PROGRESS}?exercise=${id}`;
 
 export const getRoutinePath = (id: string) => `/routines/${id}`;
+
+export const getPlanBuilderPath = (plan: {
+  days: number;
+  split: string;
+  setup: string;
+}) =>
+  `${Path.PLAN_BUILDER}?${new URLSearchParams({
+    days: String(plan.days),
+    split: plan.split,
+    setup: plan.setup,
+  })}`;

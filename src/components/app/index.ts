@@ -8,6 +8,8 @@ export { ExerciseImage } from "./ExerciseImage";
 export { ExerciseLibrary } from "./ExerciseLibrary";
 export { ExercisePicker } from "./ExercisePicker";
 export { LanguageMenuItems, LanguageToggle } from "./LanguageSwitcher";
+export { PlanBuilder } from "./PlanBuilder";
+export { PlanLibrary } from "./PlanLibrary";
 export { ProgressChart } from "./ProgressChart";
 export { ProgressView } from "./ProgressView";
 export { RoutineEditor } from "./RoutineEditor";
