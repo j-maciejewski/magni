@@ -346,6 +346,31 @@ export const PLAN_DAYS = {
     ["hammerCurl", 2],
     ["overheadExtension", 2],
   ],
+  chestBack: [
+    ["flatPress", 4],
+    ["row", 4],
+    ["inclinePress", 3],
+    ["verticalPull", 3],
+    ["chestFly", 2],
+    ["cableRow", 2],
+  ],
+  armsShoulders: [
+    ["overheadPress", 3],
+    ["curl", 3],
+    ["skullcrusher", 3],
+    ["lateralRaise", 3],
+    ["curlStretch", 2],
+    ["overheadExtension", 2],
+    ["rearDelt", 2],
+  ],
+  fullBody: [
+    ["deadlift", 3],
+    ["inclinePress", 3],
+    ["pulldown", 3],
+    ["lunge", 3],
+    ["lateralRaise", 2],
+    ["coreStability", 2],
+  ],
 } satisfies Record<string, DayTemplate>;
 
 export type PlanDay = keyof typeof PLAN_DAYS;
@@ -370,6 +395,11 @@ export const PLAN_SPLITS = {
   },
   bodyPart: {
     5: ["chest", "back", "legsA", "shoulders", "arms"],
+  },
+  /** Legs sit between the upper days so arms aren't trained the day after back */
+  chestBackArmsLegs: {
+    3: ["chestBack", "legsA", "armsShoulders"],
+    4: ["chestBack", "legsA", "armsShoulders", "fullBody"],
   },
 } satisfies Record<string, Partial<Record<number, PlanDay[]>>>;
 
@@ -470,19 +500,65 @@ export function buildDay(
   });
 }
 
-/** The next option for this exercise that isn't already in the day */
-export function nextOption(day: PlannedExercise[], key: string) {
+/**
+ * What could replace this exercise in its day: the slot's own alternatives
+ * first, then everything else for the same muscle group that the equipment
+ * allows. Exercises already elsewhere in the day are flagged, not dropped.
+ */
+export function replacementsFor<
+  T extends PlanExerciseSource & { muscleGroup: string },
+>(day: PlannedExercise[], key: string, library: T[], setup: EquipmentSetup) {
   const exercise = day.find((e) => e.key === key);
-  if (!exercise) return undefined;
+  const current = library.find((e) => e.id === exercise?.exerciseId);
+  if (!exercise || !current) return { suggested: [], sameGroup: [] };
 
-  const taken = new Set(day.map((e) => e.exerciseId));
-  const start = exercise.options.indexOf(exercise.exerciseId);
-
-  for (let step = 1; step < exercise.options.length; step++) {
-    const candidate =
-      exercise.options[(start + step) % exercise.options.length]!;
-    if (!taken.has(candidate)) return candidate;
+  const allowed: readonly Equipment[] | null = EQUIPMENT_SETUPS[setup];
+  const byId = new Map(library.map((e) => [e.id, e]));
+  const suggested = exercise.options.flatMap((id) => byId.get(id) ?? []);
+  const suggestedIds = new Set(exercise.options);
+  const sameGroup = library.filter(
+    (e) =>
+      e.muscleGroup === current.muscleGroup &&
+      !suggestedIds.has(e.id) &&
+      (!allowed || allowed.includes(e.equipment)),
+  );
+  // A pick from outside the slot is still the current one
+  if (!suggestedIds.has(current.id) && !sameGroup.includes(current)) {
+    sameGroup.unshift(current);
   }
 
-  return undefined;
+  const elsewhere = new Set(
+    day.filter((e) => e.key !== key).map((e) => e.exerciseId),
+  );
+
+  return {
+    suggested: suggested.map((e) => ({
+      exercise: e,
+      inDay: elsewhere.has(e.id),
+    })),
+    sameGroup: sameGroup.map((e) => ({
+      exercise: e,
+      inDay: elsewhere.has(e.id),
+    })),
+  };
+}
+
+/** Set counts of each exercise, per session of the week in order */
+export type WeekSets = number[][];
+
+/** The week as written in the templates, before equipment drops any slot */
+export const templateWeek = (schedule: PlanDay[]): WeekSets =>
+  schedule.map((day) => PLAN_DAYS[day].map(([, sets]) => sets));
+
+/** At-a-glance numbers for a week of sessions */
+export function summarizeWeek(week: WeekSets) {
+  const exercises = week.map((session) => session.length);
+  const setsPerWeek = week.flat().reduce((sum, sets) => sum + sets, 0);
+
+  return {
+    minExercises: Math.min(...exercises),
+    maxExercises: Math.max(...exercises),
+    setsPerSession: Math.round(setsPerWeek / Math.max(week.length, 1)),
+    setsPerWeek,
+  };
 }

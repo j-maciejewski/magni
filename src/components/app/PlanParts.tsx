@@ -1,25 +1,37 @@
 "use client";
 
-import { RefreshCwIcon } from "lucide-react";
+import { CheckIcon, RefreshCwIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useState } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui";
+import {
+  Button,
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui";
 import { Path } from "@/config";
 import { MUSCLE_GROUPS } from "@/constants";
 import { useErrorMessage, useExerciseText } from "@/hooks";
+import { INTL_LOCALES } from "@/i18n/config";
 import {
   buildDay,
   EQUIPMENT_SETUPS,
   type EquipmentSetup,
-  nextOption,
   type PlanDay,
   type PlannedExercise,
+  replacementsFor,
+  summarizeWeek,
+  type WeekSets,
 } from "@/lib/planTemplates";
 import { cn } from "@/lib/utils";
 import { api, type RouterOutputs } from "@/trpc/react";
+
+import { ExerciseImage } from "./ExerciseImage";
 
 type Library = RouterOutputs["exercise"]["list"];
 
@@ -91,15 +103,19 @@ export function PlanDayCard({
   exercises,
   schedule,
   library,
+  setup,
   onSwap,
 }: BuiltDay & {
   schedule: PlanDay[];
   library: Library;
+  setup: EquipmentSetup;
   onSwap?: (key: string, exerciseId: string) => void;
 }) {
   const t = useTranslations("plan");
   const tAll = useTranslations();
   const exerciseText = useExerciseText();
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const [open, setOpen] = useState(false);
   const totalSets = exercises.reduce((sum, e) => sum + e.setCount, 0);
 
   return (
@@ -122,7 +138,6 @@ export function PlanDayCard({
           const name = exercise
             ? exerciseText.name(exercise)
             : tAll("exerciseCard.unknown");
-          const next = onSwap && nextOption(exercises, item.key);
 
           return (
             <li
@@ -145,9 +160,10 @@ export function PlanDayCard({
                   variant="ghost"
                   size="icon"
                   aria-label={t("swap", { name })}
-                  title={next ? undefined : t("noAlternative")}
-                  disabled={!next}
-                  onClick={() => next && onSwap(item.key, next)}
+                  onClick={() => {
+                    setReplacing(item.key);
+                    setOpen(true);
+                  }}
                 >
                   <RefreshCwIcon />
                 </Button>
@@ -156,7 +172,130 @@ export function PlanDayCard({
           );
         })}
       </ul>
+      {onSwap && (
+        <ReplaceSheet
+          open={open}
+          onOpenChange={setOpen}
+          day={exercises}
+          exerciseKey={replacing}
+          library={library}
+          setup={setup}
+          onPick={(exerciseId) => {
+            if (replacing) onSwap(replacing, exerciseId);
+            setOpen(false);
+          }}
+        />
+      )}
     </section>
+  );
+}
+
+/** Picks a replacement from the slot's alternatives or the same muscle group */
+function ReplaceSheet({
+  open,
+  onOpenChange,
+  day,
+  exerciseKey,
+  library,
+  setup,
+  onPick,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  day: PlannedExercise[];
+  exerciseKey: string | null;
+  library: Library;
+  setup: EquipmentSetup;
+  onPick: (exerciseId: string) => void;
+}) {
+  const t = useTranslations("plan");
+  const tAll = useTranslations();
+  const exerciseText = useExerciseText();
+  const locale = useLocale();
+
+  const item = day.find((e) => e.key === exerciseKey);
+  const current = library.find((e) => e.id === item?.exerciseId);
+  const { suggested, sameGroup } = exerciseKey
+    ? replacementsFor(day, exerciseKey, library, setup)
+    : { suggested: [], sameGroup: [] };
+  const collator = new Intl.Collator(INTL_LOCALES[locale]);
+  const sortedGroup = sameGroup
+    .map((option) => ({ ...option, name: exerciseText.name(option.exercise) }))
+    .sort((a, b) => collator.compare(a.name, b.name));
+
+  const sections = [
+    { title: t("replace.suggested"), options: suggested },
+    {
+      title: current
+        ? t("replace.sameGroup", {
+            group: tAll(`muscleGroups.${current.muscleGroup}`),
+          })
+        : "",
+      options: sortedGroup,
+    },
+  ].filter((section) => section.options.length > 0);
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent side="bottom" className="flex max-h-[85dvh] flex-col gap-0">
+        <SheetHeader>
+          <SheetTitle>
+            {t("replace.title", {
+              name: current
+                ? exerciseText.name(current)
+                : tAll("exerciseCard.unknown"),
+            })}
+          </SheetTitle>
+          <SheetDescription>{t("replace.hint")}</SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-y-auto border-t">
+          {sections.map((section) => (
+            <section key={section.title}>
+              <h4 className="bg-muted text-muted-foreground sticky top-0 px-4 py-2 text-xs font-medium">
+                {section.title}
+              </h4>
+              <ul className="divide-y">
+                {section.options.map(({ exercise, inDay }) => {
+                  const isCurrent = exercise.id === current?.id;
+
+                  return (
+                    <li key={exercise.id}>
+                      <button
+                        type="button"
+                        disabled={inDay}
+                        aria-current={isCurrent || undefined}
+                        onClick={() => onPick(exercise.id)}
+                        className="active:bg-accent flex w-full items-center gap-3 px-4 py-3 text-left disabled:opacity-50"
+                      >
+                        <ExerciseImage
+                          exercise={exercise}
+                          className="size-10"
+                        />
+                        <div className="flex min-w-0 flex-1 flex-col">
+                          <span className="truncate font-medium">
+                            {exerciseText.name(exercise)}
+                          </span>
+                          <span className="text-muted-foreground text-xs">
+                            {isCurrent
+                              ? t("replace.current")
+                              : inDay
+                                ? t("replace.inDay")
+                                : tAll(`equipment.${exercise.equipment}`)}
+                          </span>
+                        </div>
+                        {isCurrent && (
+                          <CheckIcon className="text-primary size-4" />
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }
 
@@ -207,6 +346,50 @@ export function WeeklySets({
         ))}
       </ul>
     </Field>
+  );
+}
+
+/** The built week's set counts per session, repeated days included */
+export const builtWeek = (plan: BuiltDay[], schedule: PlanDay[]): WeekSets =>
+  schedule.map(
+    (day) =>
+      plan.find((p) => p.day === day)?.exercises.map((e) => e.setCount) ?? [],
+  );
+
+/** Exercises and sets a session and a week, on one wrapping line */
+export function PlanSummary({
+  week,
+  className,
+}: {
+  week: WeekSets;
+  className?: string;
+}) {
+  const t = useTranslations("plan.summary");
+  const summary = summarizeWeek(week);
+  const items = [
+    summary.minExercises === summary.maxExercises
+      ? t("exercises", { min: summary.minExercises })
+      : t("exerciseRange", {
+          min: summary.minExercises,
+          max: summary.maxExercises,
+        }),
+    t("setsPerSession", { count: summary.setsPerSession }),
+    t("setsPerWeek", { count: summary.setsPerWeek }),
+  ];
+
+  return (
+    <ul
+      className={cn(
+        "text-muted-foreground flex flex-wrap gap-x-3 gap-y-1 text-xs",
+        className,
+      )}
+    >
+      {items.map((item) => (
+        <li key={item} className="tabular-nums">
+          {item}
+        </li>
+      ))}
+    </ul>
   );
 }
 

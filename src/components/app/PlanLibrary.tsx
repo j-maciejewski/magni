@@ -25,12 +25,15 @@ import {
   type EquipmentSetup,
   PLANS,
   type Plan,
+  templateWeek,
 } from "@/lib/planTemplates";
 import { api } from "@/trpc/react";
 
 import {
   buildPlan,
+  builtWeek,
   PlanDayCard,
+  PlanSummary,
   SETUPS,
   Segmented,
   useSavePlan,
@@ -128,6 +131,7 @@ export function PlanLibrary() {
                   </span>
                 ))}
               </span>
+              <PlanSummary week={templateWeek(plan.schedule)} />
             </button>
           </li>
         ))}
@@ -150,9 +154,18 @@ function PlanPreview({
   const t = useTranslations("plan");
   const { data: library } = api.exercise.list.useQuery();
   const [setup, setSetup] = useState<EquipmentSetup>("gym");
+  /** Swapped exercise ids by setup and slot, cleared for each new plan */
+  const [swaps, setSwaps] = useState<Record<string, string>>({});
+  const [swapsFor, setSwapsFor] = useState(plan);
   const [savePlan, saving] = useSavePlan();
 
-  const built = plan && library && buildPlan(plan.schedule, library, setup);
+  if (swapsFor !== plan) {
+    setSwapsFor(plan);
+    setSwaps({});
+  }
+
+  const built =
+    plan && library && buildPlan(plan.schedule, library, setup, swaps);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -178,6 +191,7 @@ function PlanPreview({
                 value={setup}
                 onChange={setSetup}
               />
+              {built && <PlanSummary week={builtWeek(built, plan.schedule)} />}
               {built && library ? (
                 <>
                   {built.map((day) => (
@@ -186,6 +200,13 @@ function PlanPreview({
                       {...day}
                       schedule={plan.schedule}
                       library={library}
+                      setup={setup}
+                      onSwap={(key, exerciseId) =>
+                        setSwaps((current) => ({
+                          ...current,
+                          [`${setup}:${key}`]: exerciseId,
+                        }))
+                      }
                     />
                   ))}
                   <WeeklySets
