@@ -7,6 +7,7 @@ type SeedExercise = Pick<
   /** Folder id in free-exercise-db, the first frame is used as the image */
   image: string;
   isBodyweight?: boolean;
+  oneRepPerSet?: boolean;
 } & (
     | {
         /** Also the `exercise.slug`, so reseeding updates rows in place */
@@ -140,6 +141,14 @@ export const seedExercises: SeedExercise[] = [
     muscleGroup: "chest",
     equipment: "machine",
     cue: "Handles level with the upper chest, press up and in without shrugging.",
+  },
+  {
+    name: "Machine Decline Chest Press",
+    slug: "machine-decline-chest-press",
+    image: "Leverage_Decline_Chest_Press",
+    muscleGroup: "chest",
+    equipment: "machine",
+    cue: "Handles at lower-chest height, press down and out without shrugging.",
   },
   {
     name: "Decline Dumbbell Press",
@@ -331,6 +340,38 @@ export const seedExercises: SeedExercise[] = [
     muscleGroup: "back",
     equipment: "machine",
     cue: "Kneel on the pad, pull the chin over the bar. Less assistance weight is harder.",
+  },
+  {
+    name: "Assisted Chin-up",
+    slug: "machine-assisted-chin-up",
+    image: "Band_Assisted_Pull-Up",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Underhand shoulder-width grip, kneel on the pad, pull the chest to the bar. Less assistance weight is harder.",
+  },
+  {
+    name: "Machine Lat Pulldown",
+    slug: "machine-lat-pulldown",
+    image: "Full_Range-Of-Motion_Lat_Pulldown",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Thighs locked under the pads, drive the elbows down to the ribs, control the handles back up.",
+  },
+  {
+    name: "Machine High Row",
+    slug: "machine-high-row",
+    image: "Leverage_High_Row",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Chest on the pad, pull the handles down and back toward the hips, squeeze the shoulder blades.",
+  },
+  {
+    name: "Smith Machine Row",
+    slug: "smith-machine-bent-over-row",
+    image: "Smith_Machine_Bent_Over_Row",
+    muscleGroup: "back",
+    equipment: "machine",
+    cue: "Hinge to about 45°, flat back, pull the bar to the lower ribs.",
   },
   {
     name: "Close-Grip Lat Pulldown",
@@ -908,6 +949,7 @@ export const seedExercises: SeedExercise[] = [
     image: "Farmers_Walk",
     muscleGroup: "forearms",
     equipment: "dumbbell",
+    oneRepPerSet: true,
     cue: "Tall posture, short quick steps, crush the handles.",
   },
   {
@@ -1409,6 +1451,15 @@ export const seedExercises: SeedExercise[] = [
     cue: "No swinging, tilt the pelvis up as the knees rise.",
   },
   {
+    name: "Captain's Chair Knee Raise",
+    slug: "captains-chair-knee-raise",
+    image: "Knee_Hip_Raise_On_Parallel_Bars",
+    muscleGroup: "core",
+    equipment: "machine",
+    isBodyweight: true,
+    cue: "Back against the pad, forearms on the rests, curl the knees to the chest without swinging.",
+  },
+  {
     name: "Cable Crunch",
     musclewiki: "cable-rope-kneeling-crunch",
     image: "Cable_Crunch",
@@ -1606,6 +1657,14 @@ export const seedExercises: SeedExercise[] = [
     cue: "Seat at hip height, slight knee bend at the bottom of the pedal stroke.",
   },
   {
+    name: "Air Bike",
+    slug: "air-bike",
+    image: "Bicycling_Stationary",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Push and pull the handles while pedalling, the fan resists harder the faster you go.",
+  },
+  {
     name: "Recumbent Bike",
     slug: "recumbent-bike",
     image: "Recumbent_Bike",
@@ -1644,6 +1703,14 @@ export const seedExercises: SeedExercise[] = [
     muscleGroup: "cardio",
     equipment: "machine",
     cue: "Whole foot on each step, light grip on the rails, don't lean on them.",
+  },
+  {
+    name: "Step Mill",
+    slug: "step-mill",
+    image: "Step_Mill",
+    muscleGroup: "cardio",
+    equipment: "machine",
+    cue: "Upright posture, full steps, hands light on the rails.",
   },
   {
     name: "Jump Rope",

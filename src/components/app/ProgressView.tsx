@@ -81,16 +81,21 @@ export function ProgressView() {
     !!selectedExercises[0] && isCardio(selectedExercises[0].muscleGroup);
   const metrics: readonly Metric[] = cardio ? CARDIO_METRICS : STRENGTH_METRICS;
 
-  // Bodyweight lifts default to reps; added weight alone says little
+  // Bodyweight lifts default to reps; added weight alone says little. Carries
+  // are always one rep, so an estimated max says nothing over the top set.
+  const allSelected = (
+    test: (e: (typeof selectedExercises)[number]) => boolean,
+  ) => selectedExercises.length > 0 && selectedExercises.every(test);
   const metric: Metric =
     metricChoice && metrics.includes(metricChoice)
       ? metricChoice
       : cardio
         ? "duration"
-        : selectedExercises.every((e) => e.isBodyweight) &&
-            selectedExercises.length > 0
+        : allSelected((e) => e.isBodyweight)
           ? "maxReps"
-          : "e1rm";
+          : allSelected((e) => e.oneRepPerSet)
+            ? "topSet"
+            : "e1rm";
 
   const from = useMemo(() => {
     const months = RANGES.find((r) => r.key === range)?.months;

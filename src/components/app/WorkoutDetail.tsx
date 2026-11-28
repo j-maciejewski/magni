@@ -303,9 +303,11 @@ export function WorkoutDetail({ id }: { id: string }) {
                         {t("pr")}
                       </Badge>
                     )}
-                    <span className="font-display text-xl font-semibold">
-                      × {set.reps}
-                    </span>
+                    {!e.exercise.oneRepPerSet && (
+                      <span className="font-display text-xl font-semibold">
+                        × {set.reps}
+                      </span>
+                    )}
                   </>
                 )}
               </li>

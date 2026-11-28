@@ -16,7 +16,8 @@ import {
  */
 export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
   const rows = seedExercises.map(({ image, ...rest }) => {
-    const { name, muscleGroup, equipment, cue, isBodyweight } = rest;
+    const { name, muscleGroup, equipment, cue, isBodyweight, oneRepPerSet } =
+      rest;
 
     return {
       name,
@@ -28,6 +29,7 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
         "musclewiki" in rest ? MUSCLEWIKI_EXERCISE_URL + rest.musclewiki : null,
       imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
       isBodyweight: isBodyweight ?? false,
+      oneRepPerSet: oneRepPerSet ?? false,
       userId: null,
     };
   });
@@ -43,6 +45,7 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
         muscleGroup: sql`excluded.muscle_group`,
         equipment: sql`excluded.equipment`,
         isBodyweight: sql`excluded.is_bodyweight`,
+        oneRepPerSet: sql`excluded.one_rep_per_set`,
         musclewikiUrl: sql`excluded.musclewiki_url`,
         imageUrl: sql`excluded.image_url`,
         cue: sql`excluded.cue`,

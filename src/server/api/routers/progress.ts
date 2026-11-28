@@ -15,6 +15,7 @@ export const progressRouter = createTRPCRouter({
         slug: exercise.slug,
         muscleGroup: exercise.muscleGroup,
         isBodyweight: exercise.isBodyweight,
+        oneRepPerSet: exercise.oneRepPerSet,
         sessions: count(workoutExercise.id),
         lastTrainedAt: max(workout.startedAt),
       })

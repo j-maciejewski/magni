@@ -105,6 +105,8 @@ export const exercise = pgTable(
     muscleGroup: muscleGroupEnum("muscle_group").notNull(),
     equipment: equipmentEnum("equipment").notNull(),
     isBodyweight: boolean("is_bodyweight").notNull().default(false),
+    /** Carries like the farmer's walk: logged as weight only, reps saved as 1 */
+    oneRepPerSet: boolean("one_rep_per_set").notNull().default(false),
     musclewikiUrl: text("musclewiki_url"),
     /** Only built-in exercises have one, set by the seed */
     imageUrl: text("image_url"),

@@ -223,6 +223,9 @@ export const en = {
     bodyweight: "Bodyweight exercise",
     bodyweightHint:
       "Weight is logged as added weight, 0 kg means bodyweight only.",
+    oneRepPerSet: "One rep per set",
+    oneRepPerSetHint:
+      "For carries like the farmer's walk: sets are logged as weight only.",
     tutorialLink: "Tutorial link",
     cue: "Form cue",
     cuePlaceholder: "Elbows tucked, pause at the bottom",

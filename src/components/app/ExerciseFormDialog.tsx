@@ -47,6 +47,7 @@ const emptyValues: ExerciseFormValues = {
   muscleGroup: "chest",
   equipment: "barbell",
   isBodyweight: false,
+  oneRepPerSet: false,
   musclewikiUrl: "",
   cue: "",
 };
@@ -76,6 +77,7 @@ export function ExerciseFormDialog({
           muscleGroup: exercise.muscleGroup,
           equipment: exercise.equipment,
           isBodyweight: exercise.isBodyweight,
+          oneRepPerSet: exercise.oneRepPerSet,
           musclewikiUrl: exercise.musclewikiUrl ?? "",
           cue: exercise.cue ?? "",
         }
@@ -103,9 +105,11 @@ export function ExerciseFormDialog({
     useWatch({ control: form.control, name: "muscleGroup" }),
   );
 
-  // Cardio is logged as time and distance, so added weight doesn't apply
+  // Cardio is logged as time and distance, so weight and reps don't apply
   const onSubmit = (values: ExerciseFormValues) => {
-    const row = cardio ? { ...values, isBodyweight: false } : values;
+    const row = cardio
+      ? { ...values, isBodyweight: false, oneRepPerSet: false }
+      : values;
     if (exercise) update.mutate({ ...row, id: exercise.id });
     else create.mutate(row);
   };
@@ -191,26 +195,48 @@ export function ExerciseFormDialog({
               />
             </div>
             {!cardio && (
-              <FormField
-                control={form.control}
-                name="isBodyweight"
-                render={({ field }) => (
-                  <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
-                    <div className="flex flex-col gap-1">
-                      <FormLabel>{t("exerciseForm.bodyweight")}</FormLabel>
-                      <FormDescription>
-                        {t("exerciseForm.bodyweightHint")}
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Switch
-                        checked={field.value}
-                        onCheckedChange={field.onChange}
-                      />
-                    </FormControl>
-                  </FormItem>
-                )}
-              />
+              <>
+                <FormField
+                  control={form.control}
+                  name="isBodyweight"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
+                      <div className="flex flex-col gap-1">
+                        <FormLabel>{t("exerciseForm.bodyweight")}</FormLabel>
+                        <FormDescription>
+                          {t("exerciseForm.bodyweightHint")}
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="oneRepPerSet"
+                  render={({ field }) => (
+                    <FormItem className="flex items-center justify-between gap-4 rounded-md border p-3">
+                      <div className="flex flex-col gap-1">
+                        <FormLabel>{t("exerciseForm.oneRepPerSet")}</FormLabel>
+                        <FormDescription>
+                          {t("exerciseForm.oneRepPerSetHint")}
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <Switch
+                          checked={field.value}
+                          onCheckedChange={field.onChange}
+                        />
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+              </>
             )}
             <FormField
               control={form.control}
