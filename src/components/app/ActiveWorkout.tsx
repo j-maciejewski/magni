@@ -162,7 +162,7 @@ export function ActiveWorkout() {
         </div>
       </div>
       <Tally draft={draft} />
-      <WorkoutEditor value={draft} onChange={setDraft} />
+      <WorkoutEditor value={draft} onChange={setDraft} coach />
     </div>
   );
 }

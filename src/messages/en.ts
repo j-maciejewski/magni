@@ -27,6 +27,27 @@ export const en = {
   header: {
     accountMenu: "Account menu",
     signOut: "Sign out",
+    settings: "Settings",
+  },
+  settings: {
+    title: "Settings",
+    intro: "Saved on this device.",
+    workoutSection: "During a workout",
+    focusSuggestions: {
+      label: "Workout focus",
+      hint: "Pick the muscle groups you plan to train and get suggestions for the next exercise.",
+    },
+    muscleBreakHints: {
+      label: "Muscle group breaks",
+      hint: "After three exercises in a row for one muscle group, suggest switching to another.",
+    },
+  },
+  coach: {
+    focusLabel: "Focus (optional)",
+    suggestedNext: "Suggested next",
+    breakHint:
+      "{count, plural, one {# exercise} other {# exercises}} in a row for {group}. Give it a break and try another muscle group:",
+    add: "Add {name}",
   },
   tabs: {
     workout: "Workout",

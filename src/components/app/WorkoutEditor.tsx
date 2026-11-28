@@ -12,15 +12,22 @@ import { api } from "@/trpc/react";
 
 import { ExercisePicker } from "./ExercisePicker";
 import { SortableList } from "./SortableList";
+import { FocusPicker, NextSuggestions } from "./WorkoutCoach";
 import { WorkoutExerciseCard } from "./WorkoutExerciseCard";
 
 interface WorkoutEditorProps {
   value: WorkoutDraft;
   onChange: (value: WorkoutDraft) => void;
+  /** Focus and next-exercise suggestions, for the workout in progress */
+  coach?: boolean;
 }
 
 /** Shared by the active workout and editing a past one from history */
-export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
+export function WorkoutEditor({
+  value,
+  onChange,
+  coach = false,
+}: WorkoutEditorProps) {
   const t = useTranslations("editor");
   const [pickerOpen, setPickerOpen] = useState(false);
 
@@ -85,6 +92,8 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
         />
       </div>
 
+      {coach && <FocusPicker value={value} onChange={onChange} />}
+
       <SortableList
         items={value.exercises}
         onReorder={(items) => onChange({ ...value, exercises: items })}
@@ -112,6 +121,15 @@ export function WorkoutEditor({ value, onChange }: WorkoutEditorProps) {
           />
         )}
       />
+
+      {coach && (
+        <NextSuggestions
+          value={value}
+          exercises={exercises}
+          findExercise={findExercise}
+          onAdd={addExercise}
+        />
+      )}
 
       <ExercisePicker
         open={pickerOpen}

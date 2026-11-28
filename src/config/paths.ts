@@ -7,6 +7,7 @@ export enum Path {
   NEW_ROUTINE = "/routines/new",
   PLANS = "/routines/plans",
   PLAN_BUILDER = "/routines/plans/build",
+  SETTINGS = "/settings",
 
   // Auth
   LOGIN = "/login",
