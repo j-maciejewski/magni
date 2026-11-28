@@ -116,15 +116,30 @@ export const en = {
     previewLabel: "Your week",
     dayNumber: "Day {numbers}",
     swap: "Swap {name} for another exercise",
-    noAlternative: "No other option for this equipment",
+    replace: {
+      title: "Replace {name}",
+      hint: "Pick another exercise for the same muscles. Sets stay the same.",
+      suggested: "Best swaps",
+      sameGroup: "More {group} exercises",
+      current: "Current pick",
+      inDay: "Already in this day",
+    },
     save: "{count, plural, one {Save # routine} other {Save # routines}}",
     saved: "{count, plural, one {# routine saved} other {# routines saved}}",
+    summary: {
+      exercises:
+        "{min, plural, one {# exercise} other {# exercises}} per session",
+      exerciseRange: "{min}–{max} exercises per session",
+      setsPerSession: "~{count} sets per session",
+      setsPerWeek: "{count} sets per week",
+    },
     splits: {
       fullBody: "Full body",
       upperLower: "Upper / lower",
       pushPullLegs: "Push / pull / legs",
       pplUpperLower: "Push / pull / legs + upper / lower",
       bodyPart: "Body part split",
+      chestBackArmsLegs: "Chest & back / arms / legs",
     },
     splitHints: {
       fullBody: "Every muscle each session. Best for beginners and busy weeks.",
@@ -132,6 +147,8 @@ export const en = {
       pushPullLegs: "Pressing, pulling and legs on separate days.",
       pplUpperLower: "Push, pull and legs, then an upper and a lower day.",
       bodyPart: "One or two muscle groups per day, lots of volume each.",
+      chestBackArmsLegs:
+        "Chest and back together, then legs, then arms and shoulders. At 4 days, a full body day closes the week.",
     },
     equipment: {
       gym: "Full gym",
@@ -156,6 +173,9 @@ export const en = {
       back: "Back",
       shoulders: "Shoulders",
       arms: "Arms",
+      chestBack: "Chest & back",
+      armsShoulders: "Arms & shoulders",
+      fullBody: "Full body",
     },
   },
   editor: {

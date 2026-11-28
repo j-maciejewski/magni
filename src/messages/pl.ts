@@ -116,16 +116,33 @@ export const pl = {
     previewLabel: "Twój tydzień",
     dayNumber: "Dzień {numbers}",
     swap: "Zamień {name} na inne ćwiczenie",
-    noAlternative: "Brak innej opcji dla tego sprzętu",
+    replace: {
+      title: "Zamień: {name}",
+      hint: "Wybierz inne ćwiczenie na te same mięśnie. Liczba serii się nie zmienia.",
+      suggested: "Najlepsze zamienniki",
+      sameGroup: "Inne ćwiczenia: {group}",
+      current: "Obecny wybór",
+      inDay: "Już jest w tym dniu",
+    },
     save: "{count, plural, one {Zapisz # plan} few {Zapisz # plany} many {Zapisz # planów} other {Zapisz # planu}}",
     saved:
       "{count, plural, one {Zapisano # plan} few {Zapisano # plany} many {Zapisano # planów} other {Zapisano # planu}}",
+    summary: {
+      exercises:
+        "{min, plural, one {# ćwiczenie} few {# ćwiczenia} many {# ćwiczeń} other {# ćwiczenia}} na trening",
+      exerciseRange: "{min}–{max} ćwiczeń na trening",
+      setsPerSession:
+        "~{count, plural, one {# seria} few {# serie} many {# serii} other {# serii}} na trening",
+      setsPerWeek:
+        "{count, plural, one {# seria} few {# serie} many {# serii} other {# serii}} w tygodniu",
+    },
     splits: {
       fullBody: "FBW (całe ciało)",
       upperLower: "Góra / dół",
       pushPullLegs: "Push / pull / nogi",
       pplUpperLower: "Push / pull / nogi + góra / dół",
       bodyPart: "Split na partie",
+      chestBackArmsLegs: "Klatka i plecy / ramiona / nogi",
     },
     splitHints: {
       fullBody:
@@ -134,6 +151,8 @@ export const pl = {
       pushPullLegs: "Wyciskanie, przyciąganie i nogi w osobne dni.",
       pplUpperLower: "Push, pull i nogi, potem dzień góry i dzień dołu.",
       bodyPart: "Jedna lub dwie partie dziennie, dużo serii na każdą.",
+      chestBackArmsLegs:
+        "Klatka z plecami, potem nogi, potem ramiona i barki. Przy 4 dniach tydzień zamyka trening FBW.",
     },
     equipment: {
       gym: "Pełna siłownia",
@@ -158,6 +177,9 @@ export const pl = {
       back: "Plecy",
       shoulders: "Barki",
       arms: "Ramiona",
+      chestBack: "Klatka i plecy",
+      armsShoulders: "Ramiona i barki",
+      fullBody: "FBW",
     },
   },
   editor: {

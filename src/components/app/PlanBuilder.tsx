@@ -20,8 +20,10 @@ import { api } from "@/trpc/react";
 
 import {
   buildPlan,
+  builtWeek,
   Field,
   PlanDayCard,
+  PlanSummary,
   SETUPS,
   Segmented,
   useSavePlan,
@@ -141,12 +143,14 @@ export function PlanBuilder({
       <Field label={t("previewLabel")}>
         {library ? (
           <div className="flex flex-col gap-3">
+            <PlanSummary week={builtWeek(plan, schedule)} />
             {plan.map((day) => (
               <PlanDayCard
                 key={day.day}
                 {...day}
                 schedule={schedule}
                 library={library}
+                setup={setup}
                 onSwap={(key, exerciseId) =>
                   setSwaps((current) => ({
                     ...current,
