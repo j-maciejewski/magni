@@ -9,6 +9,8 @@ export const exerciseFormSchema = z.object({
   muscleGroup: z.enum(MUSCLE_GROUPS),
   equipment: z.enum(EQUIPMENT),
   isBodyweight: z.boolean(),
+  /** Carries: weight only, reps saved as 1 */
+  oneRepPerSet: z.boolean(),
   /** Empty strings are stored as null */
   musclewikiUrl: z.union([z.literal(""), z.url("invalidUrl")]),
   cue: z.string().trim().max(200, "cueTooLong"),

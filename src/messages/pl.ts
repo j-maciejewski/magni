@@ -226,6 +226,9 @@ export const pl = {
     bodyweight: "Ćwiczenie z masą ciała",
     bodyweightHint:
       "Ciężar zapisuje się jako obciążenie dodatkowe, 0 kg oznacza samą masę ciała.",
+    oneRepPerSet: "Jedno powtórzenie na serię",
+    oneRepPerSetHint:
+      "Dla noszenia ciężarów, np. spaceru farmera: serie zapisuje się tylko jako ciężar.",
     tutorialLink: "Link do instrukcji",
     cue: "Wskazówka techniczna",
     cuePlaceholder: "Łokcie przy tułowiu, pauza na dole",

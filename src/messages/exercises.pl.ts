@@ -61,6 +61,10 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Wyciskanie skośne na maszynie",
     cue: "Uchwyty na wysokości górnej części klatki, wypychaj w górę bez unoszenia barków.",
   },
+  "machine-decline-chest-press": {
+    name: "Wyciskanie na maszynie w skosie dodatnim w dół",
+    cue: "Uchwyty na wysokości dolnej części klatki, wypychaj w dół i do przodu bez unoszenia barków.",
+  },
   "dumbbell-decline-bench-press": {
     name: "Wyciskanie hantli na ławce ujemnej",
     cue: "Nogi zablokowane, wypychaj hantle nad dolną częścią klatki.",
@@ -154,6 +158,22 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "machine-assisted-pull-up": {
     name: "Podciąganie z asystą na maszynie",
     cue: "Kolana na podporze, broda nad drążek. Mniejszy ciężar asysty to trudniej.",
+  },
+  "machine-assisted-chin-up": {
+    name: "Podciąganie podchwytem z asystą na maszynie",
+    cue: "Podchwyt na szerokość barków, kolana na podporze, klatka do drążka. Mniejszy ciężar asysty to trudniej.",
+  },
+  "machine-lat-pulldown": {
+    name: "Ściąganie na maszynie dźwigniowej",
+    cue: "Uda zablokowane pod wałkami, prowadź łokcie w dół do żeber, kontroluj powrót uchwytów.",
+  },
+  "machine-high-row": {
+    name: "Wiosłowanie górne na maszynie",
+    cue: "Klatka przy oparciu, ciągnij uchwyty w dół i do tyłu w stronę bioder, ściśnij łopatki.",
+  },
+  "smith-machine-bent-over-row": {
+    name: "Wiosłowanie w opadzie na suwnicy Smitha",
+    cue: "Pochyl tułów do około 45°, plecy proste, prowadź sztangę do dolnych żeber.",
   },
   "cable-close-grip-pulldown": {
     name: "Ściąganie drążka wąskim chwytem",
@@ -687,6 +707,10 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Unoszenie kolan w zwisie",
     cue: "Bez bujania, podwijaj miednicę, unosząc kolana.",
   },
+  "captains-chair-knee-raise": {
+    name: "Unoszenie kolan na poręczach",
+    cue: "Plecy przy oparciu, przedramiona na podpórkach, podciągaj kolana do klatki bez bujania.",
+  },
   "cable-rope-kneeling-crunch": {
     name: "Allahy na wyciągu",
     cue: "Klęknij, biodra nieruchomo, przyciągaj łokcie do kolan.",
@@ -783,6 +807,10 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     name: "Rower stacjonarny",
     cue: "Siodełko na wysokości bioder, kolano lekko ugięte w dolnym położeniu pedału.",
   },
+  "air-bike": {
+    name: "Rower powietrzny",
+    cue: "Pchaj i ciągnij uchwyty podczas pedałowania, im szybciej, tym większy opór wiatraka.",
+  },
   "recumbent-bike": {
     name: "Rower poziomy",
     cue: "Plecy przy oparciu, naciskaj całą stopą, kolana prowadź prosto.",
@@ -802,6 +830,10 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
   "stair-climber": {
     name: "Stepper schodowy",
     cue: "Cała stopa na stopniu, lekki chwyt poręczy, nie opieraj się na nich.",
+  },
+  "step-mill": {
+    name: "Ruchome schody",
+    cue: "Wyprostowana sylwetka, pełne kroki, dłonie tylko lekko na poręczach.",
   },
   "jump-rope": {
     name: "Skakanka",

@@ -72,6 +72,8 @@ export function WorkoutExerciseCard({
   const [showNote, setShowNote] = useState(!!value.note);
   const [showTutorial, setShowTutorial] = useState(false);
   const cardio = !!value.cardio;
+  // Carries are one rep per set, so reps follow the weight instead of an input
+  const oneRep = !cardio && !!exercise?.oneRepPerSet;
 
   const updateSet = (id: string, patch: Partial<DraftSet>) =>
     onChange({
@@ -104,7 +106,7 @@ export function WorkoutExerciseCard({
               </span>{" "}
               {cardio
                 ? formatLastCardio(last.sets, format)
-                : formatLastSets(last.sets, format)}
+                : formatLastSets(last.sets, format, oneRep)}
             </p>
           )}
         </div>
@@ -157,8 +159,10 @@ export function WorkoutExerciseCard({
           </>
         ) : (
           <>
-            <span>{exercise?.isBodyweight ? "+kg" : "kg"}</span>
-            <span>{t("reps")}</span>
+            <span className={cn(oneRep && "col-span-2")}>
+              {exercise?.isBodyweight ? "+kg" : "kg"}
+            </span>
+            {!oneRep && <span>{t("reps")}</span>}
           </>
         )}
         <span />
@@ -175,7 +179,7 @@ export function WorkoutExerciseCard({
           const blank = isBlank(s, cardio);
           const done = !!s.done && !blank;
           const fill =
-            blank && placeholder && toFill(placeholder, cardio, format);
+            blank && placeholder && toFill(placeholder, cardio, oneRep, format);
 
           return (
             <div
@@ -241,30 +245,38 @@ export function WorkoutExerciseCard({
                 <>
                   <Input
                     inputMode="decimal"
-                    enterKeyHint="next"
+                    enterKeyHint={oneRep ? "done" : "next"}
                     aria-label={t("setWeight", { number })}
                     aria-invalid={issue === "weight"}
                     value={s.weightKg}
-                    onChange={(event) =>
-                      updateSet(s.id, { weightKg: event.target.value })
-                    }
+                    onChange={(event) => {
+                      const weightKg = event.target.value;
+                      updateSet(
+                        s.id,
+                        oneRep
+                          ? { weightKg, reps: weightKg.trim() ? "1" : "" }
+                          : { weightKg },
+                      );
+                    }}
                     placeholder={
                       placeholder ? format.decimal(placeholder.weightKg) : "0"
                     }
-                    className={setInputClass}
+                    className={cn(setInputClass, oneRep && "col-span-2")}
                   />
-                  <Input
-                    inputMode="numeric"
-                    enterKeyHint="done"
-                    aria-label={t("setReps", { number })}
-                    aria-invalid={issue === "reps"}
-                    value={s.reps}
-                    onChange={(event) =>
-                      updateSet(s.id, { reps: event.target.value })
-                    }
-                    placeholder={placeholder ? String(placeholder.reps) : "0"}
-                    className={setInputClass}
-                  />
+                  {!oneRep && (
+                    <Input
+                      inputMode="numeric"
+                      enterKeyHint="done"
+                      aria-label={t("setReps", { number })}
+                      aria-invalid={issue === "reps"}
+                      value={s.reps}
+                      onChange={(event) =>
+                        updateSet(s.id, { reps: event.target.value })
+                      }
+                      placeholder={placeholder ? String(placeholder.reps) : "0"}
+                      className={setInputClass}
+                    />
+                  )}
                 </>
               )}
               <Button
@@ -315,12 +327,14 @@ export function WorkoutExerciseCard({
 function toFill(
   last: NonNullable<LastPerformance>["sets"][number],
   cardio: boolean,
+  oneRep: boolean,
   format: Format,
 ): Partial<DraftSet> | null {
   if (!cardio) {
     return {
       weightKg: format.decimal(last.weightKg),
-      reps: String(last.reps),
+      // Carries logged before they were one rep per set still save as 1
+      reps: oneRep ? "1" : String(last.reps),
     };
   }
   if (last.durationSeconds === null) return null;
@@ -348,11 +362,17 @@ function formatLastCardio(
     .join(", ");
 }
 
-/** "80 kg × 5, 5, 4" or "60 kg × 8, 70 kg × 6" when weights differ */
+/**
+ * "80 kg × 5, 5, 4" or "60 kg × 8, 70 kg × 6" when weights differ, and just
+ * "40 kg, 45 kg" for one-rep-per-set carries
+ */
 function formatLastSets(
   sets: { weightKg: number; reps: number }[],
   format: Format,
+  oneRep: boolean,
 ) {
+  if (oneRep) return sets.map((s) => format.kg(s.weightKg)).join(", ");
+
   const sameWeight = sets.every((s) => s.weightKg === sets[0]?.weightKg);
 
   if (sameWeight && sets[0]) {

@@ -1,0 +1,1 @@
+ALTER TABLE "exercise" ADD COLUMN "one_rep_per_set" boolean DEFAULT false NOT NULL;
