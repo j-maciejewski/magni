@@ -25,6 +25,27 @@ export const pl = {
   header: {
     accountMenu: "Menu konta",
     signOut: "Wyloguj się",
+    settings: "Ustawienia",
+  },
+  settings: {
+    title: "Ustawienia",
+    intro: "Zapisane na tym urządzeniu.",
+    workoutSection: "Podczas treningu",
+    focusSuggestions: {
+      label: "Cel treningu",
+      hint: "Wybierz partie mięśni, które chcesz trenować, i dostawaj podpowiedzi kolejnego ćwiczenia.",
+    },
+    muscleBreakHints: {
+      label: "Przerwy dla partii mięśni",
+      hint: "Po trzech ćwiczeniach z rzędu na tę samą partię podpowiedz zmianę na inną.",
+    },
+  },
+  coach: {
+    focusLabel: "Cel (opcjonalnie)",
+    suggestedNext: "Proponowane następne",
+    breakHint:
+      "{count, plural, one {# ćwiczenie} few {# ćwiczenia} many {# ćwiczeń} other {# ćwiczenia}} z rzędu na: {group}. Daj tej partii odpocząć i spróbuj innej:",
+    add: "Dodaj {name}",
   },
   tabs: {
     workout: "Trening",

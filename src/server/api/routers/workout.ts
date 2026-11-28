@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import {
   and,
   asc,
+  count,
   desc,
   eq,
   inArray,
@@ -314,6 +315,21 @@ export const workoutRouter = createTRPCRouter({
     }),
 
   /** Sets from the most recent other workout that included each exercise */
+  /** How many workouts each exercise was logged in, for ranking suggestions */
+  exerciseUsage: authenticatedProcedure.query(async ({ ctx }) => {
+    const rows = await ctx.db
+      .select({
+        exerciseId: workoutExercise.exerciseId,
+        workouts: count(workoutExercise.id),
+      })
+      .from(workoutExercise)
+      .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+      .where(eq(workout.userId, ctx.user.id))
+      .groupBy(workoutExercise.exerciseId);
+
+    return Object.fromEntries(rows.map((r) => [r.exerciseId, r.workouts]));
+  }),
+
   lastPerformance: authenticatedProcedure
     .input(
       z.object({

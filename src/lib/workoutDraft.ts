@@ -5,6 +5,7 @@ import {
   MAX_DURATION_SECONDS,
   MAX_REPS,
   MAX_WEIGHT_KG,
+  type MuscleGroup,
   type WorkoutSaveInput,
 } from "@/constants";
 import { formatClock } from "@/lib/utils";
@@ -37,6 +38,8 @@ export interface WorkoutDraft {
   startedAt: string;
   note: string;
   exercises: DraftExercise[];
+  /** Muscle groups planned for this workout; only used for suggestions */
+  focus?: MuscleGroup[];
   /** Set once Finish is tapped; the draft is kept until the server has it */
   finishedAt: string | null;
 }

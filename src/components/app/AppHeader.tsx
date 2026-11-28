@@ -1,6 +1,7 @@
 "use client";
 
-import { LogOutIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 
@@ -61,6 +62,12 @@ export function AppHeader({ user }: { user: Session["user"] }) {
             <DropdownMenuSeparator />
             <LanguageMenuItems />
             <DropdownMenuSeparator />
+            <DropdownMenuItem asChild>
+              <Link href={Path.SETTINGS}>
+                <SettingsIcon />
+                {t("settings")}
+              </Link>
+            </DropdownMenuItem>
             <DropdownMenuItem onSelect={signOut}>
               <LogOutIcon />
               {t("signOut")}

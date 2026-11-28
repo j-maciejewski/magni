@@ -206,6 +206,20 @@ const SLOTS = {
 
 type Slot = keyof typeof SLOTS;
 
+/**
+ * How good a built-in exercise is as a pick, 0 being a slot's first choice.
+ * Exercises in no slot are missing.
+ */
+export const STAPLE_RANK: ReadonlyMap<string, number> = (() => {
+  const rank = new Map<string, number>();
+  for (const slugs of Object.values(SLOTS)) {
+    slugs.forEach((slug, index) => {
+      rank.set(slug, Math.min(rank.get(slug) ?? index, index));
+    });
+  }
+  return rank;
+})();
+
 /** Each entry is a slot and its working set count */
 type DayTemplate = [Slot, number][];
 

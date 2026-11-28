@@ -16,6 +16,7 @@ export { RoutineEditor } from "./RoutineEditor";
 export { RoutineList } from "./RoutineList";
 export { RoutineNameDialog } from "./RoutineNameDialog";
 export { SaveAsRoutineButton } from "./SaveAsRoutineButton";
+export { SettingsView } from "./SettingsView";
 export { SortableList } from "./SortableList";
 export { TabBar } from "./TabBar";
 export { TutorialCard } from "./TutorialCard";
