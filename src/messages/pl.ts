@@ -57,6 +57,11 @@ export const pl = {
     title: "Jesteś offline",
     body: "Ta strona nie jest dostępna offline. Bieżący trening jest zapisany na tym urządzeniu i zsynchronizuje się, gdy wrócisz do sieci.",
   },
+  update: {
+    available: "Dostępna nowa wersja",
+    description: "Odśwież, aby pobrać najnowsze funkcje i poprawki.",
+    reload: "Aktualizuj",
+  },
   workout: {
     readyTitle: "Czas na trening?",
     readyBody:

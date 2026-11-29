@@ -20,6 +20,7 @@ export { SettingsView } from "./SettingsView";
 export { SortableList } from "./SortableList";
 export { TabBar } from "./TabBar";
 export { TutorialCard } from "./TutorialCard";
+export { UpdatePrompt } from "./UpdatePrompt";
 export { WorkoutDetail } from "./WorkoutDetail";
 export { WorkoutEditor } from "./WorkoutEditor";
 export { WorkoutExerciseCard } from "./WorkoutExerciseCard";
