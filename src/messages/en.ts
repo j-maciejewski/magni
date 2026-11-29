@@ -59,6 +59,11 @@ export const en = {
     title: "You're offline",
     body: "This page isn't available offline. Your current workout is saved on this device and will sync once you're back online.",
   },
+  update: {
+    available: "New version available",
+    description: "Reload to get the latest features and fixes.",
+    reload: "Update",
+  },
   workout: {
     readyTitle: "Ready to train?",
     readyBody:

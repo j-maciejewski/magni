@@ -5,6 +5,7 @@ import { Barlow_Condensed } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
+import { UpdatePrompt } from "@/components/app";
 import { Toaster } from "@/components/ui";
 import { APP_NAME, BACKGROUND_COLOR } from "@/consts";
 import { SerwistProvider } from "@/context";
@@ -55,6 +56,7 @@ export default async function ({ children }: React.PropsWithChildren) {
             <TRPCReactProvider>
               {children}
               <Toaster position="top-center" />
+              <UpdatePrompt />
             </TRPCReactProvider>
           </SerwistProvider>
         </NextIntlClientProvider>
