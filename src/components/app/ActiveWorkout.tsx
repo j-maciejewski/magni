@@ -120,49 +120,115 @@ export function ActiveWorkout() {
     setDraft({ ...draft, finishedAt: finishedAt.toISOString() });
   };
 
+  const progress = countSets(draft);
+
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-background/85 sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex items-center justify-between gap-3 px-4 py-2 backdrop-blur-lg">
-        <div className="flex min-w-0 flex-col">
+      <div className="flex items-center gap-4 pt-1">
+        <SetRing done={progress.done} total={progress.total} />
+        <div className="flex min-w-0 flex-col gap-1">
           <h1 className="text-muted-foreground text-sm font-medium">
             {t("heading")}
           </h1>
           <Elapsed since={draft.startedAt} />
         </div>
-        <div className="flex gap-1.5">
-          <AlertDialog>
-            <AlertDialogTrigger asChild>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("discardLabel")}
-              >
-                <Trash2Icon />
-              </Button>
-            </AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogHeader>
-                <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
-                <AlertDialogDescription>
-                  {t("loseEverything")}
-                </AlertDialogDescription>
-              </AlertDialogHeader>
-              <AlertDialogFooter>
-                <AlertDialogCancel>{tCommon("keepIt")}</AlertDialogCancel>
-                <AlertDialogAction onClick={() => setDraft(null)}>
-                  {t("discard")}
-                </AlertDialogAction>
-              </AlertDialogFooter>
-            </AlertDialogContent>
-          </AlertDialog>
-          <Button onClick={finish}>
-            <CheckIcon />
-            {t("finish")}
-          </Button>
-        </div>
+      </div>
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex gap-2 px-4 py-2">
+        <AlertDialog>
+          <AlertDialogTrigger asChild>
+            <Button
+              variant="secondary"
+              size="icon"
+              className="size-12 backdrop-blur-lg"
+              aria-label={t("discardLabel")}
+            >
+              <Trash2Icon />
+            </Button>
+          </AlertDialogTrigger>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
+              <AlertDialogDescription>
+                {t("loseEverything")}
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{tCommon("keepIt")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => setDraft(null)}>
+                {t("discard")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <Button
+          size="lg"
+          className="flex-1 shadow-[0_8px_24px_-8px_var(--color-primary)]"
+          onClick={finish}
+        >
+          <CheckIcon />
+          {t("finishWorkout")}
+        </Button>
       </div>
       <Tally draft={draft} />
       <WorkoutEditor value={draft} onChange={setDraft} coach />
+    </div>
+  );
+}
+
+/** Completed and planned sets, blank ones included so the ring has a goal */
+function countSets(draft: WorkoutDraft) {
+  let done = 0;
+  let total = 0;
+
+  for (const exercise of draft.exercises) {
+    for (const s of exercise.sets) {
+      total++;
+      if (s.done && !isBlank(s, !!exercise.cardio)) done++;
+    }
+  }
+
+  return { done, total };
+}
+
+/** Fills as sets are ticked off */
+function SetRing({ done, total }: { done: number; total: number }) {
+  const t = useTranslations("workout");
+  const format = useFormat();
+  const radius = 42;
+  const circumference = 2 * Math.PI * radius;
+  const share = total ? done / total : 0;
+
+  return (
+    <div className="relative grid size-24 shrink-0 place-items-center">
+      <svg
+        viewBox="0 0 96 96"
+        className="absolute inset-0 -rotate-90"
+        aria-hidden
+      >
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          className="stroke-secondary fill-none"
+          strokeWidth="6"
+        />
+        <circle
+          cx="48"
+          cy="48"
+          r={radius}
+          className="stroke-primary fill-none transition-[stroke-dashoffset] duration-500 motion-reduce:transition-none"
+          strokeWidth="6"
+          strokeLinecap="round"
+          strokeDasharray={circumference}
+          strokeDashoffset={circumference * (1 - share)}
+        />
+      </svg>
+      <div className="flex flex-col items-center leading-tight">
+        <span className="font-display text-xl font-semibold tabular-nums">
+          {format.number(done)}/{format.number(total)}
+        </span>
+        <span className="text-muted-foreground text-xs">{t("setsDone")}</span>
+      </div>
     </div>
   );
 }
@@ -184,41 +250,57 @@ function Elapsed({ since }: { since: string }) {
   return (
     <time
       dateTime={since}
-      className="font-display text-3xl leading-none font-bold tabular-nums"
+      className="font-display text-4xl leading-none font-semibold tabular-nums"
     >
       {formatClock(seconds)}
     </time>
   );
 }
 
-/** Exercises, completed sets and lifted volume so far */
+/** Exercises, lifted volume so far and the next exercise with a set to do */
 function Tally({ draft }: { draft: WorkoutDraft }) {
   const t = useTranslations("workout");
   const format = useFormat();
-  let sets = 0;
+  const exerciseText = useExerciseText();
+  const { data: exercises } = api.exercise.list.useQuery();
   let volume = 0;
 
   for (const exercise of draft.exercises) {
     for (const s of exercise.sets) {
       const weight = parseDecimal(s.weightKg);
       const reps = parseDecimal(s.reps);
-      if (s.done && !isBlank(s, !!exercise.cardio)) sets++;
       if (!exercise.cardio && weight && reps) volume += weight * reps;
     }
   }
 
+  const next = draft.exercises.find((e) => e.sets.some((s) => !s.done));
+  const nextExercise = exercises?.find((e) => e.id === next?.exerciseId);
+
   const stats = [
     { label: t("exercises"), value: format.number(draft.exercises.length) },
-    { label: t("sets"), value: format.number(sets) },
     { label: t("volume"), value: format.kg(Math.round(volume)) },
+    {
+      label: t("upNext"),
+      value: nextExercise ? exerciseText.name(nextExercise) : "–",
+      small: true,
+    },
   ];
 
   return (
     <dl className="bg-card grid grid-cols-3 divide-x rounded-2xl border py-3">
       {stats.map((stat) => (
-        <div key={stat.label} className="flex flex-col items-center gap-0.5">
+        <div
+          key={stat.label}
+          className="flex min-w-0 flex-col items-center gap-1 px-2"
+        >
           <dt className="text-muted-foreground text-xs">{stat.label}</dt>
-          <dd className="font-display text-2xl leading-none font-semibold tabular-nums">
+          <dd
+            className={
+              stat.small
+                ? "w-full truncate text-center text-sm leading-6 font-semibold"
+                : "font-display text-2xl leading-none font-semibold tabular-nums"
+            }
+          >
             {stat.value}
           </dd>
         </div>

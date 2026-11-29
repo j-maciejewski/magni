@@ -25,9 +25,9 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sora), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-display: var(--font-barlow-condensed), ui-sans-serif, sans-serif;
+  --font-display: var(--font-sora), ui-sans-serif, sans-serif;
   --color-plate-red: var(--plate-red);
   --color-plate-blue: var(--plate-blue);
   --color-plate-yellow: var(--plate-yellow);
@@ -37,42 +37,45 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 12px);
 }
 
 @layer base {
-  /* Dark only for now; steel-blue base with bumper plate colours from the app icon */
+  /* Ember: warm charcoal with an orange glow; dark only for now */
   :root {
     color-scheme: dark;
     --plate-red: oklch(0.64 0.19 28);
     --plate-blue: oklch(0.64 0.17 262);
     --plate-yellow: oklch(0.85 0.165 90);
-    --background: oklch(0.2 0.018 260);
-    --foreground: oklch(0.96 0.005 260);
-    --card: oklch(0.24 0.02 260);
-    --card-foreground: oklch(0.96 0.005 260);
-    --popover: oklch(0.27 0.022 260);
-    --popover-foreground: oklch(0.96 0.005 260);
-    --primary: var(--plate-yellow);
-    --primary-foreground: oklch(0.22 0.03 80);
-    --secondary: oklch(0.3 0.022 260);
-    --secondary-foreground: oklch(0.94 0.005 260);
-    --muted: oklch(0.27 0.02 260);
-    --muted-foreground: oklch(0.73 0.02 260);
-    --accent: oklch(0.31 0.025 260);
-    --accent-foreground: oklch(0.96 0.005 260);
+    --ember: oklch(0.75 0.17 52);
+    --background: oklch(0.18 0.008 50);
+    --foreground: oklch(0.96 0.01 60);
+    /* Translucent so the background glow shows through */
+    --card: oklch(0.96 0.03 60 / 0.05);
+    --card-foreground: oklch(0.96 0.01 60);
+    --popover: oklch(0.23 0.012 50);
+    --popover-foreground: oklch(0.96 0.01 60);
+    --primary: var(--ember);
+    --primary-foreground: oklch(0.2 0.05 50);
+    --secondary: oklch(0.96 0.03 60 / 0.07);
+    --secondary-foreground: oklch(0.94 0.01 60);
+    --muted: oklch(0.96 0.03 60 / 0.06);
+    --muted-foreground: oklch(0.7 0.02 55);
+    --accent: oklch(0.96 0.03 60 / 0.09);
+    --accent-foreground: oklch(0.96 0.01 60);
     --destructive: var(--plate-red);
     --destructive-foreground: oklch(0.98 0.005 85);
-    --border: oklch(0.31 0.02 260);
-    --input: oklch(0.2 0.018 260);
-    --input-border: oklch(0.4 0.022 260);
-    --ring: var(--plate-yellow);
+    --border: oklch(0.93 0.04 60 / 0.09);
+    --input: oklch(0 0 0 / 0.25);
+    --input-border: oklch(0.93 0.04 60 / 0.12);
+    --ring: var(--ember);
     --chart-1: var(--plate-blue);
     --chart-2: var(--plate-yellow);
     --chart-3: var(--plate-red);
-    --radius: 0.875rem;
+    --radius: 0.75rem;
     /* Body diagrams on the exercise library */
-    --figure: oklch(0.86 0.015 260);
-    --figure-muscle: oklch(0.74 0.025 260);
+    --figure: oklch(0.86 0.015 60);
+    --figure-muscle: oklch(0.72 0.03 55);
   }
 
   * {
@@ -81,7 +84,19 @@
   }
 
   body {
-    background-color: var(--background);
+    background:
+      radial-gradient(
+        120% 50% at 85% -10%,
+        oklch(0.33 0.08 45 / 0.75),
+        transparent 60%
+      ),
+      radial-gradient(
+        90% 45% at 0% 110%,
+        oklch(0.26 0.04 55 / 0.6),
+        transparent 60%
+      ),
+      var(--background);
+    background-attachment: fixed;
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
   }
@@ -92,6 +107,11 @@
     -webkit-appearance: none;
     margin: 0;
   }
+  /* Sora runs wide, tighten it at display sizes */
+  .font-display {
+    letter-spacing: -0.03em;
+  }
+
   input[type="number"] {
     -moz-appearance: textfield;
   }

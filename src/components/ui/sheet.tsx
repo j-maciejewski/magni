@@ -67,7 +67,7 @@ function SheetContent({
           side === "top" &&
             "data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top inset-x-0 top-0 h-auto border-b",
           side === "bottom" &&
-            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom bg-card pb-safe inset-x-0 bottom-0 mx-auto h-auto max-w-xl rounded-t-3xl border-t",
+            "data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom bg-popover pb-safe inset-x-0 bottom-0 mx-auto h-auto max-w-xl rounded-t-3xl border-t",
           className,
         )}
         {...props}
