@@ -43,6 +43,13 @@
       "when": 1795895428391,
       "tag": "0005_one_rep_per_set",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795965713592,
+      "tag": "0006_workout_share",
+      "breakpoints": true
     }
   ]
 }

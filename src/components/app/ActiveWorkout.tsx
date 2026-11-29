@@ -7,7 +7,10 @@ import {
   Loader2Icon,
   PlayIcon,
   RepeatIcon,
+  Share2Icon,
   Trash2Icon,
+  TrophyIcon,
+  XIcon,
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
@@ -30,8 +33,10 @@ import { getHistoryWorkoutPath } from "@/config";
 import {
   useErrorMessage,
   useExerciseText,
+  useFinishedWorkout,
   useFormat,
   useOnline,
+  useShareWorkout,
   useWakeLock,
   useWorkoutDraft,
 } from "@/hooks";
@@ -44,6 +49,7 @@ import {
   toSaveInput,
   type WorkoutDraft,
 } from "@/lib/workoutDraft";
+import { getWorkoutVolume } from "@/lib/workoutStats";
 import { api } from "@/trpc/react";
 
 import { RoutineList, StartWorkoutSheet } from "./RoutineList";
@@ -53,15 +59,23 @@ export function ActiveWorkout() {
   const t = useTranslations("workout");
   const tCommon = useTranslations("common");
   const errorMessage = useErrorMessage();
-  const [draft, setDraft] = useWorkoutDraft();
+  const [draft, setDraftState] = useWorkoutDraft();
+  const [, setFinishedId] = useFinishedWorkout();
   const isOnline = useOnline();
   const { data: routines } = api.routine.list.useQuery();
   const [choosing, setChoosing] = useState(false);
   useWakeLock(Boolean(draft && !draft.finishedAt));
 
+  // Starting the next workout retires the share card of the last one
+  const setDraft: typeof setDraftState = (next) => {
+    if (!draft && next) setFinishedId(null);
+    setDraftState(next);
+  };
+
   if (!draft) {
     return (
       <div className="flex flex-col gap-6 pt-10">
+        <FinishedWorkout />
         <div className="flex flex-col gap-4">
           <h1 className="font-display text-6xl leading-[0.9] font-bold">
             {t("readyTitle")}
@@ -306,6 +320,76 @@ function Tally({ draft }: { draft: WorkoutDraft }) {
         </div>
       ))}
     </dl>
+  );
+}
+
+/** Shown once a workout is saved, with a one-tap share */
+function FinishedWorkout() {
+  const t = useTranslations("share");
+  const format = useFormat();
+  const { share, isPending: sharing } = useShareWorkout();
+  const [id, setId] = useFinishedWorkout();
+  const { data: workout, error } = api.workout.byId.useQuery(
+    { id: id ?? "" },
+    { enabled: Boolean(id) },
+  );
+  // Deleted in the meantime, nothing left to share
+  useEffect(() => {
+    if (error?.data?.code === "NOT_FOUND") setId(null);
+  }, [error, setId]);
+
+  if (!id || !workout) return null;
+
+  const setCount = workout.exercises.reduce((n, e) => n + e.sets.length, 0);
+  const volume = getWorkoutVolume(workout);
+  const prCount = new Set(workout.records.map((r) => r.setId)).size;
+
+  return (
+    <section className="bg-card relative flex flex-col gap-3 rounded-2xl border p-4">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="absolute top-2 right-2"
+        aria-label={t("dismiss")}
+        onClick={() => setId(null)}
+      >
+        <XIcon />
+      </Button>
+      <div className="flex flex-col gap-1 pr-10">
+        <h2 className="font-display text-2xl leading-none font-bold">
+          {t("doneTitle")}
+        </h2>
+        <p className="text-muted-foreground text-sm">
+          {[
+            workout.finishedAt &&
+              format.duration(workout.startedAt, workout.finishedAt),
+            t("sets", { count: setCount }),
+            volume > 0 && format.kg(Math.round(volume)),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+        </p>
+        {prCount > 0 && (
+          <p className="text-primary flex items-center gap-1.5 text-sm font-medium">
+            <TrophyIcon className="size-4" />
+            {t("prs", { count: prCount })}
+          </p>
+        )}
+      </div>
+      <div className="flex gap-2">
+        <Button
+          className="flex-1"
+          onClick={() => void share(workout)}
+          disabled={sharing}
+        >
+          <Share2Icon />
+          {t("share")}
+        </Button>
+        <Button asChild variant="secondary" className="flex-1">
+          <Link href={getHistoryWorkoutPath(workout.id)}>{t("view")}</Link>
+        </Button>
+      </div>
+    </section>
   );
 }
 

@@ -8,6 +8,7 @@ import { toast } from "sonner";
 import {
   useErrorMessage,
   useExerciseText,
+  useFinishedWorkout,
   useFormat,
   useWorkoutDraft,
 } from "@/hooks";
@@ -69,6 +70,7 @@ export function DraftSync() {
   const describeRecord = useDescribeRecord();
   const errorMessage = useErrorMessage();
   const [draft, setDraft] = useWorkoutDraft();
+  const [, setFinishedId] = useFinishedWorkout();
   const utils = api.useUtils();
 
   const save = api.workout.save.useMutation({
@@ -77,6 +79,7 @@ export function DraftSync() {
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 30_000),
     onSuccess: ({ id, records }) => {
       setDraft((current) => (current?.id === id ? null : current));
+      setFinishedId(id);
       void utils.workout.invalidate();
       const prs = pickRecords(records).map(describeRecord);
       toast.success(

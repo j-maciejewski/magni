@@ -25,3 +25,4 @@ export { WorkoutDetail } from "./WorkoutDetail";
 export { WorkoutEditor } from "./WorkoutEditor";
 export { WorkoutExerciseCard } from "./WorkoutExerciseCard";
 export { WorkoutHistory } from "./WorkoutHistory";
+export { WorkoutSetList } from "./WorkoutSetList";

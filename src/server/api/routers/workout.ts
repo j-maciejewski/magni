@@ -11,6 +11,7 @@ import {
   max,
   ne,
   or,
+  type SQL,
   sql,
 } from "drizzle-orm";
 import { z } from "zod";
@@ -91,6 +92,77 @@ async function findWorkoutRecords(
     }));
   });
 }
+
+/** A workout with its exercises, sets and the records it set */
+async function loadWorkout(database: typeof db, where: SQL | undefined) {
+  const row = await database.query.workout.findFirst({
+    where,
+    with: {
+      exercises: {
+        orderBy: asc(workoutExercise.position),
+        with: {
+          exercise: true,
+          sets: { orderBy: asc(set.position) },
+        },
+      },
+    },
+  });
+
+  if (!row) return null;
+
+  const records = await findWorkoutRecords(
+    database,
+    row.userId,
+    row.startedAt,
+    row.exercises
+      .filter((e) => !isCardio(e.exercise.muscleGroup))
+      .map((e) => ({
+        exerciseId: e.exerciseId,
+        isBodyweight: e.exercise.isBodyweight,
+        sets: e.sets,
+      })),
+  );
+
+  return { ...row, records };
+}
+
+/**
+ * The public view behind a share link: exercises and sets only, without the
+ * owner or any notes.
+ */
+export async function getSharedWorkout(database: typeof db, shareId: string) {
+  if (!z.uuid().safeParse(shareId).success) return null;
+
+  const row = await loadWorkout(database, eq(workout.shareId, shareId));
+  if (!row) return null;
+
+  return {
+    startedAt: row.startedAt,
+    finishedAt: row.finishedAt,
+    records: row.records.map((r) => ({ setId: r.setId, metric: r.metric })),
+    exercises: row.exercises.map((e) => ({
+      id: e.id,
+      exercise: {
+        name: e.exercise.name,
+        slug: e.exercise.slug,
+        muscleGroup: e.exercise.muscleGroup,
+        isBodyweight: e.exercise.isBodyweight,
+        oneRepPerSet: e.exercise.oneRepPerSet,
+      },
+      sets: e.sets.map((s) => ({
+        id: s.id,
+        weightKg: s.weightKg,
+        reps: s.reps,
+        durationSeconds: s.durationSeconds,
+        distanceKm: s.distanceKm,
+      })),
+    })),
+  };
+}
+
+export type SharedWorkout = NonNullable<
+  Awaited<ReturnType<typeof getSharedWorkout>>
+>;
 
 export const workoutRouter = createTRPCRouter({
   /**
@@ -244,35 +316,46 @@ export const workoutRouter = createTRPCRouter({
   byId: authenticatedProcedure
     .input(z.object({ id: z.uuid() }))
     .query(async ({ ctx, input }) => {
-      const row = await ctx.db.query.workout.findFirst({
-        where: and(eq(workout.id, input.id), eq(workout.userId, ctx.user.id)),
-        with: {
-          exercises: {
-            orderBy: asc(workoutExercise.position),
-            with: {
-              exercise: true,
-              sets: { orderBy: asc(set.position) },
-            },
-          },
-        },
-      });
+      const row = await loadWorkout(
+        ctx.db,
+        and(eq(workout.id, input.id), eq(workout.userId, ctx.user.id)),
+      );
 
       if (!row) throw new TRPCError({ code: "NOT_FOUND" });
 
-      const records = await findWorkoutRecords(
-        ctx.db,
-        ctx.user.id,
-        row.startedAt,
-        row.exercises
-          .filter((e) => !isCardio(e.exercise.muscleGroup))
-          .map((e) => ({
-            exerciseId: e.exerciseId,
-            isBodyweight: e.exercise.isBodyweight,
-            sets: e.sets,
-          })),
-      );
+      return row;
+    }),
 
-      return { ...row, records };
+  /** Gives the workout a public link, reusing the one it already has */
+  share: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const owned = and(
+        eq(workout.id, input.id),
+        eq(workout.userId, ctx.user.id),
+      );
+      const [row] = await ctx.db
+        .update(workout)
+        .set({ shareId: sql`coalesce(${workout.shareId}, gen_random_uuid())` })
+        .where(owned)
+        .returning({ shareId: workout.shareId });
+
+      if (!row?.shareId) throw new TRPCError({ code: "NOT_FOUND" });
+
+      return { shareId: row.shareId };
+    }),
+
+  /** Revokes the public link; sharing again makes a new one */
+  unshare: authenticatedProcedure
+    .input(z.object({ id: z.uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      const [row] = await ctx.db
+        .update(workout)
+        .set({ shareId: null })
+        .where(and(eq(workout.id, input.id), eq(workout.userId, ctx.user.id)))
+        .returning({ id: workout.id });
+
+      if (!row) throw new TRPCError({ code: "NOT_FOUND" });
     }),
 
   /** Newest first, paged by `startedAt` */
