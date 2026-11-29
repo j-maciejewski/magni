@@ -1011,12 +1011,20 @@ export const seedExercises: SeedExercise[] = [
     cue: "Back flat on the pad, go deep without the hips lifting off.",
   },
   {
-    name: "Leg Press",
+    name: "45° Leg Press",
     musclewiki: "machine-leg-press",
     image: "Leg_Press",
     muscleGroup: "quads",
     equipment: "machine",
-    cue: "Lower until the knees reach about 90°, don't lock out hard.",
+    cue: "Lower the sled until the knees reach about 90°, lower back on the pad, don't lock out hard.",
+  },
+  {
+    name: "Horizontal Leg Press",
+    slug: "machine-horizontal-leg-press",
+    image: "Leg_Press",
+    muscleGroup: "quads",
+    equipment: "machine",
+    cue: "Sit back against the pad, push the platform away through the whole foot, don't lock out hard.",
   },
   {
     name: "Leg Extension",

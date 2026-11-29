@@ -494,8 +494,12 @@ export const exercisesPl: Record<string, { name: string; cue: string }> = {
     cue: "Plecy płasko na oparciu, schodź nisko bez odrywania bioder.",
   },
   "machine-leg-press": {
-    name: "Wypychanie nóg na suwnicy",
-    cue: "Schodź, aż kolana zegną się do ok. 90°, nie blokuj ich gwałtownie.",
+    name: "Wypychanie nóg na suwnicy skośnej 45°",
+    cue: "Opuszczaj sanki, aż kolana zegną się do ok. 90°, lędźwie przy oparciu, nie blokuj kolan gwałtownie.",
+  },
+  "machine-horizontal-leg-press": {
+    name: "Wypychanie nóg na suwnicy poziomej",
+    cue: "Plecy oparte, odpychaj platformę całą stopą, nie blokuj kolan gwałtownie.",
   },
   "machine-leg-extension": {
     name: "Prostowanie nóg na maszynie",
