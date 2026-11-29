@@ -42,7 +42,7 @@ import { TutorialCard } from "./TutorialCard";
 
 /** Big stamped-plate numerals, readable at arm's length mid-set */
 const setInputClass =
-  "font-display h-12 text-center text-2xl font-semibold tabular-nums placeholder:font-medium placeholder:text-muted-foreground/60 md:text-2xl";
+  "font-display h-12 text-center text-xl font-semibold tabular-nums placeholder:font-normal placeholder:text-muted-foreground/60 md:text-xl";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
 type LastPerformance =
@@ -185,14 +185,19 @@ export function WorkoutExerciseCard({
             <div
               className={cn(
                 "grid grid-cols-[2rem_1.75rem_1fr_1fr_2.5rem] items-center gap-x-2 px-1.5 py-1 transition-colors",
-                done && "bg-primary/10",
+                done && "from-primary/15 bg-linear-to-r to-transparent to-80%",
               )}
             >
               {setHandle}
               <DropdownMenu>
                 <DropdownMenuTrigger
                   aria-label={t("setOptions", { number })}
-                  className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums"
+                  className={cn(
+                    "font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold tabular-nums transition-colors",
+                    done
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-muted-foreground",
+                  )}
                 >
                   {number}
                 </DropdownMenuTrigger>

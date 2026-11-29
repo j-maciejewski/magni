@@ -251,7 +251,7 @@ function ReplaceSheet({
         <div className="flex-1 overflow-y-auto border-t">
           {sections.map((section) => (
             <section key={section.title}>
-              <h4 className="bg-muted text-muted-foreground sticky top-0 px-4 py-2 text-xs font-medium">
+              <h4 className="bg-popover text-muted-foreground sticky top-0 px-4 py-2 text-xs font-medium">
                 {section.title}
               </h4>
               <ul className="divide-y">

@@ -35,7 +35,7 @@ export function AppHeader({ user }: { user: Session["user"] }) {
   };
 
   return (
-    <header className="pt-safe bg-background/85 sticky top-0 z-40 backdrop-blur-lg">
+    <header className="pt-safe bg-background/60 sticky top-0 z-40 backdrop-blur-lg">
       <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
         <span className="font-display flex items-center gap-2.5 text-xl font-bold">
           {/* biome-ignore lint/performance/noImgElement: static svg */}
