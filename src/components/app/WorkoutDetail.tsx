@@ -2,8 +2,10 @@
 
 import {
   ArrowLeftIcon,
+  Link2Icon,
   PencilIcon,
   RepeatIcon,
+  Share2Icon,
   Trash2Icon,
 } from "lucide-react";
 import Link from "next/link";
@@ -22,19 +24,16 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-  Badge,
   Button,
   Skeleton,
 } from "@/components/ui";
 import { getExercisePath, Path } from "@/config";
-import { isCardio } from "@/constants";
 import {
   useErrorMessage,
-  useExerciseText,
   useFormat,
+  useShareWorkout,
   useWorkoutDraft,
 } from "@/hooks";
-import { formatClock } from "@/lib/utils";
 import {
   fromWorkout,
   repeatWorkout,
@@ -45,12 +44,12 @@ import { api } from "@/trpc/react";
 
 import { SaveAsRoutineButton } from "./SaveAsRoutineButton";
 import { WorkoutEditor } from "./WorkoutEditor";
+import { WorkoutSetList } from "./WorkoutSetList";
 
 export function WorkoutDetail({ id }: { id: string }) {
   const t = useTranslations("workoutDetail");
   const tAll = useTranslations();
   const format = useFormat();
-  const exerciseText = useExerciseText();
   const errorMessage = useErrorMessage();
   const router = useRouter();
   const utils = api.useUtils();
@@ -64,6 +63,7 @@ export function WorkoutDetail({ id }: { id: string }) {
   const [editing, setEditing] = useState<WorkoutDraft | null>(null);
   const [draft, setDraft] = useWorkoutDraft();
   const [confirmingRepeat, setConfirmingRepeat] = useState(false);
+  const sharing = useShareWorkout();
 
   const save = api.workout.save.useMutation({
     onSuccess: () => {
@@ -151,14 +151,6 @@ export function WorkoutDetail({ id }: { id: string }) {
     }
   };
 
-  const recordLabels = new Map<string, string[]>();
-  for (const r of workout.records) {
-    recordLabels.set(r.setId, [
-      ...(recordLabels.get(r.setId) ?? []),
-      tAll(`metrics.${r.metric}`),
-    ]);
-  }
-
   return (
     <div className="flex flex-col gap-4">
       <Button asChild variant="ghost" size="sm" className="-ml-3 self-start">
@@ -179,6 +171,15 @@ export function WorkoutDetail({ id }: { id: string }) {
           </p>
         </div>
         <div className="flex gap-1">
+          <Button
+            variant="ghost"
+            size="icon"
+            aria-label={tAll("share.shareLabel")}
+            disabled={sharing.isPending}
+            onClick={() => void sharing.share(workout)}
+          >
+            <Share2Icon />
+          </Button>
           <Button
             variant="ghost"
             size="icon"
@@ -245,76 +246,34 @@ export function WorkoutDetail({ id }: { id: string }) {
         }))}
       />
 
+      {workout.shareId && (
+        <div className="bg-card flex items-center gap-3 rounded-2xl border py-2 pr-2 pl-4">
+          <Link2Icon className="text-primary size-4 shrink-0" />
+          <p className="text-muted-foreground flex-1 text-sm">
+            {tAll("share.publicNotice")}
+          </p>
+          <Button
+            variant="ghost"
+            size="sm"
+            disabled={sharing.isPending}
+            onClick={() => sharing.unshare(workout.id)}
+          >
+            {tAll("share.stop")}
+          </Button>
+        </div>
+      )}
+
       {workout.note && (
         <p className="bg-card rounded-2xl border p-3 text-sm whitespace-pre-line">
           {workout.note}
         </p>
       )}
 
-      {workout.exercises.map((e) => (
-        <section key={e.id} className="bg-card rounded-2xl border">
-          <header className="border-b px-4 py-3">
-            <Link
-              href={getExercisePath(e.exerciseId)}
-              className="font-semibold"
-            >
-              {exerciseText.name(e.exercise)}
-            </Link>
-            {e.note && (
-              <p className="text-muted-foreground text-sm">{e.note}</p>
-            )}
-          </header>
-          <ol className="divide-y">
-            {e.sets.map((set, index) => (
-              <li
-                key={set.id}
-                className="flex items-center gap-4 px-4 py-2.5 tabular-nums"
-              >
-                <span className="bg-secondary text-muted-foreground font-display flex size-7 items-center justify-center rounded-full text-sm font-semibold">
-                  {index + 1}
-                </span>
-                {isCardio(e.exercise.muscleGroup) ? (
-                  <>
-                    <span className="font-display flex-1 text-xl font-semibold">
-                      {formatClock(set.durationSeconds ?? 0)}
-                      {set.distanceKm ? ` · ${format.km(set.distanceKm)}` : ""}
-                    </span>
-                    <span className="text-muted-foreground text-sm">
-                      {format.pace(set.durationSeconds ?? 0, set.distanceKm)}
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="font-display flex-1 text-xl font-semibold">
-                      {e.exercise.isBodyweight
-                        ? set.weightKg > 0
-                          ? t("bodyweightPlus", {
-                              weight: format.kg(set.weightKg),
-                            })
-                          : t("bodyweight")
-                        : format.kg(set.weightKg)}
-                    </span>
-                    {recordLabels.has(set.id) && (
-                      <Badge
-                        title={t("newPr", {
-                          metrics: recordLabels.get(set.id)!.join(", "),
-                        })}
-                      >
-                        {t("pr")}
-                      </Badge>
-                    )}
-                    {!e.exercise.oneRepPerSet && (
-                      <span className="font-display text-xl font-semibold">
-                        × {set.reps}
-                      </span>
-                    )}
-                  </>
-                )}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ))}
+      <WorkoutSetList
+        exercises={workout.exercises}
+        records={workout.records}
+        exerciseHref={(e) => getExercisePath(e.exerciseId)}
+      />
     </div>
   );
 }

@@ -133,6 +133,8 @@ export const workout = pgTable(
     startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
     finishedAt: timestamp("finished_at", { withTimezone: true }),
     note: text("note"),
+    /** Set while the workout has a public link, cleared to revoke it */
+    shareId: uuid("share_id").unique(),
     createdAt: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),

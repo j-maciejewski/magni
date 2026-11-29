@@ -12,11 +12,17 @@ export enum Path {
   // Auth
   LOGIN = "/login",
 
+  // Public
+  SHARED = "/s",
+
   // PWA
   OFFLINE = "/~offline",
 }
 
 export const getHistoryWorkoutPath = (id: string) => `${Path.HISTORY}/${id}`;
+
+export const getSharedWorkoutPath = (shareId: string) =>
+  `${Path.SHARED}/${shareId}`;
 
 export const getExercisePath = (id: string) => `${Path.EXERCISES}/${id}`;
 
