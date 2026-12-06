@@ -103,6 +103,11 @@ export const exercise = pgTable(
     slug: text("slug"),
     name: text("name").notNull(),
     muscleGroup: muscleGroupEnum("muscle_group").notNull(),
+    /** Helpers besides the main group, counted as half a set */
+    secondaryMuscles: muscleGroupEnum("secondary_muscles")
+      .array()
+      .notNull()
+      .default(sql`'{}'`),
     equipment: equipmentEnum("equipment").notNull(),
     isBodyweight: boolean("is_bodyweight").notNull().default(false),
     /** Carries like the farmer's walk: logged as weight only, reps saved as 1 */

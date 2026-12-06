@@ -11,6 +11,7 @@ export { LanguageMenuItems, LanguageToggle } from "./LanguageSwitcher";
 export { PlanBuilder } from "./PlanBuilder";
 export { PlanLibrary } from "./PlanLibrary";
 export { ProgressChart } from "./ProgressChart";
+export { ProgressTabs } from "./ProgressTabs";
 export { ProgressView } from "./ProgressView";
 export { RoutineEditor } from "./RoutineEditor";
 export { RoutineList } from "./RoutineList";

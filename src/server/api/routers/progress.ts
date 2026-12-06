@@ -1,7 +1,8 @@
-import { and, asc, count, desc, eq, gte, inArray, max } from "drizzle-orm";
+import { and, asc, count, desc, eq, gte, inArray, lt, max } from "drizzle-orm";
 import { z } from "zod";
 
 import { MAX_COMPARED_EXERCISES, summarizeSession } from "@/lib/metrics";
+import { countMuscleSets } from "@/lib/muscleVolume";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { exercise, set, workout, workoutExercise } from "@/server/db/schema";
 
@@ -88,5 +89,38 @@ export const progressRouter = createTRPCRouter({
           ),
         ]),
       );
+    }),
+
+  /** Sets per muscle group in `[from, to)`, helpers counted as half a set */
+  muscleVolume: authenticatedProcedure
+    .input(z.object({ from: z.date(), to: z.date() }))
+    .query(async ({ ctx, input }) => {
+      const rows = await ctx.db
+        .select({
+          workoutId: workout.id,
+          muscleGroup: exercise.muscleGroup,
+          secondaryMuscles: exercise.secondaryMuscles,
+          sets: count(set.id),
+        })
+        .from(set)
+        .innerJoin(
+          workoutExercise,
+          eq(workoutExercise.id, set.workoutExerciseId),
+        )
+        .innerJoin(workout, eq(workout.id, workoutExercise.workoutId))
+        .innerJoin(exercise, eq(exercise.id, workoutExercise.exerciseId))
+        .where(
+          and(
+            eq(workout.userId, ctx.user.id),
+            gte(workout.startedAt, input.from),
+            lt(workout.startedAt, input.to),
+          ),
+        )
+        .groupBy(workout.id, workoutExercise.id, exercise.id);
+
+      return {
+        sets: countMuscleSets(rows),
+        workouts: new Set(rows.map((r) => r.workoutId)).size,
+      };
     }),
 });

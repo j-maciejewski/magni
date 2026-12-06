@@ -15,8 +15,16 @@ import { exercise, routineExercise, workoutExercise } from "@/server/db/schema";
 const visibleTo = (userId: string) =>
   or(isNull(exercise.userId), eq(exercise.userId, userId));
 
-const toRow = ({ musclewikiUrl, cue, ...values }: ExerciseFormValues) => ({
+const toRow = ({
+  musclewikiUrl,
+  cue,
+  secondaryMuscles,
+  ...values
+}: ExerciseFormValues) => ({
   ...values,
+  secondaryMuscles: [...new Set(secondaryMuscles)].filter(
+    (group) => group !== values.muscleGroup && !isCardio(group),
+  ),
   musclewikiUrl: musclewikiUrl || null,
   cue: cue || null,
 });

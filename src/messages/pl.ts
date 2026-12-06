@@ -305,6 +305,9 @@ export const pl = {
     oneRepPerSet: "Jedno powtórzenie na serię",
     oneRepPerSetHint:
       "Dla noszenia ciężarów, np. spaceru farmera: serie zapisuje się tylko jako ciężar.",
+    secondaryMuscles: "Pracują też",
+    secondaryMusclesHint:
+      "Mięśnie pomocnicze liczą się jako pół serii w tygodniowej objętości.",
     tutorialLink: "Link do instrukcji",
     cue: "Wskazówka techniczna",
     cuePlaceholder: "Łokcie przy tułowiu, pauza na dole",
@@ -314,6 +317,15 @@ export const pl = {
     addedWeight: "Zapisuje obciążenie dodatkowe",
     watchOnMuscleWiki: "Zobacz na MuscleWiki",
     openOn: "Otwórz instrukcję na {host}",
+    weightOnly: "Zapisuje tylko ciężar",
+    primary: "Główny mięsień",
+    secondary: "Pracują też",
+    cue: "Technika:",
+    searchVideos: "Znajdź filmy",
+    searchSuffix: "ćwiczenie technika",
+    switchFrame: "Przełącz pozycję początkową i końcową",
+    startPosition: "Start",
+    endPosition: "Koniec",
   },
   history: {
     heading: "Historia",
@@ -365,6 +377,33 @@ export const pl = {
     value: "Wynik",
     reps: "{count} powt.",
     chart: "Wykres postępów",
+    view: "Widok",
+    lifts: "Ćwiczenia",
+    muscles: "Mięśnie",
+  },
+  muscleVolume: {
+    thisWeek: "Ten tydzień",
+    lastWeek: "Poprzedni tydzień",
+    weeksAgo:
+      "{count, plural, one {# tydzień temu} few {# tygodnie temu} many {# tygodni temu} other {# tygodnia temu}}",
+    previousWeek: "Poprzedni tydzień",
+    nextWeek: "Następny tydzień",
+    workouts: "Treningi",
+    sets: "Serie",
+    inTarget: "W normie",
+    perMuscle: "Serie na mięsień",
+    target: "Cel {low}–{high} w tygodniu",
+    setCount:
+      "{count, plural, one {# seria} few {# serie} many {# serii} other {# serii}}",
+    vsPreviousWeek: "W porównaniu z tygodniem wcześniej",
+    levels: {
+      "1": "Poniżej 5",
+      "2": "5–9",
+      "3": "10–20",
+      "4": "Ponad 20",
+    },
+    footnote:
+      "Liczy się każda zapisana seria, mięśnie pomocnicze jako pół serii. Cardio nie jest liczone.",
   },
   ranges: {
     "1m": "1M",
