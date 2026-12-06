@@ -1,11 +1,11 @@
 import { Suspense } from "react";
 
-import { ProgressView } from "@/components/app";
+import { ProgressTabs } from "@/components/app";
 
 export default function () {
   return (
     <Suspense>
-      <ProgressView />
+      <ProgressTabs />
     </Suspense>
   );
 }

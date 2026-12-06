@@ -33,6 +33,8 @@
   --color-plate-yellow: var(--plate-yellow);
   --color-figure: var(--figure);
   --color-figure-muscle: var(--figure-muscle);
+  --color-figure-light: var(--figure-light);
+  --color-figure-mid: var(--figure-mid);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -76,6 +78,9 @@
     /* Body diagrams on the exercise library */
     --figure: oklch(0.86 0.015 60);
     --figure-muscle: oklch(0.72 0.03 55);
+    /* Partly worked muscles: the red blended into the figure, not see-through */
+    --figure-light: color-mix(in oklch, var(--plate-red) 35%, var(--figure));
+    --figure-mid: color-mix(in oklch, var(--plate-red) 65%, var(--figure));
   }
 
   * {

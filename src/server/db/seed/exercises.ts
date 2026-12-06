@@ -14,8 +14,13 @@ type SeedExercise = Pick<
         musclewiki: string;
       }
     | {
-        /** For exercises without a checked MuscleWiki page */
+        /**
+         * Set when the slug differs from the MuscleWiki page, or there is no
+         * page. Never change it: reseeding matches rows by slug.
+         */
         slug: string;
+        /** Closest MuscleWiki page, checked against the sitemap */
+        musclewiki?: string;
       }
   );
 
@@ -137,6 +142,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Machine Incline Chest Press",
     slug: "machine-incline-chest-press",
+    musclewiki: "machine-plate-loaded-incline-chest-press",
     image: "Leverage_Incline_Chest_Press",
     muscleGroup: "chest",
     equipment: "machine",
@@ -344,6 +350,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Assisted Chin-up",
     slug: "machine-assisted-chin-up",
+    musclewiki: "machine-assisted-chin-up",
     image: "Band_Assisted_Pull-Up",
     muscleGroup: "back",
     equipment: "machine",
@@ -352,6 +359,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Machine Lat Pulldown",
     slug: "machine-lat-pulldown",
+    musclewiki: "machine-plate-loaded-pulldown",
     image: "Full_Range-Of-Motion_Lat_Pulldown",
     muscleGroup: "back",
     equipment: "machine",
@@ -368,6 +376,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Smith Machine Row",
     slug: "smith-machine-bent-over-row",
+    musclewiki: "smith-machine-overhand-row",
     image: "Smith_Machine_Bent_Over_Row",
     muscleGroup: "back",
     equipment: "machine",
@@ -376,6 +385,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Close-Grip Lat Pulldown",
     slug: "cable-close-grip-pulldown",
+    musclewiki: "narrow-pulldown",
     image: "Close-Grip_Front_Lat_Pulldown",
     muscleGroup: "back",
     equipment: "cable",
@@ -392,6 +402,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Cable Pullover",
     slug: "cable-standing-pullover",
+    musclewiki: "cable-rope-pullover",
     image: "Straight-Arm_Pulldown",
     muscleGroup: "back",
     equipment: "cable",
@@ -708,6 +719,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Machine Preacher Curl",
     slug: "machine-preacher-curl",
+    musclewiki: "machine-seated-plate-loaded-preacher-curl",
     image: "Machine_Preacher_Curls",
     muscleGroup: "biceps",
     equipment: "machine",
@@ -1021,6 +1033,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Horizontal Leg Press",
     slug: "machine-horizontal-leg-press",
+    musclewiki: "machine-horizontal-leg-press",
     image: "Leg_Press",
     muscleGroup: "quads",
     equipment: "machine",
@@ -1635,6 +1648,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Treadmill Run",
     slug: "treadmill-run",
+    musclewiki: "treadmill-jog",
     image: "Running_Treadmill",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1643,6 +1657,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Incline Treadmill Walk",
     slug: "treadmill-incline-walk",
+    musclewiki: "treadmill-walk",
     image: "Walking_Treadmill",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1659,6 +1674,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Stationary Bike",
     slug: "stationary-bike",
+    musclewiki: "stationary-bike",
     image: "Bicycling_Stationary",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1667,6 +1683,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Air Bike",
     slug: "air-bike",
+    musclewiki: "cardio-assault-bike",
     image: "Bicycling_Stationary",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1691,6 +1708,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Rowing Machine",
     slug: "rowing-machine",
+    musclewiki: "cardio-row-erg-rower",
     image: "Rowing_Stationary",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1699,6 +1717,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Elliptical",
     slug: "elliptical",
+    musclewiki: "elliptical",
     image: "Elliptical_Trainer",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1707,6 +1726,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Stair Climber",
     slug: "stair-climber",
+    musclewiki: "stair-climber",
     image: "Stairmaster",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1715,6 +1735,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Step Mill",
     slug: "step-mill",
+    musclewiki: "stair-climber",
     image: "Step_Mill",
     muscleGroup: "cardio",
     equipment: "machine",
@@ -1723,6 +1744,7 @@ export const seedExercises: SeedExercise[] = [
   {
     name: "Jump Rope",
     slug: "jump-rope",
+    musclewiki: "jump-rope",
     image: "Rope_Jumping",
     muscleGroup: "cardio",
     equipment: "other",

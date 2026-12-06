@@ -9,6 +9,7 @@ import {
   MUSCLEWIKI_EXERCISE_URL,
   seedExercises,
 } from "./exercises";
+import { secondaryMuscles } from "./secondaryMuscles";
 
 /**
  * Upserts the built-in exercise library by slug. Safe to run on every deploy;
@@ -19,14 +20,18 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
     const { name, muscleGroup, equipment, cue, isBodyweight, oneRepPerSet } =
       rest;
 
+    const slug = "slug" in rest ? rest.slug : rest.musclewiki;
+
     return {
       name,
       muscleGroup,
       equipment,
       cue,
-      slug: "musclewiki" in rest ? rest.musclewiki : rest.slug,
-      musclewikiUrl:
-        "musclewiki" in rest ? MUSCLEWIKI_EXERCISE_URL + rest.musclewiki : null,
+      slug,
+      secondaryMuscles: secondaryMuscles[slug] ?? [],
+      musclewikiUrl: rest.musclewiki
+        ? MUSCLEWIKI_EXERCISE_URL + rest.musclewiki
+        : null,
       imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
       isBodyweight: isBodyweight ?? false,
       oneRepPerSet: oneRepPerSet ?? false,
@@ -43,6 +48,7 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
       set: {
         name: sql`excluded.name`,
         muscleGroup: sql`excluded.muscle_group`,
+        secondaryMuscles: sql`excluded.secondary_muscles`,
         equipment: sql`excluded.equipment`,
         isBodyweight: sql`excluded.is_bodyweight`,
         oneRepPerSet: sql`excluded.one_rep_per_set`,

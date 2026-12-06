@@ -7,8 +7,8 @@ Log workouts on your phone, see your history, and graph your progress per exerci
 - **Workout**: start a session, add exercises, log kg × reps. The workout in progress is saved on the phone as you type and uploads when you tap Finish, retrying until there's a connection. Each exercise shows what you did last time.
 - **Routines**: save a past workout as a named routine, then start a workout from it with the same exercises and set counts. Rename or delete routines from the home screen.
 - **History**: every finished workout, which you can view, edit (including the date) or delete.
-- **Progress**: estimated 1RM, top set, volume or max reps over time, with up to 3 exercises overlaid.
-- **Exercises**: 198 built-in exercises with form cues and MuscleWiki tutorial links, plus your own custom exercises.
+- **Progress**: estimated 1RM, top set, volume or max reps over time, with up to 3 exercises overlaid. The Muscles tab paints a body map with each muscle's weekly sets against a 10–20 set target, helper muscles counting as half a set.
+- **Exercises**: 208 built-in exercises with form cues, start and end photos, main and helper muscles, and MuscleWiki tutorial links (Polish pages when the app is in Polish), plus your own custom exercises.
 
 Stack: Next.js 16, tRPC, Drizzle on Neon Postgres, Better Auth (Google), Tailwind + shadcn/ui, Recharts, Serwist.
 

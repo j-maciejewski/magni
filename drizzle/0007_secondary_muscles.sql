@@ -1,0 +1,1 @@
+ALTER TABLE "exercise" ADD COLUMN "secondary_muscles" "muscle_group"[] DEFAULT '{}' NOT NULL;

@@ -38,6 +38,7 @@ import {
   MUSCLE_GROUPS,
 } from "@/constants";
 import { useErrorMessage } from "@/hooks";
+import { cn } from "@/lib/utils";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
@@ -45,6 +46,7 @@ type Exercise = RouterOutputs["exercise"]["list"][number];
 const emptyValues: ExerciseFormValues = {
   name: "",
   muscleGroup: "chest",
+  secondaryMuscles: [],
   equipment: "barbell",
   isBodyweight: false,
   oneRepPerSet: false,
@@ -75,6 +77,7 @@ export function ExerciseFormDialog({
       ? {
           name: exercise.name,
           muscleGroup: exercise.muscleGroup,
+          secondaryMuscles: exercise.secondaryMuscles,
           equipment: exercise.equipment,
           isBodyweight: exercise.isBodyweight,
           oneRepPerSet: exercise.oneRepPerSet,
@@ -101,9 +104,8 @@ export function ExerciseFormDialog({
   const update = api.exercise.update.useMutation({ onSuccess, onError });
   const isPending = create.isPending || update.isPending;
 
-  const cardio = isCardio(
-    useWatch({ control: form.control, name: "muscleGroup" }),
-  );
+  const muscleGroup = useWatch({ control: form.control, name: "muscleGroup" });
+  const cardio = isCardio(muscleGroup);
 
   // Cardio is logged as time and distance, so weight and reps don't apply
   const onSubmit = (values: ExerciseFormValues) => {
@@ -196,6 +198,52 @@ export function ExerciseFormDialog({
             </div>
             {!cardio && (
               <>
+                <FormField
+                  control={form.control}
+                  name="secondaryMuscles"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>
+                        {t("exerciseForm.secondaryMuscles")}
+                      </FormLabel>
+                      <div className="flex flex-wrap gap-1.5">
+                        {MUSCLE_GROUPS.filter(
+                          (group) =>
+                            group !== muscleGroup &&
+                            !isCardio(group) &&
+                            group !== "full_body",
+                        ).map((group) => {
+                          const on = field.value.includes(group);
+                          return (
+                            <button
+                              key={group}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() =>
+                                field.onChange(
+                                  on
+                                    ? field.value.filter((g) => g !== group)
+                                    : [...field.value, group],
+                                )
+                              }
+                              className={cn(
+                                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                                on
+                                  ? "border-primary bg-primary/15 text-primary"
+                                  : "text-muted-foreground hover:bg-accent",
+                              )}
+                            >
+                              {t(`muscleGroups.${group}`)}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      <FormDescription>
+                        {t("exerciseForm.secondaryMusclesHint")}
+                      </FormDescription>
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="isBodyweight"

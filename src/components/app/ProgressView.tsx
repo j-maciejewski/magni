@@ -35,10 +35,10 @@ import {
   SERIES_COLORS,
   STRENGTH_METRICS,
 } from "@/lib/metrics";
-import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
 import { type ChartSeries, ProgressChart } from "./ProgressChart";
+import { SegmentedControl } from "./SegmentedControl";
 
 /** Colour sticks to the exercise: removing one never repaints the others */
 interface Selected {
@@ -149,7 +149,7 @@ export function ProgressView() {
   if (isPending) {
     return (
       <div className="flex flex-col gap-4">
-        <Skeleton className="h-8 w-1/3" />
+        <Skeleton className="h-10" />
         <Skeleton className="h-72" />
       </div>
     );
@@ -159,9 +159,9 @@ export function ProgressView() {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <ChartLineIcon className="text-muted-foreground size-10" />
-        <h1 className="font-display text-3xl font-bold">
+        <h2 className="font-display text-3xl font-bold">
           {t("progress.emptyTitle")}
-        </h1>
+        </h2>
         <p className="text-muted-foreground max-w-xs">
           {t("progress.emptyBody")}
         </p>
@@ -176,10 +176,6 @@ export function ProgressView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-4xl leading-none font-bold">
-        {t("progress.heading")}
-      </h1>
-
       {/* Doubles as the legend: line key, name, latest value and change */}
       <div className="flex flex-col gap-2">
         {series.map((s) => {
@@ -410,41 +406,5 @@ function ProgressTable({
         ))}
       </tbody>
     </table>
-  );
-}
-
-function SegmentedControl<T extends string>({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: T;
-  onChange: (value: T) => void;
-  options: { value: T; label: string }[];
-}) {
-  return (
-    <div
-      role="radiogroup"
-      aria-label={label}
-      className="bg-muted inline-flex rounded-lg p-1"
-    >
-      {options.map((option) => (
-        <button
-          key={option.value}
-          type="button"
-          role="radio"
-          aria-checked={option.value === value}
-          onClick={() => onChange(option.value)}
-          className={cn(
-            "text-muted-foreground rounded-md px-3 py-1.5 text-xs font-semibold transition-colors",
-            option.value === value && "bg-foreground text-background shadow-sm",
-          )}
-        >
-          {option.label}
-        </button>
-      ))}
-    </div>
   );
 }

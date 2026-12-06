@@ -7,6 +7,8 @@ import { EQUIPMENT, MUSCLE_GROUPS } from "./exercise";
 export const exerciseFormSchema = z.object({
   name: z.string().trim().min(1, "nameRequired").max(80, "nameTooLong"),
   muscleGroup: z.enum(MUSCLE_GROUPS),
+  /** Other muscles it trains, the main group is dropped on save */
+  secondaryMuscles: z.array(z.enum(MUSCLE_GROUPS)).max(MUSCLE_GROUPS.length),
   equipment: z.enum(EQUIPMENT),
   isBodyweight: z.boolean(),
   /** Carries: weight only, reps saved as 1 */
