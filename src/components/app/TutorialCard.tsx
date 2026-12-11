@@ -1,8 +1,13 @@
 "use client";
 
-import { ExternalLinkIcon, LightbulbIcon, PlayIcon } from "lucide-react";
+import {
+  ExternalLinkIcon,
+  LightbulbIcon,
+  PauseIcon,
+  PlayIcon,
+} from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { Badge, Button } from "@/components/ui";
 import { isCardio, type MuscleGroup } from "@/constants";
@@ -12,6 +17,7 @@ import type { RouterOutputs } from "@/trpc/react";
 
 import { ExerciseImage } from "./ExerciseImage";
 import { BodyMap } from "./MuscleFigure";
+import { SegmentedControl } from "./SegmentedControl";
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
 
@@ -97,6 +103,97 @@ function ExerciseDemo({ exercise, alt }: { exercise: Exercise; alt: string }) {
   );
 }
 
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * A muted looping clip with a front and side angle. Tapping pauses it; with
+ * reduced motion it waits on the poster until tapped. Some clips are HEVC,
+ * which not every browser decodes: an angle that fails is dropped, and the
+ * photos come back only when none plays.
+ */
+function ExerciseVideo({ exercise, alt }: { exercise: Exercise; alt: string }) {
+  const t = useTranslations("tutorial");
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const [index, setIndex] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [failed, setFailed] = useState<number[]>([]);
+  const playable = exercise.videos
+    .map((v, i) => ({ ...v, index: i }))
+    .filter((v) => !failed.includes(v.index));
+  const video = playable.find((v) => v.index === index) ?? playable[0];
+
+  const src = video?.src;
+
+  // A new angle starts playing unless the user asked for less motion
+  useEffect(() => {
+    const element = videoRef.current;
+    if (!element || !src || prefersReducedMotion()) return;
+    element.play().catch(() => {});
+  }, [src]);
+
+  if (!video) return <ExerciseDemo exercise={exercise} alt={alt} />;
+
+  const toggle = () => {
+    const element = videoRef.current;
+    if (!element) return;
+    if (element.paused) element.play().catch(() => {});
+    else element.pause();
+  };
+
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={playing ? t("pause") : t("play")}
+        className="relative aspect-video w-full overflow-hidden rounded-sm bg-black"
+      >
+        <video
+          ref={videoRef}
+          key={video.src}
+          src={video.src}
+          poster={video.poster}
+          aria-label={alt}
+          muted
+          loop
+          playsInline
+          preload="metadata"
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setFailed((f) => [...f, video.index])}
+          className="size-full object-cover"
+        />
+        {!playing && (
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex size-12 items-center justify-center rounded-full bg-black/60 text-white">
+              <PlayIcon className="size-5 fill-current" />
+            </span>
+          </span>
+        )}
+        {playing && (
+          <span className="absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-black/50 text-white/90">
+            <PauseIcon className="size-3.5 fill-current" />
+          </span>
+        )}
+      </button>
+      {playable.length > 1 && (
+        <div className="flex">
+          <SegmentedControl
+            label={t("angle")}
+            value={String(video.index)}
+            onChange={(value) => setIndex(Number(value))}
+            options={playable.map((v) => ({
+              value: String(v.index),
+              label: t(v.angle),
+            }))}
+          />
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Main group solid, helpers lighter, on a front and back figure */
 function MusclesWorked({ exercise }: { exercise: Exercise }) {
   const t = useTranslations();
@@ -139,7 +236,10 @@ function MusclesWorked({ exercise }: { exercise: Exercise }) {
   );
 }
 
-/** MuscleWiki blocks iframes, so the tutorial is a link-out card */
+/**
+ * Clip or photos, muscles and cue. MuscleWiki blocks iframes, so its full
+ * page stays a link-out.
+ */
 export function TutorialCard({ exercise }: { exercise: Exercise }) {
   const t = useTranslations();
   const locale = useLocale();
@@ -156,7 +256,11 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
 
   return (
     <div className="bg-card flex flex-col gap-4 rounded-xl border p-4">
-      {exercise.imageUrl && <ExerciseDemo exercise={exercise} alt={name} />}
+      {exercise.videos.length > 0 ? (
+        <ExerciseVideo exercise={exercise} alt={name} />
+      ) : (
+        exercise.imageUrl && <ExerciseDemo exercise={exercise} alt={name} />
+      )}
       <div className="flex flex-wrap gap-1.5">
         <Badge variant="secondary">
           {t(`equipment.${exercise.equipment}`)}
@@ -185,18 +289,22 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
           <Button asChild variant="outline">
             <a href={tutorialUrl} target="_blank" rel="noreferrer">
               {tutorialHost === "musclewiki.com"
-                ? t("tutorial.watchOnMuscleWiki")
+                ? exercise.videos.length > 0
+                  ? t("tutorial.stepsOnMuscleWiki")
+                  : t("tutorial.watchOnMuscleWiki")
                 : t("tutorial.openOn", { host: tutorialHost ?? "" })}
               <ExternalLinkIcon />
             </a>
           </Button>
         )}
-        <Button asChild variant={tutorialUrl ? "ghost" : "outline"}>
-          <a href={videoSearch} target="_blank" rel="noreferrer">
-            {t("tutorial.searchVideos")}
-            <ExternalLinkIcon />
-          </a>
-        </Button>
+        {exercise.videos.length === 0 && (
+          <Button asChild variant={tutorialUrl ? "ghost" : "outline"}>
+            <a href={videoSearch} target="_blank" rel="noreferrer">
+              {t("tutorial.searchVideos")}
+              <ExternalLinkIcon />
+            </a>
+          </Button>
+        )}
       </div>
     </div>
   );

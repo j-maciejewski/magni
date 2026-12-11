@@ -57,6 +57,13 @@
       "when": 1796561693727,
       "tag": "0007_secondary_muscles",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796987080123,
+      "tag": "0008_exercise_videos",
+      "breakpoints": true
     }
   ]
 }

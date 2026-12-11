@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronRightIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronRightIcon, PlayIcon, PlusIcon, XIcon } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 
@@ -211,6 +211,15 @@ function ExerciseGrid({
                 exercise={exercise}
                 className="aspect-[4/3] w-full rounded-none"
               />
+              {exercise.videos.length > 0 && (
+                <span
+                  role="img"
+                  aria-label={t("library.hasVideo")}
+                  className="absolute top-2 right-2 flex size-6 items-center justify-center rounded-full bg-black/60 text-white"
+                >
+                  <PlayIcon className="size-3 fill-current" />
+                </span>
+              )}
               {exercise.userId && (
                 <Badge className="absolute top-2 left-2">
                   {t("common.custom")}

@@ -265,6 +265,7 @@ export const en = {
     all: "All",
   },
   library: {
+    hasVideo: "Has a demo video",
     heading: "Exercises",
     back: "Back to muscle groups",
     allExercises: "All exercises",
@@ -320,6 +321,12 @@ export const en = {
     switchFrame: "Switch between start and end position",
     startPosition: "Start",
     endPosition: "End",
+    stepsOnMuscleWiki: "Steps on MuscleWiki",
+    play: "Play demo",
+    pause: "Pause demo",
+    angle: "Camera angle",
+    front: "Front",
+    side: "Side",
   },
   history: {
     heading: "History",
