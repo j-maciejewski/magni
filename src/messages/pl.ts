@@ -63,7 +63,6 @@ export const pl = {
     reload: "Aktualizuj",
   },
   workout: {
-    readyTitle: "Czas na trening?",
     readyBody:
       "Każda seria zapisuje się na tym telefonie od razu, więc brak zasięgu na siłowni niczego nie skasuje.",
     start: "Zacznij trening",
@@ -270,6 +269,7 @@ export const pl = {
     all: "Wszystkie",
   },
   library: {
+    hasVideo: "Ma film instruktażowy",
     heading: "Ćwiczenia",
     back: "Wróć do partii mięśni",
     allExercises: "Wszystkie ćwiczenia",
@@ -326,6 +326,12 @@ export const pl = {
     switchFrame: "Przełącz pozycję początkową i końcową",
     startPosition: "Start",
     endPosition: "Koniec",
+    stepsOnMuscleWiki: "Kroki na MuscleWiki",
+    play: "Odtwórz pokaz",
+    pause: "Wstrzymaj pokaz",
+    angle: "Ujęcie kamery",
+    front: "Przód",
+    side: "Bok",
   },
   history: {
     heading: "Historia",
@@ -360,6 +366,7 @@ export const pl = {
     emptyBody: "Zakończ trening, a Twoje wyniki pojawią się tutaj.",
     start: "Zacznij trening",
     latest: "Ostatnio",
+    since: "od {date}",
     noSessionsInRange: "Brak treningów w tym okresie",
     remove: "Usuń {name}",
     pick: "Wybierz ćwiczenie",

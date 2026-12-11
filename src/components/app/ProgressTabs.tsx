@@ -30,7 +30,7 @@ export function ProgressTabs() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-4xl leading-none font-bold">
+        <h1 className="font-display text-3xl leading-none font-semibold">
           {t("heading")}
         </h1>
         <SegmentedControl

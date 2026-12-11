@@ -63,7 +63,7 @@ export function PlanBuilder({
             {t("browseTitle")}
           </Link>
         </Button>
-        <h1 className="font-display text-4xl leading-none font-bold">
+        <h1 className="font-display text-3xl leading-none font-semibold">
           {t("title")}
         </h1>
         <p className="text-muted-foreground text-sm">{t("intro")}</p>
@@ -86,7 +86,7 @@ export function PlanBuilder({
         <div
           role="radiogroup"
           aria-label={t("splitLabel")}
-          className="bg-card divide-y rounded-2xl border"
+          className="bg-card divide-y rounded-xl border"
         >
           {splits.map((option, index) => {
             const checked = option === split;
@@ -113,7 +113,7 @@ export function PlanBuilder({
                   <span className="flex flex-wrap items-center gap-2 font-medium">
                     {t(`splits.${option}`)}
                     {index === 0 && splits.length > 1 && (
-                      <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-xs">
+                      <span className="text-primary text-xs font-medium">
                         {t("recommended")}
                       </span>
                     )}
@@ -162,8 +162,8 @@ export function PlanBuilder({
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <Skeleton className="h-64 rounded-2xl" />
-            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-xl" />
+            <Skeleton className="h-64 rounded-xl" />
           </div>
         )}
       </Field>

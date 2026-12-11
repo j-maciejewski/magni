@@ -65,7 +65,7 @@ export default async function ({ params }: Props) {
         <>
           <div className="flex flex-col gap-1">
             <p className="text-muted-foreground text-sm">{t("title")}</p>
-            <h1 className="font-display text-4xl leading-none font-bold">
+            <h1 className="font-display text-3xl leading-none font-semibold">
               {format.date(workout.startedAt)}
             </h1>
             {workout.finishedAt && (
@@ -75,7 +75,7 @@ export default async function ({ params }: Props) {
             )}
           </div>
 
-          <dl className="bg-card grid grid-cols-3 divide-x rounded-2xl border py-3">
+          <dl className="bg-card grid grid-cols-3 divide-x rounded-xl border py-3">
             {[
               {
                 label: t("exercises"),

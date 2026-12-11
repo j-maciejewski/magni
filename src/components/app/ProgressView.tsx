@@ -159,7 +159,7 @@ export function ProgressView() {
     return (
       <div className="flex flex-col items-center gap-3 py-16 text-center">
         <ChartLineIcon className="text-muted-foreground size-10" />
-        <h2 className="font-display text-3xl font-bold">
+        <h2 className="font-display text-2xl font-semibold">
           {t("progress.emptyTitle")}
         </h2>
         <p className="text-muted-foreground max-w-xs">
@@ -187,7 +187,7 @@ export function ProgressView() {
           return (
             <div
               key={s.id}
-              className="bg-card flex items-center gap-3 rounded-2xl border px-3 py-2.5"
+              className="bg-card flex items-center gap-3 rounded-xl border px-3 py-2.5"
             >
               <span
                 className="h-8 w-1.5 shrink-0 rounded-full"
@@ -212,7 +212,10 @@ export function ProgressView() {
                             <TrendingDownIcon className="size-3" />
                           )}
                           {change >= 0 ? "+" : "−"}
-                          {formatValue(Math.abs(change))}
+                          {formatValue(Math.abs(change))}{" "}
+                          {t("progress.since", {
+                            date: format.shortDate(new Date(s.points[0]!.date)),
+                          })}
                         </span>
                       )}
                     </>
@@ -296,7 +299,7 @@ export function ProgressView() {
         </p>
       </div>
 
-      <div className="bg-card flex flex-col gap-3 rounded-2xl border p-3">
+      <div className="bg-card flex flex-col gap-3 rounded-xl border p-3">
         <div className="flex items-center justify-between gap-2">
           <SegmentedControl
             label={t("progress.timeRange")}

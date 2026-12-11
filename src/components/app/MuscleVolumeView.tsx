@@ -80,7 +80,7 @@ export function MuscleVolumeView() {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="bg-card flex items-center justify-between gap-2 rounded-2xl border p-1.5">
+      <div className="bg-card flex items-center justify-between gap-2 rounded-xl border p-1.5">
         <Button
           variant="ghost"
           size="icon"
@@ -121,11 +121,11 @@ export function MuscleVolumeView() {
             value: `${inTarget}/${TRAINED_GROUPS.length}`,
           },
         ].map((stat) => (
-          <div key={stat.label} className="bg-card rounded-2xl border p-2.5">
+          <div key={stat.label} className="bg-card rounded-xl border p-2.5">
             {isPending ? (
               <Skeleton className="mx-auto h-7 w-10" />
             ) : (
-              <div className="font-display text-2xl leading-tight font-bold tabular-nums">
+              <div className="font-display text-2xl leading-tight font-semibold tabular-nums">
                 {stat.value}
               </div>
             )}
@@ -134,7 +134,7 @@ export function MuscleVolumeView() {
         ))}
       </div>
 
-      <div className="bg-card flex flex-col items-center gap-3 rounded-2xl border p-4">
+      <div className="bg-card flex flex-col items-center gap-3 rounded-xl border p-4">
         <BodyMap
           fills={fills}
           className={cn(
@@ -156,12 +156,14 @@ export function MuscleVolumeView() {
 
       <section className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between">
-          <h2 className="font-display text-lg font-bold">{t("perMuscle")}</h2>
+          <h2 className="font-display text-lg font-semibold">
+            {t("perMuscle")}
+          </h2>
           <span className="text-muted-foreground text-xs">
             {t("target", WEEKLY_SET_TARGET)}
           </span>
         </div>
-        <ul className="bg-card flex flex-col divide-y rounded-2xl border">
+        <ul className="bg-card flex flex-col divide-y rounded-xl border">
           {TRAINED_GROUPS.map((group) => {
             const value = sets[group] ?? 0;
             const level = volumeLevel(value);

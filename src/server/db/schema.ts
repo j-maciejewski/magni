@@ -3,6 +3,7 @@ import {
   boolean,
   index,
   integer,
+  jsonb,
   numeric,
   pgEnum,
   pgTable,
@@ -90,6 +91,12 @@ export const verification = pgTable(
 
 // Barbell log
 
+export interface ExerciseVideo {
+  src: string;
+  poster: string;
+  angle: "front" | "side";
+}
+
 export const muscleGroupEnum = pgEnum("muscle_group", MUSCLE_GROUPS);
 
 export const equipmentEnum = pgEnum("equipment", EQUIPMENT);
@@ -115,6 +122,11 @@ export const exercise = pgTable(
     musclewikiUrl: text("musclewiki_url"),
     /** Only built-in exercises have one, set by the seed */
     imageUrl: text("image_url"),
+    /** Looping demo clips with a poster frame, built-in exercises only */
+    videos: jsonb("videos")
+      .$type<ExerciseVideo[]>()
+      .notNull()
+      .default(sql`'[]'::jsonb`),
     cue: text("cue"),
     archivedAt: timestamp("archived_at", { withTimezone: true }),
     createdAt: timestamp("created_at", { withTimezone: true })

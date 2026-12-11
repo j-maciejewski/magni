@@ -10,6 +10,11 @@ import {
   seedExercises,
 } from "./exercises";
 import { secondaryMuscles } from "./secondaryMuscles";
+import {
+  exerciseVideos,
+  MUSCLEWIKI_POSTER_URL,
+  MUSCLEWIKI_VIDEO_URL,
+} from "./videos";
 
 /**
  * Upserts the built-in exercise library by slug. Safe to run on every deploy;
@@ -33,6 +38,14 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
         ? MUSCLEWIKI_EXERCISE_URL + rest.musclewiki
         : null,
       imageUrl: `${FREE_EXERCISE_DB_IMAGE_URL}${image}/0.jpg`,
+      videos: (rest.musclewiki
+        ? (exerciseVideos[rest.musclewiki] ?? [])
+        : []
+      ).map(([video, poster]) => ({
+        src: MUSCLEWIKI_VIDEO_URL + video,
+        poster: MUSCLEWIKI_POSTER_URL + poster,
+        angle: video.includes("-side") ? ("side" as const) : ("front" as const),
+      })),
       isBodyweight: isBodyweight ?? false,
       oneRepPerSet: oneRepPerSet ?? false,
       userId: null,
@@ -54,6 +67,7 @@ export async function seed(db: PgDatabase<PgQueryResultHKT, typeof schema>) {
         oneRepPerSet: sql`excluded.one_rep_per_set`,
         musclewikiUrl: sql`excluded.musclewiki_url`,
         imageUrl: sql`excluded.image_url`,
+        videos: sql`excluded.videos`,
         cue: sql`excluded.cue`,
       },
     });

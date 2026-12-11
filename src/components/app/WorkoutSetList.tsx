@@ -56,7 +56,7 @@ export function WorkoutSetList<T extends ListedExercise>({
   }
 
   return exercises.map((e) => (
-    <section key={e.id} className="bg-card rounded-2xl border">
+    <section key={e.id} className="bg-card rounded-xl border">
       <header className="border-b px-4 py-3">
         {exerciseHref ? (
           <Link href={exerciseHref(e)} className="font-semibold">

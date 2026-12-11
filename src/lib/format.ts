@@ -21,6 +21,11 @@ function createFormat(locale: Locale) {
     hourCycle: "h23",
   });
   const weekday = new Intl.DateTimeFormat(tag, { weekday: "short" });
+  const longDate = new Intl.DateTimeFormat(tag, {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
   const month = new Intl.DateTimeFormat(tag, {
     month: "long",
     year: "numeric",
@@ -34,6 +39,8 @@ function createFormat(locale: Locale) {
   return {
     /** 31/10/2026 or 31.10.2026 */
     date: (value: Date | number) => date.format(value),
+    /** Saturday 31 October or sobota, 31 października */
+    longDate: (value: Date | number) => longDate.format(value),
     /** 31/10 or 31.10 */
     shortDate: (value: Date | number) => shortDate.format(value),
     /** 18:05 */

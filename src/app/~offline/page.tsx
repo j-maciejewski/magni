@@ -39,7 +39,7 @@ export default function () {
       className="flex min-h-dvh flex-col items-center justify-center gap-3 p-6 text-center"
     >
       <WifiOffIcon className="text-muted-foreground size-10" />
-      <h1 className="font-display text-3xl font-bold">{t.title}</h1>
+      <h1 className="font-display text-2xl font-semibold">{t.title}</h1>
       <p className="text-muted-foreground max-w-xs text-sm">{t.body}</p>
     </main>
   );

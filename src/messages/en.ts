@@ -65,7 +65,6 @@ export const en = {
     reload: "Update",
   },
   workout: {
-    readyTitle: "Ready to train?",
     readyBody:
       "Every set is saved on this phone as you log it, so a dead zone in the gym won't lose anything.",
     start: "Start workout",
@@ -266,6 +265,7 @@ export const en = {
     all: "All",
   },
   library: {
+    hasVideo: "Has a demo video",
     heading: "Exercises",
     back: "Back to muscle groups",
     allExercises: "All exercises",
@@ -321,6 +321,12 @@ export const en = {
     switchFrame: "Switch between start and end position",
     startPosition: "Start",
     endPosition: "End",
+    stepsOnMuscleWiki: "Steps on MuscleWiki",
+    play: "Play demo",
+    pause: "Pause demo",
+    angle: "Camera angle",
+    front: "Front",
+    side: "Side",
   },
   history: {
     heading: "History",
@@ -355,6 +361,7 @@ export const en = {
     emptyBody: "Finish a workout and your lifts show up here.",
     start: "Start a workout",
     latest: "Latest",
+    since: "since {date}",
     noSessionsInRange: "No sessions in this range",
     remove: "Remove {name}",
     pick: "Pick an exercise",

@@ -64,6 +64,7 @@ export function ActiveWorkout() {
   const isOnline = useOnline();
   const { data: routines } = api.routine.list.useQuery();
   const [choosing, setChoosing] = useState(false);
+  const format = useFormat();
   useWakeLock(Boolean(draft && !draft.finishedAt));
 
   // Starting the next workout retires the share card of the last one
@@ -74,17 +75,22 @@ export function ActiveWorkout() {
 
   if (!draft) {
     return (
-      <div className="flex flex-col gap-6 pt-10">
+      <div className="flex flex-col gap-6 pt-6">
         <FinishedWorkout />
-        <div className="flex flex-col gap-4">
-          <h1 className="font-display text-6xl leading-[0.9] font-bold">
-            {t("readyTitle")}
+        <div className="flex flex-col gap-3">
+          {/* Today's date names the page; the server may sit in another time zone */}
+          <h1
+            className="font-display text-3xl leading-tight font-semibold"
+            suppressHydrationWarning
+          >
+            {format.longDate(new Date())}
           </h1>
-          <p className="text-muted-foreground max-w-xs">{t("readyBody")}</p>
+          <p className="text-muted-foreground max-w-sm text-sm">
+            {t("readyBody")}
+          </p>
         </div>
         <Button
           size="lg"
-          className="h-14 text-lg"
           onClick={() =>
             routines?.length ? setChoosing(true) : setDraft(createDraft())
           }
@@ -111,7 +117,7 @@ export function ActiveWorkout() {
         ) : (
           <CloudOffIcon className="text-muted-foreground size-10" />
         )}
-        <h1 className="font-display text-3xl font-bold">
+        <h1 className="font-display text-2xl font-semibold">
           {isOnline ? t("saving") : t("waiting")}
         </h1>
         <p className="text-muted-foreground max-w-xs text-sm">
@@ -174,11 +180,7 @@ export function ActiveWorkout() {
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
-        <Button
-          size="lg"
-          className="flex-1 shadow-[0_8px_24px_-8px_var(--color-primary)]"
-          onClick={finish}
-        >
+        <Button size="lg" className="flex-1" onClick={finish}>
           <CheckIcon />
           {t("finishWorkout")}
         </Button>
@@ -301,7 +303,7 @@ function Tally({ draft }: { draft: WorkoutDraft }) {
   ];
 
   return (
-    <dl className="bg-card grid grid-cols-3 divide-x rounded-2xl border py-3">
+    <dl className="bg-card grid grid-cols-3 divide-x rounded-xl border py-3">
       {stats.map((stat) => (
         <div
           key={stat.label}
@@ -345,7 +347,7 @@ function FinishedWorkout() {
   const prCount = new Set(workout.records.map((r) => r.setId)).size;
 
   return (
-    <section className="bg-card relative flex flex-col gap-3 rounded-2xl border p-4">
+    <section className="bg-card relative flex flex-col gap-3 rounded-xl border p-4">
       <Button
         variant="ghost"
         size="icon"
@@ -356,7 +358,7 @@ function FinishedWorkout() {
         <XIcon />
       </Button>
       <div className="flex flex-col gap-1 pr-10">
-        <h2 className="font-display text-2xl leading-none font-bold">
+        <h2 className="font-display text-2xl leading-none font-semibold">
           {t("doneTitle")}
         </h2>
         <p className="text-muted-foreground text-sm">
@@ -424,7 +426,7 @@ function LastWorkout({
   };
 
   return (
-    <div className="bg-card flex items-center rounded-2xl border">
+    <div className="bg-card flex items-center rounded-xl border">
       <Link
         href={getHistoryWorkoutPath(last.id)}
         className="active:bg-accent flex min-w-0 flex-1 items-center gap-3 rounded-l-2xl p-4"
