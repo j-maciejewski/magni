@@ -140,7 +140,7 @@ export function WorkoutEditor({
         <Button
           variant="outline"
           size="lg"
-          className="text-primary hover:text-primary h-14 w-full rounded-2xl border-2 border-dashed"
+          className="text-primary hover:text-primary h-14 w-full rounded-xl border-2 border-dashed"
         >
           <PlusIcon />
           {t("addExercise")}

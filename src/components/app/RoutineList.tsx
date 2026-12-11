@@ -67,7 +67,7 @@ export function RoutineList({
         </div>
       </div>
       {routines?.length ? (
-        <ul className="bg-card divide-y rounded-2xl border">
+        <ul className="bg-card divide-y rounded-xl border">
           {routines.map((routine) => (
             <li key={routine.id} className="flex items-center gap-1 pr-2">
               <Link
@@ -96,7 +96,7 @@ export function RoutineList({
       ) : (
         <Link
           href={Path.NEW_ROUTINE}
-          className="text-muted-foreground active:bg-accent rounded-2xl border border-dashed p-4 text-sm"
+          className="text-muted-foreground active:bg-accent rounded-xl border border-dashed p-4 text-sm"
         >
           {t("empty")}
         </Link>

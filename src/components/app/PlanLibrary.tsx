@@ -59,7 +59,7 @@ export function PlanLibrary() {
             {tAll("routines.back")}
           </Link>
         </Button>
-        <h1 className="font-display text-4xl leading-none font-bold">
+        <h1 className="font-display text-3xl leading-none font-semibold">
           {t("browseTitle")}
         </h1>
         <p className="text-muted-foreground text-sm">{t("browseIntro")}</p>
@@ -67,7 +67,7 @@ export function PlanLibrary() {
 
       <Link
         href={Path.PLAN_BUILDER}
-        className="bg-card active:bg-accent flex items-center gap-3 rounded-2xl border p-4"
+        className="bg-card active:bg-accent flex items-center gap-3 rounded-xl border p-4"
       >
         <SlidersHorizontalIcon className="text-primary size-5 shrink-0" />
         <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -102,17 +102,15 @@ export function PlanLibrary() {
                 setPreviewing(plan);
                 setOpen(true);
               }}
-              className="bg-card active:bg-accent flex w-full flex-col gap-2 rounded-2xl border p-4 text-left"
+              className="bg-card active:bg-accent flex w-full flex-col gap-2 rounded-xl border p-4 text-left"
             >
-              <span className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">
-                  {t(`splits.${plan.split}`)}
-                </span>
-                <span className="bg-accent rounded-full px-2 py-0.5 text-xs font-medium">
+              <span className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                <span className="font-medium">{t(`splits.${plan.split}`)}</span>
+                <span className="text-muted-foreground text-xs tabular-nums">
                   {t("days", { count: plan.days })}
                 </span>
                 {plan.recommended && (
-                  <span className="bg-primary/15 text-primary rounded-full px-2 py-0.5 text-xs">
+                  <span className="text-primary ml-auto text-xs font-medium">
                     {t("recommended")}
                   </span>
                 )}
@@ -216,7 +214,7 @@ function PlanPreview({
                   />
                 </>
               ) : (
-                <Skeleton className="h-64 rounded-2xl" />
+                <Skeleton className="h-64 rounded-xl" />
               )}
             </div>
 

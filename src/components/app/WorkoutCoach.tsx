@@ -51,7 +51,7 @@ export function FocusPicker({
               aria-pressed={selected}
               onClick={() => toggle(group)}
               className={cn(
-                "min-h-9 rounded-full border px-3 text-sm transition-colors",
+                "min-h-9 rounded-md border px-3 text-sm transition-colors",
                 selected
                   ? "bg-primary text-primary-foreground border-primary"
                   : "text-muted-foreground active:bg-accent",
@@ -108,7 +108,7 @@ export function NextSuggestions({
     <section
       aria-live="polite"
       className={cn(
-        "flex flex-col gap-2 rounded-2xl border p-3",
+        "flex flex-col gap-2 rounded-xl border p-3",
         streak ? "border-primary/40 bg-primary/5" : "bg-card",
       )}
     >
@@ -138,7 +138,7 @@ export function NextSuggestions({
                   type="button"
                   onClick={() => onAdd(id)}
                   aria-label={t("coach.add", { name })}
-                  className="active:bg-accent flex min-h-12 w-full items-center gap-3 rounded-xl px-2 text-left"
+                  className="active:bg-accent flex min-h-12 w-full items-center gap-3 rounded-md px-2 text-left"
                 >
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="truncate text-sm font-medium">{name}</span>

@@ -43,7 +43,7 @@
 }
 
 @layer base {
-  /* Ember: warm charcoal with an orange glow; dark only for now */
+  /* Ember: warm charcoal, the orange kept for actions; dark only for now */
   :root {
     color-scheme: dark;
     --plate-red: oklch(0.64 0.19 28);
@@ -52,24 +52,24 @@
     --ember: oklch(0.75 0.17 52);
     --background: oklch(0.18 0.008 50);
     --foreground: oklch(0.96 0.01 60);
-    /* Translucent so the background glow shows through */
-    --card: oklch(0.96 0.03 60 / 0.05);
+    /* Surfaces are solid steps of one warm ramp */
+    --card: oklch(0.215 0.008 50);
     --card-foreground: oklch(0.96 0.01 60);
     --popover: oklch(0.23 0.012 50);
     --popover-foreground: oklch(0.96 0.01 60);
     --primary: var(--ember);
     --primary-foreground: oklch(0.2 0.05 50);
-    --secondary: oklch(0.96 0.03 60 / 0.07);
+    --secondary: oklch(0.255 0.009 50);
     --secondary-foreground: oklch(0.94 0.01 60);
-    --muted: oklch(0.96 0.03 60 / 0.06);
+    --muted: oklch(0.245 0.009 50);
     --muted-foreground: oklch(0.7 0.02 55);
-    --accent: oklch(0.96 0.03 60 / 0.09);
+    --accent: oklch(0.27 0.01 50);
     --accent-foreground: oklch(0.96 0.01 60);
     --destructive: var(--plate-red);
     --destructive-foreground: oklch(0.98 0.005 85);
-    --border: oklch(0.93 0.04 60 / 0.09);
+    --border: oklch(0.96 0.01 60 / 0.08);
     --input: oklch(0 0 0 / 0.25);
-    --input-border: oklch(0.93 0.04 60 / 0.12);
+    --input-border: oklch(0.96 0.01 60 / 0.12);
     --ring: var(--ember);
     --chart-1: var(--plate-blue);
     --chart-2: var(--plate-yellow);
@@ -89,19 +89,7 @@
   }
 
   body {
-    background:
-      radial-gradient(
-        120% 50% at 85% -10%,
-        oklch(0.33 0.08 45 / 0.75),
-        transparent 60%
-      ),
-      radial-gradient(
-        90% 45% at 0% 110%,
-        oklch(0.26 0.04 55 / 0.6),
-        transparent 60%
-      ),
-      var(--background);
-    background-attachment: fixed;
+    background: var(--background);
     color: var(--foreground);
     -webkit-tap-highlight-color: transparent;
   }
@@ -112,9 +100,9 @@
     -webkit-appearance: none;
     margin: 0;
   }
-  /* Sora runs wide, tighten it at display sizes */
+  /* Sora runs wide, tighten it a little at display sizes */
   .font-display {
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em;
   }
 
   input[type="number"] {

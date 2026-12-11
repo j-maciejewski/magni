@@ -163,7 +163,7 @@ function RoutineForm({ routine }: { routine?: Routine }) {
     <div className="flex flex-col gap-4">
       <BackLink />
       <div className="flex items-center justify-between gap-3">
-        <h1 className="font-display text-4xl leading-none font-bold">
+        <h1 className="font-display text-3xl leading-none font-semibold">
           {routine ? t("editTitle") : t("newTitle")}
         </h1>
         <div className="flex gap-1">
@@ -225,7 +225,7 @@ function RoutineForm({ routine }: { routine?: Routine }) {
             : tAll("exerciseCard.unknown");
 
           return (
-            <div className="bg-card flex items-center gap-2 rounded-2xl border py-2 pr-2 pl-1">
+            <div className="bg-card flex items-center gap-2 rounded-xl border py-2 pr-2 pl-1">
               {handle}
               <div className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate font-medium">{exerciseName}</span>
@@ -294,7 +294,7 @@ function RoutineForm({ routine }: { routine?: Routine }) {
         <Button
           variant="outline"
           size="lg"
-          className="text-primary hover:text-primary h-14 w-full rounded-2xl border-2 border-dashed"
+          className="text-primary hover:text-primary h-14 w-full rounded-xl border-2 border-dashed"
         >
           <PlusIcon />
           {tAll("editor.addExercise")}

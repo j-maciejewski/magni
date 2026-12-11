@@ -91,7 +91,7 @@ export function WorkoutExerciseCard({
     onChange({ ...value, sets: value.sets.filter((s) => s.id !== id) });
 
   return (
-    <section className="bg-card rounded-2xl border">
+    <section className="bg-card rounded-xl border">
       <header className="flex items-center gap-2 py-2.5 pr-1.5 pl-1">
         {handle}
         {exercise && <ExerciseImage exercise={exercise} className="size-10" />}

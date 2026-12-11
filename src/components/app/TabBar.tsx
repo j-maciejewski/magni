@@ -31,8 +31,8 @@ export function TabBar() {
 
   return (
     <nav className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(calc(env(safe-area-inset-bottom)-1rem),0.75rem)]">
-      {/* Ember: a frosted pill, only the active tab shows its label */}
-      <ul className="pointer-events-auto mx-auto flex max-w-md rounded-full border bg-[oklch(0.24_0.015_50/0.75)] p-1.5 shadow-[0_8px_32px_-8px_oklch(0_0_0/0.6)] backdrop-blur-xl">
+      {/* A floating bar over the content, only the active tab shows its label */}
+      <ul className="bg-popover/95 pointer-events-auto mx-auto flex max-w-md rounded-[20px] border p-1.5 shadow-[0_4px_16px_-4px_oklch(0_0_0/0.5)] backdrop-blur-md">
         {tabs.map(({ href, label, icon: Icon }) => {
           const isActive =
             href === Path.WORKOUT
@@ -53,11 +53,14 @@ export function TabBar() {
                 aria-current={isActive ? "page" : undefined}
                 aria-label={t(label)}
                 className={cn(
-                  "text-muted-foreground flex h-11 items-center justify-center gap-2 rounded-full text-[13px] font-medium transition-colors",
-                  isActive && "bg-primary/15 text-primary",
+                  "text-muted-foreground flex h-11 items-center justify-center gap-2 rounded-[14px] text-[13px] font-medium transition-colors",
+                  isActive && "bg-accent text-foreground",
                 )}
               >
-                <Icon className="size-5" strokeWidth={isActive ? 2.25 : 2} />
+                <Icon
+                  className={cn("size-5", isActive && "text-primary")}
+                  strokeWidth={1.75}
+                />
                 {isActive && <span className="truncate">{t(label)}</span>}
               </Link>
             </li>

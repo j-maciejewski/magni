@@ -118,7 +118,7 @@ export function WorkoutDetail({ id }: { id: string }) {
     return (
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between gap-3">
-          <h1 className="font-display text-4xl leading-none font-bold">
+          <h1 className="font-display text-3xl leading-none font-semibold">
             {t("editTitle")}
           </h1>
           <div className="flex gap-2">
@@ -161,7 +161,7 @@ export function WorkoutDetail({ id }: { id: string }) {
       </Button>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h1 className="font-display text-4xl leading-none font-bold">
+          <h1 className="font-display text-3xl leading-none font-semibold">
             {format.date(workout.startedAt)}
           </h1>
           <p className="text-muted-foreground text-sm">
@@ -247,7 +247,7 @@ export function WorkoutDetail({ id }: { id: string }) {
       />
 
       {workout.shareId && (
-        <div className="bg-card flex items-center gap-3 rounded-2xl border py-2 pr-2 pl-4">
+        <div className="bg-card flex items-center gap-3 rounded-xl border py-2 pr-2 pl-4">
           <Link2Icon className="text-primary size-4 shrink-0" />
           <p className="text-muted-foreground flex-1 text-sm">
             {tAll("share.publicNotice")}
@@ -264,7 +264,7 @@ export function WorkoutDetail({ id }: { id: string }) {
       )}
 
       {workout.note && (
-        <p className="bg-card rounded-2xl border p-3 text-sm whitespace-pre-line">
+        <p className="bg-card rounded-xl border p-3 text-sm whitespace-pre-line">
           {workout.note}
         </p>
       )}

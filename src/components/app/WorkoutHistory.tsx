@@ -42,11 +42,13 @@ export function WorkoutHistory() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="font-display text-4xl font-bold">{t("heading")}</h1>
+      <h1 className="font-display text-3xl leading-none font-semibold">
+        {t("heading")}
+      </h1>
       {isPending ? (
         <div className="flex flex-col gap-3">
           {Array.from({ length: 4 }, (_, i) => (
-            <Skeleton key={i} className="h-20 rounded-2xl" />
+            <Skeleton key={i} className="h-20 rounded-xl" />
           ))}
         </div>
       ) : workouts.length === 0 ? (
@@ -85,17 +87,17 @@ export function WorkoutHistory() {
                   return (
                     <li
                       key={workout.id}
-                      className="bg-card flex items-center rounded-2xl border pr-2"
+                      className="bg-card flex items-center rounded-xl border pr-2"
                     >
                       <Link
                         href={getHistoryWorkoutPath(workout.id)}
                         className="active:bg-accent flex min-w-0 flex-1 items-center gap-4 rounded-l-2xl p-3 pr-2"
                       >
-                        <div className="bg-secondary flex w-14 shrink-0 flex-col items-center rounded-xl py-1.5">
+                        <div className="bg-secondary flex w-14 shrink-0 flex-col items-center rounded-lg py-1.5">
                           <span className="text-muted-foreground text-[11px] font-medium">
                             {format.weekday(workout.startedAt)}
                           </span>
-                          <span className="font-display text-3xl leading-none font-bold tabular-nums">
+                          <span className="font-display text-3xl leading-none font-semibold tabular-nums">
                             {workout.startedAt.getDate()}
                           </span>
                         </div>

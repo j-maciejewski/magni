@@ -119,7 +119,7 @@ export function PlanDayCard({
   const totalSets = exercises.reduce((sum, e) => sum + e.setCount, 0);
 
   return (
-    <section className="bg-card rounded-2xl border">
+    <section className="bg-card rounded-xl border">
       <header className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
         <h3 className="font-semibold">{t(`dayNames.${day}`)}</h3>
         <span className="text-muted-foreground text-right text-xs">
@@ -327,7 +327,7 @@ export function WeeklySets({
 
   return (
     <Field label={t("weeklySets")}>
-      <ul className="bg-card flex flex-col gap-2 rounded-2xl border p-4">
+      <ul className="bg-card flex flex-col gap-2 rounded-xl border p-4">
         {rows.map(({ group, sets }) => (
           <li key={group} className="flex items-center gap-3 text-sm">
             <span className="w-24 shrink-0 truncate">
@@ -436,7 +436,7 @@ export function Segmented<T extends string | number>({
           className={cn(
             "min-h-10 flex-1 rounded-lg px-2 text-sm font-medium transition-colors",
             option.value === value
-              ? "bg-primary text-primary-foreground"
+              ? "bg-foreground text-background"
               : "text-muted-foreground active:bg-accent",
           )}
         >

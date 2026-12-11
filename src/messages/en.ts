@@ -65,7 +65,6 @@ export const en = {
     reload: "Update",
   },
   workout: {
-    readyTitle: "Ready to train?",
     readyBody:
       "Every set is saved on this phone as you log it, so a dead zone in the gym won't lose anything.",
     start: "Start workout",
@@ -355,6 +354,7 @@ export const en = {
     emptyBody: "Finish a workout and your lifts show up here.",
     start: "Start a workout",
     latest: "Latest",
+    since: "since {date}",
     noSessionsInRange: "No sessions in this range",
     remove: "Remove {name}",
     pick: "Pick an exercise",

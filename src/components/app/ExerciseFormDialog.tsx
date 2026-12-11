@@ -227,7 +227,7 @@ export function ExerciseFormDialog({
                                 )
                               }
                               className={cn(
-                                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
+                                "rounded-md border px-3 py-1 text-xs font-medium transition-colors",
                                 on
                                   ? "border-primary bg-primary/15 text-primary"
                                   : "text-muted-foreground hover:bg-accent",

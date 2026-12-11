@@ -19,7 +19,7 @@ export function SettingsView() {
   return (
     <div className="flex flex-col gap-6 pb-4">
       <div className="flex flex-col gap-2">
-        <h1 className="font-display text-4xl leading-none font-bold">
+        <h1 className="font-display text-3xl leading-none font-semibold">
           {t("title")}
         </h1>
         <p className="text-muted-foreground text-sm">{t("intro")}</p>
@@ -29,7 +29,7 @@ export function SettingsView() {
         <h2 className="text-muted-foreground text-sm font-medium">
           {t("workoutSection")}
         </h2>
-        <ul className="bg-card divide-y rounded-2xl border">
+        <ul className="bg-card divide-y rounded-xl border">
           {TOGGLES.map((key) => (
             <li key={key} className="flex items-center gap-4 p-4">
               <div className="flex min-w-0 flex-1 flex-col gap-0.5">

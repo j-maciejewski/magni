@@ -61,14 +61,14 @@ export function ExerciseLibrary() {
             >
               <XIcon />
             </Button>
-            <h1 className="font-display flex-1 truncate text-3xl leading-none font-bold">
+            <h1 className="font-display flex-1 truncate text-3xl leading-none font-semibold">
               {muscleGroup && muscleGroup !== "all"
                 ? t(`muscleGroups.${muscleGroup}`)
                 : t("library.allExercises")}
             </h1>
           </>
         ) : (
-          <h1 className="font-display flex-1 text-4xl leading-none font-bold">
+          <h1 className="font-display flex-1 text-3xl leading-none font-semibold">
             {t("library.heading")}
           </h1>
         )}
@@ -120,7 +120,7 @@ function MuscleGroupGrid({
       <button
         type="button"
         onClick={() => onSelect("all")}
-        className="bg-card active:bg-accent flex items-center justify-between rounded-2xl border px-4 py-3 text-left transition-colors"
+        className="bg-card active:bg-accent flex items-center justify-between rounded-xl border px-4 py-3 text-left transition-colors"
       >
         <span className="flex flex-col">
           <span className="font-medium">{t("library.allExercises")}</span>
@@ -132,14 +132,14 @@ function MuscleGroupGrid({
         </span>
         <ChevronRightIcon className="text-muted-foreground size-4" />
       </button>
-      <h2 className="font-display mt-2 text-2xl leading-none font-bold">
+      <h2 className="font-display mt-2 text-2xl leading-none font-semibold">
         {t("library.muscleGroups")}
       </h2>
       <ul className="grid grid-cols-3 gap-2.5">
         {isPending
           ? Array.from({ length: 9 }, (_, i) => (
               <li key={i}>
-                <Skeleton className="aspect-[4/5] rounded-2xl" />
+                <Skeleton className="aspect-[4/5] rounded-xl" />
               </li>
             ))
           : muscleGroups.map((group) => (
@@ -147,7 +147,7 @@ function MuscleGroupGrid({
                 <button
                   type="button"
                   onClick={() => onSelect(group)}
-                  className="bg-card active:bg-accent flex w-full flex-col items-center rounded-2xl border px-1.5 pt-2 pb-2.5 transition-[background-color,scale] active:scale-[0.97]"
+                  className="bg-card active:bg-accent flex w-full flex-col items-center rounded-xl border px-1.5 pt-2 pb-2.5 transition-[background-color,scale] active:scale-[0.97]"
                 >
                   <MuscleFigure
                     muscleGroup={group}
@@ -181,7 +181,7 @@ function ExerciseGrid({
     return (
       <div className="grid grid-cols-2 gap-3">
         {Array.from({ length: 6 }, (_, i) => (
-          <Skeleton key={i} className="aspect-[4/5] rounded-2xl" />
+          <Skeleton key={i} className="aspect-[4/5] rounded-xl" />
         ))}
       </div>
     );
@@ -205,7 +205,7 @@ function ExerciseGrid({
           <li key={exercise.id}>
             <Link
               href={getExercisePath(exercise.id)}
-              className="bg-card relative flex h-full flex-col overflow-hidden rounded-2xl border transition-[scale] active:scale-[0.98]"
+              className="bg-card relative flex h-full flex-col overflow-hidden rounded-xl border transition-[scale] active:scale-[0.98]"
             >
               <ExerciseImage
                 exercise={exercise}

@@ -73,7 +73,7 @@ export function ExerciseDetail({ id }: { id: string }) {
       ) : (
         <>
           <div className="flex items-start justify-between gap-3">
-            <h1 className="font-display text-4xl leading-none font-bold">
+            <h1 className="font-display text-3xl leading-none font-semibold">
               {exerciseText.name(exercise)}
             </h1>
             {exercise.userId && (

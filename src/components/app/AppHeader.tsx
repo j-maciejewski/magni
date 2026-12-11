@@ -35,11 +35,11 @@ export function AppHeader({ user }: { user: Session["user"] }) {
   };
 
   return (
-    <header className="pt-safe bg-background/60 sticky top-0 z-40 backdrop-blur-lg">
+    <header className="pt-safe bg-background/85 sticky top-0 z-40 backdrop-blur-md">
       <div className="mx-auto flex h-14 max-w-xl items-center justify-between px-4">
-        <span className="font-display flex items-center gap-2.5 text-xl font-bold">
+        <span className="font-display flex items-center gap-2 text-lg font-semibold">
           {/* biome-ignore lint/performance/noImgElement: static svg */}
-          <img src="/icon.svg" alt="" className="size-8" />
+          <img src="/icon.svg" alt="" className="size-7" />
           {APP_NAME}
         </span>
         <DropdownMenu>

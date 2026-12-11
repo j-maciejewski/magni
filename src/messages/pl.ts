@@ -63,7 +63,6 @@ export const pl = {
     reload: "Aktualizuj",
   },
   workout: {
-    readyTitle: "Czas na trening?",
     readyBody:
       "Każda seria zapisuje się na tym telefonie od razu, więc brak zasięgu na siłowni niczego nie skasuje.",
     start: "Zacznij trening",
@@ -360,6 +359,7 @@ export const pl = {
     emptyBody: "Zakończ trening, a Twoje wyniki pojawią się tutaj.",
     start: "Zacznij trening",
     latest: "Ostatnio",
+    since: "od {date}",
     noSessionsInRange: "Brak treningów w tym okresie",
     remove: "Usuń {name}",
     pick: "Wybierz ćwiczenie",

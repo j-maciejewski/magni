@@ -28,7 +28,7 @@ export function ExerciseSearch({ query, onQueryChange }: ExerciseSearchProps) {
         onChange={(event) => onQueryChange(event.target.value)}
         placeholder={t("search")}
         aria-label={t("search")}
-        className="h-11 rounded-full pl-10"
+        className="h-11 rounded-lg pl-10"
       />
     </div>
   );
@@ -72,7 +72,7 @@ export function MuscleGroupStrip({
           >
             <span
               className={cn(
-                "bg-card flex size-16 items-center justify-center rounded-2xl border transition-colors",
+                "bg-card flex size-16 items-center justify-center rounded-xl border transition-colors",
                 isSelected && "border-primary bg-accent ring-primary ring-1",
               )}
             >

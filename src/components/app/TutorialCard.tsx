@@ -62,7 +62,7 @@ function ExerciseDemo({ exercise, alt }: { exercise: Exercise; alt: string }) {
       <ExerciseImage
         exercise={exercise}
         alt={alt}
-        className="aspect-[4/3] w-full rounded-xl"
+        className="aspect-[4/3] w-full rounded-sm"
       />
     );
 
@@ -74,7 +74,7 @@ function ExerciseDemo({ exercise, alt }: { exercise: Exercise; alt: string }) {
         setFrame((f) => (f ? 0 : 1));
       }}
       aria-label={t("switchFrame")}
-      className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-white"
+      className="relative aspect-[4/3] w-full overflow-hidden rounded-sm bg-white"
     >
       <ExerciseImage exercise={exercise} alt={alt} className="size-full" />
       {/* biome-ignore lint/performance/noImgElement: same as ExerciseImage */}
@@ -155,7 +155,7 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
   const videoSearch = youtubeSearchUrl(`${name} ${t("tutorial.searchSuffix")}`);
 
   return (
-    <div className="bg-card flex flex-col gap-4 rounded-2xl border p-4">
+    <div className="bg-card flex flex-col gap-4 rounded-xl border p-4">
       {exercise.imageUrl && <ExerciseDemo exercise={exercise} alt={name} />}
       <div className="flex flex-wrap gap-1.5">
         <Badge variant="secondary">
@@ -170,7 +170,7 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
       </div>
       <MusclesWorked exercise={exercise} />
       {cue && (
-        <div className="bg-primary/10 flex gap-2.5 rounded-xl p-3 text-sm">
+        <div className="bg-primary/10 flex gap-2.5 rounded-sm p-3 text-sm">
           <LightbulbIcon className="text-primary mt-0.5 size-4 shrink-0" />
           <p>
             <span className="text-primary font-semibold">
