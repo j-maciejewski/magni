@@ -19,6 +19,8 @@ jobs:
     env:
       # Build without real credentials; nothing touches the database at build time
       SKIP_ENV_VALIDATION: "1"
+      # Placeholder so Better Auth doesn't log default-secret errors while prerendering
+      BETTER_AUTH_SECRET: ci-build-placeholder-not-a-secret
       NEXT_TELEMETRY_DISABLED: "1"
     steps:
       - uses: actions/checkout@v4
