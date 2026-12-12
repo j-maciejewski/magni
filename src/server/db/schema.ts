@@ -89,7 +89,7 @@ export const verification = pgTable(
   (t) => [index("verification_identifier_idx").on(t.identifier)],
 );
 
-// Barbell log
+// Training
 
 export interface ExerciseVideo {
   src: string;

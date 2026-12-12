@@ -31,7 +31,7 @@ export function ExerciseLibrary() {
   const t = useTranslations();
   const { data: exercises, isPending } = api.exercise.list.useQuery();
   const { filtered, counts, filterProps } = useExerciseFilter(exercises, {
-    persistKey: "barbell-log:exercises:muscle-group",
+    persistKey: "magni:exercises:muscle-group",
   });
   const { query, onQueryChange, muscleGroup, onMuscleGroupChange } =
     filterProps;
