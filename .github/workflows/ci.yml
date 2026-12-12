@@ -43,7 +43,7 @@ jobs:
         image: postgres:17-alpine
         env:
           POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: barbell_log
+          POSTGRES_DB: magni
         ports: ["5432:5432"]
         options: >-
           --health-cmd pg_isready
@@ -52,7 +52,7 @@ jobs:
           --health-retries 10
     env:
       # Throwaway CI database and placeholder auth values, not real secrets
-      DATABASE_URL: postgres://postgres:postgres@localhost:5432/barbell_log
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/magni
       BETTER_AUTH_URL: http://localhost:3000
       GOOGLE_CLIENT_ID: ci
       GOOGLE_CLIENT_SECRET: ci

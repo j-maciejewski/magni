@@ -9,10 +9,14 @@ import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { useState } from "react";
 import SuperJSON from "superjson";
 
+import { migrateStorageKeys, STORAGE_PREFIX } from "@/lib/storageKeys";
 import type { AppRouter } from "@/server/api/root";
 
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
-const PERSIST_KEY = "barbell-log:queries";
+const PERSIST_KEY = `${STORAGE_PREFIX}queries`;
+
+// Runs when the root layout loads this module, before anything reads storage
+if (typeof window !== "undefined") migrateStorageKeys(window.localStorage);
 
 // Short stale time so tab switches reuse data without refetching every time;
 // long gc time so persisted queries outlive an unmounted screen

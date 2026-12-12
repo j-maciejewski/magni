@@ -1,5 +1,7 @@
 import { useCallback, useSyncExternalStore } from "react";
 
+import { STORAGE_PREFIX } from "@/lib/storageKeys";
+
 export interface Settings {
   /** Pick muscle groups for a workout and get next-exercise suggestions */
   focusSuggestions: boolean;
@@ -12,7 +14,7 @@ const DEFAULTS: Settings = {
   muscleBreakHints: true,
 };
 
-const KEY = "barbell-log:settings";
+const KEY = `${STORAGE_PREFIX}settings`;
 const listeners = new Set<() => void>();
 let cache: { raw: string | null; settings: Settings } = {
   raw: null,

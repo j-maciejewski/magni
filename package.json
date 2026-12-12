@@ -1,16 +1,16 @@
 {
-  "name": "barbell-log",
+  "name": "magni",
   "version": "0.1.0",
   "private": true,
   "description": "Offline-first strength training log: an installable PWA for logging sets in kg, tracking personal records, weekly muscle volume and progress charts.",
   "license": "MIT",
-  "homepage": "https://barbell-log.vercel.app",
+  "homepage": "https://magni-lift.vercel.app",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/j-maciejewski/barbell-log.git"
+    "url": "git+https://github.com/j-maciejewski/magni.git"
   },
   "bugs": {
-    "url": "https://github.com/j-maciejewski/barbell-log/issues"
+    "url": "https://github.com/j-maciejewski/magni/issues"
   },
   "keywords": [
     "nextjs",

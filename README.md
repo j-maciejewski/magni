@@ -1,15 +1,17 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# Barbell Log
+# Magni
 
 **An offline-first strength training log you install on your phone. Sets you log in a basement gym with no signal are never lost.**
 
-[![CI](https://github.com/j-maciejewski/barbell-log/actions/workflows/ci.yml/badge.svg)](https://github.com/j-maciejewski/barbell-log/actions/workflows/ci.yml)
+Named after Magni, the Norse god of strength, whose name means "might".
+
+[![CI](https://github.com/j-maciejewski/magni/actions/workflows/ci.yml/badge.svg)](https://github.com/j-maciejewski/magni/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
 
-**Live demo:** [barbell-log.vercel.app](https://barbell-log.vercel.app) (sign in with Google)
+**Live demo:** [magni-lift.vercel.app](https://magni-lift.vercel.app) (sign in with Google)
 
 <!--
   TODO screenshots: add 3–4 phone-sized PNGs (~390×844) to docs/screenshots/ and uncomment.

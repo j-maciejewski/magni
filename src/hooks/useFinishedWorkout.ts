@@ -1,10 +1,11 @@
 import { useCallback, useSyncExternalStore } from "react";
 
 import { useSessionUser } from "@/context";
+import { STORAGE_PREFIX } from "@/lib/storageKeys";
 
 const listeners = new Set<() => void>();
 
-const getKey = (userId: string) => `barbell-log:finished:${userId}`;
+const getKey = (userId: string) => `${STORAGE_PREFIX}finished:${userId}`;
 
 function subscribe(listener: () => void) {
   listeners.add(listener);

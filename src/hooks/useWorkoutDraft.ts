@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useSessionUser } from "@/context";
+import { STORAGE_PREFIX } from "@/lib/storageKeys";
 import type { WorkoutDraft } from "@/lib/workoutDraft";
 
 const listeners = new Set<() => void>();
@@ -9,8 +10,8 @@ let cache: { raw: string | null; draft: WorkoutDraft | null } = {
   draft: null,
 };
 
-const getKey = (userId: string) => `barbell-log:draft:${userId}`;
-// Drafts saved before the rename to Barbell Log
+const getKey = (userId: string) => `${STORAGE_PREFIX}draft:${userId}`;
+// Drafts saved under the first name, before Barbell Log
 const getLegacyKey = (userId: string) => `gym-log:draft:${userId}`;
 
 function migrateLegacyDraft(userId: string) {
