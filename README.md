@@ -13,17 +13,12 @@ Named after Magni, the Norse god of strength, whose name means "might".
 
 **Live demo:** [magni-lift.vercel.app](https://magni-lift.vercel.app) (sign in with Google)
 
-<!--
-  TODO screenshots: add 3–4 phone-sized PNGs (~390×844) to docs/screenshots/ and uncomment.
-  Good picks: active workout with "last time" hints, PR toast after finishing, progress chart, muscle map.
-
 <p>
   <img src="docs/screenshots/workout.png" width="220" alt="Logging sets during a workout">
   <img src="docs/screenshots/progress.png" width="220" alt="Estimated 1RM chart for three exercises">
   <img src="docs/screenshots/muscles.png" width="220" alt="Body map of weekly sets per muscle">
   <img src="docs/screenshots/plan.png" width="220" alt="Plan builder with exercise swaps">
 </p>
--->
 
 ## Why it's more than a CRUD tracker
 
