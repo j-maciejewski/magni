@@ -1,4 +1,4 @@
-import { PlanBuilder } from "@/components/app";
+import { PlanBuilder } from "@/components/app/PlanBuilder";
 import {
   isDaysPerWeek,
   isEquipmentSetup,

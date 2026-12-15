@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { AppHeader, DraftSync, TabBar } from "@/components/app";
+import { AppHeader } from "@/components/app/AppHeader";
+import { DraftSync } from "@/components/app/DraftSync";
+import { TabBar } from "@/components/app/TabBar";
 import { Path } from "@/config";
 import { SessionUserProvider } from "@/context";
 import { auth } from "@/server/auth";

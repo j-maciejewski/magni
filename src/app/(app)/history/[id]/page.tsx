@@ -1,4 +1,4 @@
-import { WorkoutDetail } from "@/components/app";
+import { WorkoutDetail } from "@/components/app/WorkoutDetail";
 
 export default async function ({
   params,

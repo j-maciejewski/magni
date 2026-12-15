@@ -1,4 +1,4 @@
-import { PlanLibrary } from "@/components/app";
+import { PlanLibrary } from "@/components/app/PlanLibrary";
 
 export default function () {
   return <PlanLibrary />;
