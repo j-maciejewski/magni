@@ -4,6 +4,7 @@ import { LogOutIcon, SettingsIcon } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { useEffect } from "react";
 
 import {
   Avatar,
@@ -19,6 +20,11 @@ import {
 import { Path } from "@/config";
 import { APP_NAME } from "@/consts";
 import { authClient } from "@/lib/auth-client";
+import {
+  clearRuntimeCaches,
+  forgetAccount,
+  rememberAccount,
+} from "@/lib/offlineData";
 import type { Session } from "@/server/auth";
 import { clearPersistedQueries } from "@/trpc/react";
 
@@ -28,9 +34,26 @@ export function AppHeader({ user }: { user: Session["user"] }) {
   const t = useTranslations("header");
   const router = useRouter();
 
+  // An account signed in over another one's leftovers (its session expired
+  // instead of signing out): drop what the worker and the persister kept
+  useEffect(() => {
+    const change = rememberAccount(user.id);
+    if (change === "none") return;
+
+    void clearRuntimeCaches().then(() => {
+      if (change !== "switched") return;
+      clearPersistedQueries();
+      // Mounted queries may already show the previous account's data
+      window.location.reload();
+    });
+  }, [user.id]);
+
   const signOut = async () => {
     await authClient.signOut();
     clearPersistedQueries();
+    // Cached pages carry this account's name, email and history
+    await clearRuntimeCaches();
+    forgetAccount();
     router.replace(Path.LOGIN);
   };
 
