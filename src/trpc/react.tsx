@@ -2,47 +2,74 @@
 
 import { createSyncStoragePersister } from "@tanstack/query-sync-storage-persister";
 import { QueryClient } from "@tanstack/react-query";
-import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import {
+  type Persister,
+  PersistQueryClientProvider,
+} from "@tanstack/react-query-persist-client";
 import { httpBatchStreamLink, loggerLink } from "@trpc/client";
 import { createTRPCReact } from "@trpc/react-query";
 import type { inferRouterInputs, inferRouterOutputs } from "@trpc/server";
 import { useState } from "react";
 import SuperJSON from "superjson";
 
+import {
+  limitPersistedQueries,
+  matchRule,
+  PERSIST_BUSTER,
+} from "@/lib/persistedQueries";
 import { migrateStorageKeys, STORAGE_PREFIX } from "@/lib/storageKeys";
 import type { AppRouter } from "@/server/api/root";
 
 const PERSIST_MAX_AGE = 1000 * 60 * 60 * 24 * 7;
 const PERSIST_KEY = `${STORAGE_PREFIX}queries`;
+const EXERCISE_STALE_TIME = 1000 * 60 * 60;
 
 // Runs when the root layout loads this module, before anything reads storage
 if (typeof window !== "undefined") migrateStorageKeys(window.localStorage);
 
 // Short stale time so tab switches reuse data without refetching every time;
 // long gc time so persisted queries outlive an unmounted screen
-const createQueryClient = () =>
-  new QueryClient({
+const createQueryClient = () => {
+  const queryClient = new QueryClient({
     defaultOptions: {
       queries: { staleTime: 30 * 1000, gcTime: PERSIST_MAX_AGE },
     },
   });
+  // Exercises only change through this app's own mutations, which invalidate
+  // them, so the seven screens that read them needn't refetch on every mount
+  for (const path of [
+    ["exercise", "list"],
+    ["exercise", "byId"],
+  ]) {
+    queryClient.setQueryDefaults([path], { staleTime: EXERCISE_STALE_TIME });
+  }
+  return queryClient;
+};
 
-/** Queries the workout screen needs when opened without signal */
-const OFFLINE_QUERIES = [
-  ["exercise", "list"],
-  ["exercise", "byIds"],
-  ["workout", "lastPerformance"],
-];
-
-const persister =
-  typeof window === "undefined"
-    ? undefined
-    : createSyncStoragePersister({
-        storage: window.localStorage,
-        key: PERSIST_KEY,
-        serialize: SuperJSON.stringify,
-        deserialize: SuperJSON.parse,
-      });
+/**
+ * Writes at most once a second (the persister's default throttle), after
+ * trimming entries that would otherwise pile up for the whole max age
+ */
+const persister: Persister | undefined = (() => {
+  if (typeof window === "undefined") return undefined;
+  const storagePersister = createSyncStoragePersister({
+    storage: window.localStorage,
+    key: PERSIST_KEY,
+    serialize: SuperJSON.stringify,
+    deserialize: SuperJSON.parse,
+  });
+  return {
+    ...storagePersister,
+    persistClient: (client) =>
+      storagePersister.persistClient({
+        ...client,
+        clientState: {
+          ...client.clientState,
+          queries: limitPersistedQueries(client.clientState.queries),
+        },
+      }),
+  };
+})();
 
 /** Signing out must not leave one account's exercises for the next */
 export function clearPersistedQueries() {
@@ -101,12 +128,10 @@ export function TRPCReactProvider(props: { children: React.ReactNode }) {
       persistOptions={{
         persister: persister!,
         maxAge: PERSIST_MAX_AGE,
+        buster: PERSIST_BUSTER,
         dehydrateOptions: {
           shouldDehydrateQuery: ({ queryKey, state }) =>
-            state.status === "success" &&
-            OFFLINE_QUERIES.some((path) =>
-              path.every((part, i) => (queryKey[0] as string[])[i] === part),
-            ),
+            state.status === "success" && !!matchRule(queryKey),
         },
       }}
     >
