@@ -70,3 +70,7 @@ jobs:
         run: bun run db:seed
       - name: Seed again (must be idempotent)
         run: bun run db:seed
+      # Routers against this database: access control, concurrent saves,
+      # PR detection and the public share view
+      - name: tRPC integration tests (Vitest)
+        run: bunx vitest run --project integration
