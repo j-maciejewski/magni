@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useSyncExternalStore } from "react";
 
 import { useSessionUser } from "@/context";
+import {
+  createDraftStore,
+  type DraftStore,
+  type DraftUpdate,
+} from "@/lib/draftStore";
 import { STORAGE_PREFIX } from "@/lib/storageKeys";
 import type { WorkoutDraft } from "@/lib/workoutDraft";
 
-const listeners = new Set<() => void>();
-let cache: { raw: string | null; draft: WorkoutDraft | null } = {
-  raw: null,
-  draft: null,
-};
+export type SetWorkoutDraft = (next: DraftUpdate<WorkoutDraft>) => void;
 
 const getKey = (userId: string) => `${STORAGE_PREFIX}draft:${userId}`;
 // Drafts saved under the first name, before Barbell Log
@@ -25,60 +26,72 @@ function migrateLegacyDraft(userId: string) {
   localStorage.removeItem(legacyKey);
 }
 
-function subscribe(listener: () => void) {
-  listeners.add(listener);
-  // Keeps two open tabs in step
-  window.addEventListener("storage", listener);
+/** One store per storage key, shared by every component reading the draft */
+const stores = new Map<string, DraftStore<WorkoutDraft>>();
 
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
-}
-
-function read(key: string) {
-  const raw = localStorage.getItem(key);
-  if (raw !== cache.raw) {
-    cache = { raw, draft: raw ? (JSON.parse(raw) as WorkoutDraft) : null };
+/** Browser only: called from effects, event handlers and store callbacks */
+function getStore(key: string) {
+  let store = stores.get(key);
+  if (!store) {
+    store = createDraftStore<WorkoutDraft>({
+      key,
+      storage: localStorage,
+      window,
+      document,
+    });
+    stores.set(key, store);
   }
-  return cache.draft;
+  return store;
 }
+
+const selectDraft = (draft: WorkoutDraft | null) => draft;
 
 /**
  * The workout in progress, kept in localStorage so a dead zone at the gym or
  * a closed tab never loses a set.
+ *
+ * Pass `select` to re-render only when part of the draft changes; it must
+ * return a primitive or a reference taken from the draft. `getDraft` reads
+ * the latest draft without subscribing to it.
  */
-export function useWorkoutDraft() {
+export function useWorkoutDraft(): readonly [
+  WorkoutDraft | null,
+  SetWorkoutDraft,
+  () => WorkoutDraft | null,
+];
+export function useWorkoutDraft<S>(
+  select: (draft: WorkoutDraft | null) => S,
+): readonly [S, SetWorkoutDraft, () => WorkoutDraft | null];
+export function useWorkoutDraft<S>(
+  select: (draft: WorkoutDraft | null) => S = selectDraft as never,
+) {
   const { id: userId } = useSessionUser();
   const key = getKey(userId);
 
   useEffect(() => {
+    const store = getStore(key);
+    store.flush();
     migrateLegacyDraft(userId);
-    for (const listener of listeners) listener();
-  }, [userId]);
+    store.reload();
+  }, [key, userId]);
 
-  const draft = useSyncExternalStore(
-    subscribe,
-    () => read(key),
-    () => null,
-  );
-
-  const setDraft = useCallback(
-    (
-      next:
-        | WorkoutDraft
-        | null
-        | ((current: WorkoutDraft | null) => WorkoutDraft | null),
-    ) => {
-      const value = typeof next === "function" ? next(read(key)) : next;
-
-      if (value) localStorage.setItem(key, JSON.stringify(value));
-      else localStorage.removeItem(key);
-
-      for (const listener of listeners) listener();
-    },
+  const subscribe = useCallback(
+    (listener: () => void) => getStore(key).subscribe(listener),
     [key],
   );
 
-  return [draft, setDraft] as const;
+  const selected = useSyncExternalStore(
+    subscribe,
+    () => select(getStore(key).get()),
+    () => select(null),
+  );
+
+  const setDraft: SetWorkoutDraft = useCallback(
+    (next) => getStore(key).set(next),
+    [key],
+  );
+
+  const getDraft = useCallback(() => getStore(key).get(), [key]);
+
+  return [selected, setDraft, getDraft] as const;
 }

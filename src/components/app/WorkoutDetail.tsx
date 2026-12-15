@@ -63,6 +63,10 @@ const WorkoutEditor = dynamic(
   },
 );
 
+/** Whether a draft is open, and if it's still uploading; not its contents */
+const selectDraftState = (draft: WorkoutDraft | null) =>
+  draft ? (draft.finishedAt ? "saving" : "open") : null;
+
 export function WorkoutDetail({ id }: { id: string }) {
   const t = useTranslations("workoutDetail");
   const tAll = useTranslations();
@@ -78,7 +82,7 @@ export function WorkoutDetail({ id }: { id: string }) {
     id,
   });
   const [editing, setEditing] = useState<WorkoutDraft | null>(null);
-  const [draft, setDraft] = useWorkoutDraft();
+  const [draftState, setDraft] = useWorkoutDraft(selectDraftState);
   const [confirmingRepeat, setConfirmingRepeat] = useState(false);
   const sharing = useShareWorkout();
 
@@ -159,9 +163,9 @@ export function WorkoutDetail({ id }: { id: string }) {
 
   const onRepeat = () => {
     // A finished draft is still uploading, replacing it would lose it
-    if (draft?.finishedAt) {
+    if (draftState === "saving") {
       toast.error(t("stillSaving"));
-    } else if (draft) {
+    } else if (draftState === "open") {
       setConfirmingRepeat(true);
     } else {
       startRepeat();

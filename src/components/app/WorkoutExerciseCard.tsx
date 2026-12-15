@@ -9,7 +9,7 @@ import {
   Trash2Icon,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { memo, useState } from "react";
 
 import {
   Button,
@@ -51,14 +51,22 @@ type LastPerformance =
 
 interface WorkoutExerciseCardProps {
   value: DraftExercise;
-  onChange: (value: DraftExercise) => void;
-  onRemove: () => void;
+  /** Takes the card's id so one stable callback serves every card */
+  onChange: (
+    id: string,
+    update: (exercise: DraftExercise) => DraftExercise,
+  ) => void;
+  onRemove: (id: string) => void;
   exercise: Exercise | undefined;
   last: LastPerformance;
   handle: React.ReactNode;
 }
 
-export function WorkoutExerciseCard({
+/**
+ * Memoised: the draft keeps the identity of exercises that didn't change, so
+ * a key press in one card re-renders only that card
+ */
+export const WorkoutExerciseCard = memo(function WorkoutExerciseCard({
   value,
   onChange,
   onRemove,
@@ -75,20 +83,20 @@ export function WorkoutExerciseCard({
   // Carries are one rep per set, so reps follow the weight instead of an input
   const oneRep = !cardio && !!exercise?.oneRepPerSet;
 
+  const update = (updater: (exercise: DraftExercise) => DraftExercise) =>
+    onChange(value.id, updater);
+
   const updateSet = (id: string, patch: Partial<DraftSet>) =>
-    onChange({
-      ...value,
-      sets: value.sets.map((s) => (s.id === id ? { ...s, ...patch } : s)),
-    });
+    update((e) => ({
+      ...e,
+      sets: e.sets.map((s) => (s.id === id ? { ...s, ...patch } : s)),
+    }));
 
   const addSet = () =>
-    onChange({
-      ...value,
-      sets: [...value.sets, createDraftSet(value.sets.at(-1))],
-    });
+    update((e) => ({ ...e, sets: [...e.sets, createDraftSet(e.sets.at(-1))] }));
 
   const removeSet = (id: string) =>
-    onChange({ ...value, sets: value.sets.filter((s) => s.id !== id) });
+    update((e) => ({ ...e, sets: e.sets.filter((s) => s.id !== id) }));
 
   return (
     <section className="bg-card rounded-xl border">
@@ -127,7 +135,10 @@ export function WorkoutExerciseCard({
               <NotebookTextIcon />
               {t("addNote")}
             </DropdownMenuItem>
-            <DropdownMenuItem variant="destructive" onSelect={onRemove}>
+            <DropdownMenuItem
+              variant="destructive"
+              onSelect={() => onRemove(value.id)}
+            >
               <Trash2Icon />
               {t("remove")}
             </DropdownMenuItem>
@@ -140,9 +151,10 @@ export function WorkoutExerciseCard({
           <Textarea
             rows={1}
             value={value.note}
-            onChange={(event) =>
-              onChange({ ...value, note: event.target.value })
-            }
+            onChange={(event) => {
+              const note = event.target.value;
+              update((e) => ({ ...e, note }));
+            }}
             placeholder={t("notePlaceholder")}
             className="min-h-9"
           />
@@ -170,7 +182,7 @@ export function WorkoutExerciseCard({
 
       <SortableList
         items={value.sets}
-        onReorder={(sets) => onChange({ ...value, sets })}
+        onReorder={(sets) => update((e) => ({ ...e, sets }))}
         className="flex flex-col"
         renderItem={(s, index, setHandle) => {
           const number = index + 1;
@@ -326,7 +338,7 @@ export function WorkoutExerciseCard({
       )}
     </section>
   );
-}
+});
 
 /** Last session's set as typed input, in the language's decimal style */
 function toFill(
