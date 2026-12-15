@@ -8,6 +8,7 @@ import {
   TrendingUpIcon,
   XIcon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -37,8 +38,19 @@ import {
 } from "@/lib/metrics";
 import { api } from "@/trpc/react";
 
-import { type ChartSeries, ProgressChart } from "./ProgressChart";
+import type { ChartSeries } from "./ProgressChart";
 import { SegmentedControl } from "./SegmentedControl";
+
+/**
+ * recharts is the single largest client dependency (~390 KB raw), so it loads
+ * only when a chart is actually drawn. The fallback matches the chart's h-64
+ * box so nothing shifts when it arrives; ssr is off because the chart sizes
+ * itself from the DOM and its data only exists in the browser anyway.
+ */
+const ProgressChart = dynamic(
+  () => import("./ProgressChart").then((m) => m.ProgressChart),
+  { ssr: false, loading: () => <Skeleton className="h-64" /> },
+);
 
 /** Colour sticks to the exercise: removing one never repaints the others */
 interface Selected {

@@ -1,4 +1,4 @@
-import { RoutineEditor } from "@/components/app";
+import { RoutineEditor } from "@/components/app/RoutineEditor";
 
 export default function () {
   return <RoutineEditor />;

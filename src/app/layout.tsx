@@ -4,7 +4,7 @@ import { Sora } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 
-import { UpdatePrompt } from "@/components/app";
+import { UpdatePrompt } from "@/components/app/UpdatePrompt";
 import { Toaster } from "@/components/ui";
 import { APP_NAME, BACKGROUND_COLOR } from "@/consts";
 import { SerwistProvider } from "@/context";

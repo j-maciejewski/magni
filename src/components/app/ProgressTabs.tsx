@@ -1,11 +1,26 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 
-import { MuscleVolumeView } from "./MuscleVolumeView";
+import { Skeleton } from "@/components/ui";
+
 import { ProgressView } from "./ProgressView";
 import { SegmentedControl } from "./SegmentedControl";
+
+/** The muscles tab is opt-in and carries ~44 KB of body outline paths */
+const MuscleVolumeView = dynamic(
+  () => import("./MuscleVolumeView").then((m) => m.MuscleVolumeView),
+  {
+    loading: () => (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-10" />
+        <Skeleton className="h-72" />
+      </div>
+    ),
+  },
+);
 
 type Tab = "lifts" | "muscles";
 

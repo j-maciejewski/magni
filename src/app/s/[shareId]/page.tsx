@@ -4,7 +4,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { cache } from "react";
 
-import { WorkoutSetList } from "@/components/app";
+import { WorkoutSetList } from "@/components/app/WorkoutSetList";
 import { Button } from "@/components/ui";
 import { Path } from "@/config";
 import { APP_NAME } from "@/consts";
