@@ -2,12 +2,16 @@
 
 import { PlusIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { Button, Input, Label, Textarea } from "@/components/ui";
 import { isCardio } from "@/constants";
 import { toDateTimeLocal } from "@/lib/utils";
-import { createDraftExercise, type WorkoutDraft } from "@/lib/workoutDraft";
+import {
+  createDraftExercise,
+  type DraftExercise,
+  type WorkoutDraft,
+} from "@/lib/workoutDraft";
 import { api } from "@/trpc/react";
 
 import { ExercisePicker } from "./ExercisePicker";
@@ -15,9 +19,13 @@ import { SortableList } from "./SortableList";
 import { FocusPicker, NextSuggestions } from "./WorkoutCoach";
 import { WorkoutExerciseCard } from "./WorkoutExerciseCard";
 
+/** Null-tolerant so both `setDraft` and a `useState` setter fit */
+type DraftUpdater = (current: WorkoutDraft | null) => WorkoutDraft | null;
+
 interface WorkoutEditorProps {
   value: WorkoutDraft;
-  onChange: (value: WorkoutDraft) => void;
+  /** Always called with an updater, so callbacks never hold a stale draft */
+  onChange: (update: DraftUpdater) => void;
   /** Focus and next-exercise suggestions, for the workout in progress */
   coach?: boolean;
 }
@@ -31,10 +39,47 @@ export function WorkoutEditor({
   const t = useTranslations("editor");
   const [pickerOpen, setPickerOpen] = useState(false);
 
+  // The parent may pass a new onChange on every render; reading it through a
+  // ref keeps the callbacks below stable, so memoised cards can skip renders
+  const onChangeRef = useRef(onChange);
+  useLayoutEffect(() => {
+    onChangeRef.current = onChange;
+  });
+  const update = useCallback(
+    (updater: (draft: WorkoutDraft) => WorkoutDraft) =>
+      onChangeRef.current((current) => current && updater(current)),
+    [],
+  );
+  const replace = useCallback(
+    (next: WorkoutDraft) => update(() => next),
+    [update],
+  );
+  const updateExercise = useCallback(
+    (id: string, updater: (exercise: DraftExercise) => DraftExercise) =>
+      update((draft) => ({
+        ...draft,
+        exercises: draft.exercises.map((e) => (e.id === id ? updater(e) : e)),
+      })),
+    [update],
+  );
+  const removeExercise = useCallback(
+    (id: string) =>
+      update((draft) => ({
+        ...draft,
+        exercises: draft.exercises.filter((e) => e.id !== id),
+      })),
+    [update],
+  );
+
   const { data: exercises } = api.exercise.list.useQuery();
+  // Keyed by the ids themselves: typing a set changes value.exercises, but
+  // must not rebuild the list or the lastPerformance query input
+  const exerciseIdsKey = [
+    ...new Set(value.exercises.map((e) => e.exerciseId)),
+  ].join(",");
   const exerciseIds = useMemo(
-    () => [...new Set(value.exercises.map((e) => e.exerciseId))],
-    [value.exercises],
+    () => (exerciseIdsKey ? exerciseIdsKey.split(",") : []),
+    [exerciseIdsKey],
   );
   const { data: lastPerformance } = api.workout.lastPerformance.useQuery(
     { exerciseIds, excludeWorkoutId: value.id },
@@ -64,10 +109,10 @@ export function WorkoutEditor({
     const exercise = findExercise(exerciseId);
     const cardio = !!exercise && isCardio(exercise.muscleGroup);
 
-    onChange({
-      ...value,
-      exercises: [...value.exercises, createDraftExercise(exerciseId, cardio)],
-    });
+    update((draft) => ({
+      ...draft,
+      exercises: [...draft.exercises, createDraftExercise(exerciseId, cardio)],
+    }));
     setPickerOpen(false);
   };
 
@@ -85,18 +130,21 @@ export function WorkoutEditor({
           onChange={(event) => {
             const date = new Date(event.target.value);
             if (!Number.isNaN(date.getTime())) {
-              onChange({ ...value, startedAt: date.toISOString() });
+              const startedAt = date.toISOString();
+              update((draft) => ({ ...draft, startedAt }));
             }
           }}
           className="h-9"
         />
       </div>
 
-      {coach && <FocusPicker value={value} onChange={onChange} />}
+      {coach && <FocusPicker value={value} onChange={replace} />}
 
       <SortableList
         items={value.exercises}
-        onReorder={(items) => onChange({ ...value, exercises: items })}
+        onReorder={(items) =>
+          update((draft) => ({ ...draft, exercises: items }))
+        }
         className="flex flex-col gap-3"
         renderItem={(item, _, handle) => (
           <WorkoutExerciseCard
@@ -104,20 +152,8 @@ export function WorkoutEditor({
             handle={handle}
             exercise={findExercise(item.exerciseId)}
             last={lastPerformance?.[item.exerciseId]}
-            onChange={(next) =>
-              onChange({
-                ...value,
-                exercises: value.exercises.map((e) =>
-                  e.id === next.id ? next : e,
-                ),
-              })
-            }
-            onRemove={() =>
-              onChange({
-                ...value,
-                exercises: value.exercises.filter((e) => e.id !== item.id),
-              })
-            }
+            onChange={updateExercise}
+            onRemove={removeExercise}
           />
         )}
       />
@@ -151,7 +187,10 @@ export function WorkoutEditor({
         aria-label={t("noteLabel")}
         rows={2}
         value={value.note}
-        onChange={(event) => onChange({ ...value, note: event.target.value })}
+        onChange={(event) => {
+          const note = event.target.value;
+          update((draft) => ({ ...draft, note }));
+        }}
         placeholder={t("notePlaceholder")}
       />
     </div>

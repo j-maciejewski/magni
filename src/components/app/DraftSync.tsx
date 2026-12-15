@@ -12,10 +12,14 @@ import {
   useFormat,
   useWorkoutDraft,
 } from "@/hooks";
-import { toSaveInput } from "@/lib/workoutDraft";
+import { toSaveInput, type WorkoutDraft } from "@/lib/workoutDraft";
 import { api, type RouterOutputs } from "@/trpc/react";
 
 type SavedRecord = RouterOutputs["workout"]["save"]["records"][number];
+
+/** The id of a finished draft waiting to upload; ignores typing in the editor */
+const selectPendingId = (draft: WorkoutDraft | null) =>
+  draft?.finishedAt ? draft.id : null;
 
 const isNetworkError = (error: unknown) =>
   !(error instanceof TRPCClientError) || !error.data;
@@ -69,7 +73,7 @@ export function DraftSync() {
   const t = useTranslations("sync");
   const describeRecord = useDescribeRecord();
   const errorMessage = useErrorMessage();
-  const [draft, setDraft] = useWorkoutDraft();
+  const [pendingId, setDraft, getDraft] = useWorkoutDraft(selectPendingId);
   const [, setFinishedId] = useFinishedWorkout();
   const utils = api.useUtils();
 
@@ -98,16 +102,15 @@ export function DraftSync() {
     },
   });
 
-  const pendingId = draft?.finishedAt ? draft.id : null;
-
   // biome-ignore lint/correctness/useExhaustiveDependencies: fire once per finished draft
   useEffect(() => {
+    const draft = getDraft();
     if (!draft?.finishedAt || save.isPending) return;
 
     const result = toSaveInput(draft, new Date(draft.finishedAt));
 
     if ("error" in result) {
-      setDraft({ ...draft, finishedAt: null });
+      setDraft((current) => current && { ...current, finishedAt: null });
       toast.error(errorMessage(result.error));
       return;
     }
