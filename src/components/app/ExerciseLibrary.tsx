@@ -211,7 +211,7 @@ function ExerciseGrid({
                 exercise={exercise}
                 className="aspect-[4/3] w-full rounded-none"
               />
-              {exercise.videos.length > 0 && (
+              {exercise.hasVideo && (
                 <span
                   role="img"
                   aria-label={t("library.hasVideo")}

@@ -1,5 +1,5 @@
 import { TRPCError } from "@trpc/server";
-import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import { z } from "zod";
 
 import {
@@ -32,10 +32,30 @@ const toRow = ({
 const ownedBy = (id: string, userId: string) =>
   and(eq(exercise.id, id), eq(exercise.userId, userId));
 
+/**
+ * What lists, pickers and the workout screen need. The clips, MuscleWiki link
+ * and dates stay behind `byId`, so the list that every screen loads and that
+ * is persisted for offline use is about a third of the full rows.
+ */
+const listColumns = {
+  id: exercise.id,
+  userId: exercise.userId,
+  slug: exercise.slug,
+  name: exercise.name,
+  muscleGroup: exercise.muscleGroup,
+  secondaryMuscles: exercise.secondaryMuscles,
+  equipment: exercise.equipment,
+  isBodyweight: exercise.isBodyweight,
+  oneRepPerSet: exercise.oneRepPerSet,
+  imageUrl: exercise.imageUrl,
+  cue: exercise.cue,
+  hasVideo: sql<boolean>`jsonb_array_length(${exercise.videos}) > 0`,
+};
+
 export const exerciseRouter = createTRPCRouter({
   list: authenticatedProcedure.query(({ ctx }) =>
     ctx.db
-      .select()
+      .select(listColumns)
       .from(exercise)
       .where(and(visibleTo(ctx.user.id), isNull(exercise.archivedAt)))
       .orderBy(asc(exercise.name)),
@@ -54,14 +74,14 @@ export const exerciseRouter = createTRPCRouter({
       return row;
     }),
 
-  /** Includes archived exercises, for showing old workouts */
+  /** Includes archived exercises, for showing old workouts. Same shape as `list` */
   byIds: authenticatedProcedure
     .input(z.object({ ids: z.array(z.uuid()).max(100) }))
     .query(({ ctx, input }) =>
       input.ids.length === 0
         ? []
         : ctx.db
-            .select()
+            .select(listColumns)
             .from(exercise)
             .where(
               and(inArray(exercise.id, input.ids), visibleTo(ctx.user.id)),
