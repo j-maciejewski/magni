@@ -4,6 +4,7 @@ import {
   CheckIcon,
   ChevronRightIcon,
   CloudOffIcon,
+  Disc3Icon,
   Loader2Icon,
   PlayIcon,
   RepeatIcon,
@@ -14,7 +15,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 
 import {
@@ -36,10 +37,13 @@ import {
   useFinishedWorkout,
   useFormat,
   useOnline,
+  useSettings,
   useShareWorkout,
   useWakeLock,
   useWorkoutDraft,
 } from "@/hooks";
+import { useRestTimer } from "@/hooks/useRestTimer";
+import { countLiftedSets } from "@/lib/restTimer";
 import { formatClock } from "@/lib/utils";
 import {
   createDraft,
@@ -52,12 +56,15 @@ import {
 import { getWorkoutVolume } from "@/lib/workoutStats";
 import { api } from "@/trpc/react";
 
+import { PlateCalculator } from "./PlateCalculator";
+import { RestTimer } from "./RestTimer";
 import { RoutineList, StartWorkoutSheet } from "./RoutineList";
 import { WorkoutEditor } from "./WorkoutEditor";
 
 export function ActiveWorkout() {
   const t = useTranslations("workout");
   const tCommon = useTranslations("common");
+  const tPlates = useTranslations("plates");
   const errorMessage = useErrorMessage();
   const [draft, setDraftState] = useWorkoutDraft();
   const [, setFinishedId] = useFinishedWorkout();
@@ -65,7 +72,11 @@ export function ActiveWorkout() {
   const { data: routines } = api.routine.list.useQuery();
   const [choosing, setChoosing] = useState(false);
   const format = useFormat();
+  const [plateSheet, setPlateSheet] = useState<{ kg: number | null } | null>(
+    null,
+  );
   useWakeLock(Boolean(draft && !draft.finishedAt));
+  useAutoRest(draft);
 
   // Starting the next workout retires the share card of the last one
   const setDraft: typeof setDraftState = (next) => {
@@ -153,42 +164,98 @@ export function ActiveWorkout() {
           <Elapsed since={draft.startedAt} />
         </div>
       </div>
-      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex gap-2 px-4 py-2">
-        <AlertDialog>
-          <AlertDialogTrigger asChild>
-            <Button
-              variant="secondary"
-              size="icon"
-              className="size-12 backdrop-blur-lg"
-              aria-label={t("discardLabel")}
-            >
-              <Trash2Icon />
-            </Button>
-          </AlertDialogTrigger>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
-              <AlertDialogDescription>
-                {t("loseEverything")}
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{tCommon("keepIt")}</AlertDialogCancel>
-              <AlertDialogAction onClick={() => setDraft(null)}>
-                {t("discard")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
-        <Button size="lg" className="flex-1" onClick={finish}>
-          <CheckIcon />
-          {t("finishWorkout")}
-        </Button>
+      <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-30 -mx-4 flex flex-col gap-2 px-4 py-2">
+        <div className="flex gap-2">
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="secondary"
+                size="icon"
+                className="size-12 backdrop-blur-lg"
+                aria-label={t("discardLabel")}
+              >
+                <Trash2Icon />
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>{t("discardTitle")}</AlertDialogTitle>
+                <AlertDialogDescription>
+                  {t("loseEverything")}
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>{tCommon("keepIt")}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => setDraft(null)}>
+                  {t("discard")}
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+          <Button
+            variant="secondary"
+            size="icon"
+            className="size-12 backdrop-blur-lg"
+            aria-label={tPlates("open")}
+            onClick={() => setPlateSheet({ kg: getNextWeight(draft) })}
+          >
+            <Disc3Icon />
+          </Button>
+          <Button size="lg" className="flex-1" onClick={finish}>
+            <CheckIcon />
+            {t("finishWorkout")}
+          </Button>
+        </div>
+        <RestTimer />
       </div>
+      <PlateCalculator
+        open={plateSheet !== null}
+        onOpenChange={(open) => !open && setPlateSheet(null)}
+        initialKg={plateSheet?.kg ?? null}
+      />
       <Tally draft={draft} />
       <WorkoutEditor value={draft} onChange={setDraft} coach />
     </div>
   );
+}
+
+/**
+ * Starts the rest countdown whenever another strength set is ticked off, by
+ * diffing the draft rather than hooking into the set rows. Finishing or
+ * discarding the workout stops it.
+ */
+function useAutoRest(draft: WorkoutDraft | null) {
+  const [{ restSeconds }] = useSettings();
+  const { start, stop } = useRestTimer();
+  const lifted =
+    draft && !draft.finishedAt ? countLiftedSets(draft.exercises) : null;
+  // null until the draft is read, so a reload doesn't count as a new set
+  const previous = useRef<number | null>(null);
+
+  useEffect(() => {
+    const before = previous.current;
+    previous.current = lifted;
+
+    if (lifted === null) {
+      if (before !== null) stop();
+    } else if (before !== null && lifted > before && restSeconds > 0) {
+      start(restSeconds);
+    }
+  }, [lifted, restSeconds, start, stop]);
+}
+
+/**
+ * Weight of the set about to be lifted: the first unticked strength set, or
+ * failing that the last weight logged. Prefills the plate calculator.
+ */
+function getNextWeight(draft: WorkoutDraft) {
+  const strength = draft.exercises.filter((e) => !e.cardio);
+  const sets = strength.flatMap((e) => e.sets);
+  const next = sets.find((s) => !s.done && s.weightKg.trim());
+  const logged = sets.filter((s) => s.done && s.weightKg.trim()).at(-1);
+  const weight = parseDecimal((next ?? logged)?.weightKg ?? "");
+
+  return weight && Number.isFinite(weight) && weight > 0 ? weight : null;
 }
 
 /** Completed and planned sets, blank ones included so the ring has a goal */
