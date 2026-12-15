@@ -46,8 +46,7 @@ const setInputClass =
 
 type Exercise = RouterOutputs["exercise"]["list"][number];
 type LastPerformance =
-  | RouterOutputs["workout"]["lastPerformance"][string]
-  | undefined;
+  RouterOutputs["workout"]["lastPerformance"][string] | undefined;
 
 interface WorkoutExerciseCardProps {
   value: DraftExercise;

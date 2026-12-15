@@ -20,8 +20,7 @@ export const STRENGTH_METRICS = [
 ] as const;
 export const CARDIO_METRICS = ["duration", "distance"] as const;
 export type Metric =
-  | (typeof STRENGTH_METRICS)[number]
-  | (typeof CARDIO_METRICS)[number];
+  (typeof STRENGTH_METRICS)[number] | (typeof CARDIO_METRICS)[number];
 
 export const METRIC_UNITS: Record<Metric, "kg" | "reps" | "min" | "km"> = {
   e1rm: "kg",

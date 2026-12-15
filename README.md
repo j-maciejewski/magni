@@ -7,6 +7,7 @@
 Named after Magni, the Norse god of strength, whose name means "might".
 
 [![CI](https://github.com/j-maciejewski/magni/actions/workflows/ci.yml/badge.svg)](https://github.com/j-maciejewski/magni/actions/workflows/ci.yml)
+[![E2E](https://github.com/j-maciejewski/magni/actions/workflows/e2e.yml/badge.svg)](https://github.com/j-maciejewski/magni/actions/workflows/e2e.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![Next.js 16](https://img.shields.io/badge/Next.js-16-black)
 ![TypeScript strict](https://img.shields.io/badge/TypeScript-strict-3178c6)
@@ -120,7 +121,7 @@ sequenceDiagram
 | UI | Tailwind CSS 4, shadcn/ui on Radix, Recharts, dnd-kit, Sonner |
 | PWA | Serwist service worker, Web App Manifest, Screen Wake Lock API |
 | i18n | next-intl (English, Polish) |
-| Tooling | Bun, Biome, Vitest, GitHub Actions, Vercel |
+| Tooling | Bun, Biome, Vitest, Playwright, Lighthouse CI, GitHub Actions, Vercel |
 
 ## Local setup
 
@@ -176,19 +177,24 @@ Import the repo in Vercel, add a Neon database under **Storage**, and set the en
 | `bun run lint` / `bun run check` | Biome format and lint, with or without fixes |
 | `bun run tsc` | Typecheck |
 | `bun run test` / `bun run test:watch` | Vitest unit tests |
+| `bun run test:e2e` | Playwright end-to-end tests against a production build (needs a migrated, seeded database) |
+| `bun run test:lhci` | Lighthouse CI budgets on `/login` and a public share page (needs `bun run build` first) |
 | `bun run db:generate` | New migration after changing `src/server/db/schema.ts` |
 | `bun run db:migrate` / `db:seed` / `db:studio` | Database tasks |
 
 ## Testing and CI
 
 - **Unit tests (Vitest)** cover the domain logic that's easy to get subtly wrong: parsing set input (decimal commas, `mm:ss` durations, precision limits), turning a draft into a save payload, estimated 1RM and PR detection, fractional muscle-set counting and week boundaries, and the next-exercise suggestions.
+- **End-to-end tests (Playwright)** run a production build (the service worker only exists there) on an emulated phone, signed in with a real, correctly signed better-auth session minted in the global setup, since Google OAuth can't run in CI. They cover logging a workout, the offline path (go offline mid-workout, log more sets, reload with no network so the shell comes from the service worker, finish, reconnect, and assert the server holds exactly one workout with every set), and the public share page without an account. See [`e2e/README.md`](e2e/README.md).
+- **Lighthouse CI** asserts performance, accessibility and best-practices scores, Core Web Vitals, and a JavaScript budget on `/login` and a public share page ([`lighthouserc.json`](lighthouserc.json)).
 - **GitHub Actions** runs on every push to `main` and on every pull request:
   1. Biome lint and format check, typecheck, unit tests and a production build without secrets.
   2. Migrations on a fresh Postgres 17 container, then the seed twice to prove it's idempotent.
+  3. Playwright and Lighthouse CI against a production build and a migrated, seeded Postgres 17, uploading the reports when something fails.
 
 ## Roadmap
 
-- [ ] Playwright end-to-end tests: log a workout offline, reconnect, and assert it syncs once
+- [x] Playwright end-to-end tests: log a workout offline, reconnect, and assert it syncs once
 - [ ] Natural-language set logging ("3×5 at 100, last set 4") with an LLM, structured output and an eval suite
 - [ ] CSV import from other training apps
 - [ ] Docker image and infrastructure-as-code deploy to AWS as an alternative to Vercel
