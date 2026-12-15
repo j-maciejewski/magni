@@ -41,3 +41,15 @@ The server then checks the cookie exactly as it checks a real one: the signature
 | `share-page.spec.ts` | A seeded public share renders for a visitor with no cookies, an unknown id shows the not-shared message, and the app itself still redirects to `/login` |
 
 The specs share one user and assert on its rows, so they run serially and each one starts by clearing that user's history.
+
+## Lighthouse CI
+
+[`lighthouserc.json`](../lighthouserc.json) runs Lighthouse three times on `/login` and the seeded share page (`bun e2e/seed-share.ts` creates it) and asserts on the median run. The JavaScript budgets are set just above what was measured on 2026-12-15; tighten them whenever a change shrinks the bundle.
+
+```sh
+bun run build
+bun e2e/seed-share.ts
+CHROME_PATH="$(bun -e 'console.log(require("playwright-core").chromium.executablePath())')" \
+  BETTER_AUTH_URL=http://localhost:4318 BETTER_AUTH_SECRET=local-placeholder-secret \
+  GOOGLE_CLIENT_ID=x GOOGLE_CLIENT_SECRET=x bun run test:lhci
+```

@@ -41,6 +41,7 @@
     "start": "next start",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:lhci": "lhci autorun",
     "test:watch": "vitest",
     "tsc": "tsc --noEmit",
     "vercel-build": "drizzle-kit migrate && bun run scripts/seed.ts && next build"
@@ -83,6 +84,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@lhci/cli": "^0.17.0",
     "@playwright/test": "^1.66.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/node": "^26.6.12",

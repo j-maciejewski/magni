@@ -46,3 +46,6 @@ public/swe-worker*
 /playwright-report/
 /test-results/
 /blob-report/
+
+# lighthouse ci
+/.lighthouseci/
