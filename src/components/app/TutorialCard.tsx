@@ -9,17 +9,24 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 
-import { Badge, Button } from "@/components/ui";
+import { Badge, Button, Skeleton } from "@/components/ui";
 import { isCardio, type MuscleGroup } from "@/constants";
 import { useExerciseText } from "@/hooks";
 import { cn } from "@/lib/utils";
-import type { RouterOutputs } from "@/trpc/react";
+import { api, type RouterOutputs } from "@/trpc/react";
 
 import { ExerciseImage } from "./ExerciseImage";
 import { BodyMap } from "./MuscleFigure";
 import { SegmentedControl } from "./SegmentedControl";
 
-type Exercise = RouterOutputs["exercise"]["list"][number];
+type ListExercise = RouterOutputs["exercise"]["list"][number];
+type ExerciseVideo = RouterOutputs["exercise"]["byId"]["videos"][number];
+
+/**
+ * A row from `exercise.list` or the full `exercise.byId`. Only the list flags
+ * whether there are clips; the full row has the clips themselves.
+ */
+type Exercise = Omit<ListExercise, "hasVideo"> & { hasVideo?: boolean };
 
 const FRAME_MS = 1400;
 
@@ -112,13 +119,21 @@ const prefersReducedMotion = () =>
  * which not every browser decodes: an angle that fails is dropped, and the
  * photos come back only when none plays.
  */
-function ExerciseVideo({ exercise, alt }: { exercise: Exercise; alt: string }) {
+function ExerciseVideo({
+  exercise,
+  videos,
+  alt,
+}: {
+  exercise: Exercise;
+  videos: ExerciseVideo[];
+  alt: string;
+}) {
   const t = useTranslations("tutorial");
   const videoRef = useRef<HTMLVideoElement>(null);
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState<number[]>([]);
-  const playable = exercise.videos
+  const playable = videos
     .map((v, i) => ({ ...v, index: i }))
     .filter((v) => !failed.includes(v.index));
   const video = playable.find((v) => v.index === index) ?? playable[0];
@@ -239,15 +254,25 @@ function MusclesWorked({ exercise }: { exercise: Exercise }) {
 /**
  * Clip or photos, muscles and cue. MuscleWiki blocks iframes, so its full
  * page stays a link-out.
+ *
+ * The clips and the MuscleWiki link come from `exercise.byId`, which is
+ * persisted, so a card opened once keeps them offline. Until they arrive the
+ * card shows what the list row has; without them it falls back to the photos.
  */
 export function TutorialCard({ exercise }: { exercise: Exercise }) {
   const t = useTranslations();
   const locale = useLocale();
   const exerciseText = useExerciseText();
+  const { data: details, isFetching } = api.exercise.byId.useQuery({
+    id: exercise.id,
+  });
+  const videos = details?.videos ?? [];
+  const hasVideo = details ? videos.length > 0 : !!exercise.hasVideo;
   const name = exerciseText.name(exercise);
   const cue = exerciseText.cue(exercise);
-  const tutorialUrl = exercise.musclewikiUrl
-    ? localizedTutorialUrl(exercise.musclewikiUrl, locale)
+  const musclewikiUrl = details?.musclewikiUrl;
+  const tutorialUrl = musclewikiUrl
+    ? localizedTutorialUrl(musclewikiUrl, locale)
     : null;
   const tutorialHost = tutorialUrl
     ? new URL(tutorialUrl).hostname.replace(/^www\./, "")
@@ -256,8 +281,10 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
 
   return (
     <div className="bg-card flex flex-col gap-4 rounded-xl border p-4">
-      {exercise.videos.length > 0 ? (
-        <ExerciseVideo exercise={exercise} alt={name} />
+      {videos.length > 0 ? (
+        <ExerciseVideo exercise={exercise} videos={videos} alt={name} />
+      ) : hasVideo && !details && isFetching ? (
+        <Skeleton className="aspect-video w-full rounded-sm" />
       ) : (
         exercise.imageUrl && <ExerciseDemo exercise={exercise} alt={name} />
       )}
@@ -289,7 +316,7 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
           <Button asChild variant="outline">
             <a href={tutorialUrl} target="_blank" rel="noreferrer">
               {tutorialHost === "musclewiki.com"
-                ? exercise.videos.length > 0
+                ? hasVideo
                   ? t("tutorial.stepsOnMuscleWiki")
                   : t("tutorial.watchOnMuscleWiki")
                 : t("tutorial.openOn", { host: tutorialHost ?? "" })}
@@ -297,7 +324,7 @@ export function TutorialCard({ exercise }: { exercise: Exercise }) {
             </a>
           </Button>
         )}
-        {exercise.videos.length === 0 && (
+        {!hasVideo && (
           <Button asChild variant={tutorialUrl ? "ghost" : "outline"}>
             <a href={videoSearch} target="_blank" rel="noreferrer">
               {t("tutorial.searchVideos")}

@@ -41,7 +41,8 @@ import { useErrorMessage } from "@/hooks";
 import { cn } from "@/lib/utils";
 import { api, type RouterOutputs } from "@/trpc/react";
 
-type Exercise = RouterOutputs["exercise"]["list"][number];
+/** The full row: the slim list leaves out the MuscleWiki link it edits */
+type Exercise = RouterOutputs["exercise"]["byId"];
 
 const emptyValues: ExerciseFormValues = {
   name: "",
