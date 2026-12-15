@@ -8,6 +8,7 @@ import {
   Share2Icon,
   Trash2Icon,
 } from "lucide-react";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -43,8 +44,24 @@ import {
 import { api } from "@/trpc/react";
 
 import { SaveAsRoutineButton } from "./SaveAsRoutineButton";
-import { WorkoutEditor } from "./WorkoutEditor";
 import { WorkoutSetList } from "./WorkoutSetList";
+
+/**
+ * Editing a finished workout is rare, and the editor pulls in dnd-kit, the
+ * exercise picker and the tutorial cards, so it loads only when the pencil is
+ * pressed instead of on every history detail view.
+ */
+const WorkoutEditor = dynamic(
+  () => import("./WorkoutEditor").then((m) => m.WorkoutEditor),
+  {
+    loading: () => (
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-40" />
+        <Skeleton className="h-40" />
+      </div>
+    ),
+  },
+);
 
 export function WorkoutDetail({ id }: { id: string }) {
   const t = useTranslations("workoutDetail");
