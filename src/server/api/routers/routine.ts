@@ -2,7 +2,11 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNull, or } from "drizzle-orm";
 import { z } from "zod";
 
-import { routineNameSchema, routineSaveSchema } from "@/constants";
+import {
+  type ErrorCode,
+  routineNameSchema,
+  routineSaveSchema,
+} from "@/constants";
 import { authenticatedProcedure, createTRPCRouter } from "@/server/api/trpc";
 import { exercise, routine, routineExercise } from "@/server/db/schema";
 
@@ -33,14 +37,18 @@ export const routineRouter = createTRPCRouter({
     .input(routineSaveSchema)
     .mutation(({ ctx, input }) =>
       ctx.db.transaction(async (tx) => {
-        const [existing] = await tx
-          .select({ userId: routine.userId })
-          .from(routine)
-          .where(eq(routine.id, input.id));
+        // Locks and checks ownership in one write, as in `workout.save`
+        const [owned] = await tx
+          .insert(routine)
+          .values({ id: input.id, userId: ctx.user.id, name: input.name })
+          .onConflictDoUpdate({
+            target: routine.id,
+            set: { name: input.name },
+            setWhere: eq(routine.userId, ctx.user.id),
+          })
+          .returning({ id: routine.id });
 
-        if (existing && existing.userId !== ctx.user.id) {
-          throw new TRPCError({ code: "NOT_FOUND" });
-        }
+        if (!owned) throw new TRPCError({ code: "NOT_FOUND" });
 
         const exerciseIds = [
           ...new Set(input.exercises.map((e) => e.exerciseId)),
@@ -58,17 +66,9 @@ export const routineRouter = createTRPCRouter({
         if (visible.length !== exerciseIds.length) {
           throw new TRPCError({
             code: "BAD_REQUEST",
-            message: "Unknown exercise",
+            message: "UNKNOWN_EXERCISE" satisfies ErrorCode,
           });
         }
-
-        await tx
-          .insert(routine)
-          .values({ id: input.id, userId: ctx.user.id, name: input.name })
-          .onConflictDoUpdate({
-            target: routine.id,
-            set: { name: input.name },
-          });
 
         await tx
           .delete(routineExercise)

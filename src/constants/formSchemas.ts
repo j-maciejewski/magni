@@ -64,26 +64,32 @@ export const cardioSetSchema = z.object({
   distanceKm: distanceKmSchema.nullable(),
 });
 
-export const workoutSaveSchema = z.object({
-  id: z.uuid(),
-  startedAt: z.date(),
-  finishedAt: z.date(),
-  note: z.string().trim().max(500),
-  exercises: z
-    .array(
-      z.object({
-        id: z.uuid(),
-        exerciseId: z.uuid(),
-        note: z.string().trim().max(500),
-        sets: z
-          .array(z.union([strengthSetSchema, cardioSetSchema]))
-          .min(1)
-          .max(50),
-      }),
-    )
-    .min(1)
-    .max(50),
-});
+export const workoutSaveSchema = z
+  .object({
+    id: z.uuid(),
+    startedAt: z.date(),
+    finishedAt: z.date(),
+    note: z.string().trim().max(500),
+    exercises: z
+      .array(
+        z.object({
+          id: z.uuid(),
+          exerciseId: z.uuid(),
+          note: z.string().trim().max(500),
+          sets: z
+            .array(z.union([strengthSetSchema, cardioSetSchema]))
+            .min(1)
+            .max(50),
+        }),
+      )
+      .min(1)
+      .max(50),
+  })
+  // Zero length is fine (finished straight away), negative isn't
+  .refine((w) => w.finishedAt.getTime() >= w.startedAt.getTime(), {
+    message: "Finishes before it starts",
+    path: ["finishedAt"],
+  });
 
 export type WorkoutSaveInput = z.infer<typeof workoutSaveSchema>;
 

@@ -128,7 +128,8 @@ async function loadWorkout(database: typeof db, where: SQL | undefined) {
 
 /**
  * The public view behind a share link: exercises and sets only, without the
- * owner or any notes.
+ * owner, any notes or row ids. Exercises and sets get ids from their position
+ * (`"1"`, `"1.0"`), enough for React keys and for records to point at a set.
  */
 export async function getSharedWorkout(database: typeof db, shareId: string) {
   if (!z.uuid().safeParse(shareId).success) return null;
@@ -136,12 +137,19 @@ export async function getSharedWorkout(database: typeof db, shareId: string) {
   const row = await loadWorkout(database, eq(workout.shareId, shareId));
   if (!row) return null;
 
+  const publicSetIds = new Map(
+    row.exercises.flatMap((e, i) => e.sets.map((s, j) => [s.id, `${i}.${j}`])),
+  );
+
   return {
     startedAt: row.startedAt,
     finishedAt: row.finishedAt,
-    records: row.records.map((r) => ({ setId: r.setId, metric: r.metric })),
-    exercises: row.exercises.map((e) => ({
-      id: e.id,
+    records: row.records.map((r) => ({
+      setId: publicSetIds.get(r.setId)!,
+      metric: r.metric,
+    })),
+    exercises: row.exercises.map((e, i) => ({
+      id: String(i),
       exercise: {
         name: e.exercise.name,
         slug: e.exercise.slug,
@@ -149,8 +157,8 @@ export async function getSharedWorkout(database: typeof db, shareId: string) {
         isBodyweight: e.exercise.isBodyweight,
         oneRepPerSet: e.exercise.oneRepPerSet,
       },
-      sets: e.sets.map((s) => ({
-        id: s.id,
+      sets: e.sets.map((s, j) => ({
+        id: `${i}.${j}`,
         weightKg: s.weightKg,
         reps: s.reps,
         durationSeconds: s.durationSeconds,
@@ -173,14 +181,31 @@ export const workoutRouter = createTRPCRouter({
     .input(workoutSaveSchema)
     .mutation(({ ctx, input }) =>
       ctx.db.transaction(async (tx) => {
-        const [existing] = await tx
-          .select({ userId: workout.userId })
-          .from(workout)
-          .where(eq(workout.id, input.id));
+        const values = {
+          startedAt: input.startedAt,
+          finishedAt: input.finishedAt,
+          note: input.note || null,
+        };
 
-        if (existing && existing.userId !== ctx.user.id) {
-          throw new TRPCError({ code: "NOT_FOUND" });
-        }
+        /*
+         * First, so it doubles as the lock: the conflicting row (or another
+         * transaction's uncommitted insert of it) stays locked until commit,
+         * so concurrent saves of one workout replace its children in turn.
+         * The `setWhere` makes the ownership check part of the same write;
+         * a workout owned by someone else is locked but not updated, and
+         * returns no row.
+         */
+        const [owned] = await tx
+          .insert(workout)
+          .values({ id: input.id, userId: ctx.user.id, ...values })
+          .onConflictDoUpdate({
+            target: workout.id,
+            set: values,
+            setWhere: eq(workout.userId, ctx.user.id),
+          })
+          .returning({ id: workout.id });
+
+        if (!owned) throw new TRPCError({ code: "NOT_FOUND" });
 
         const exerciseIds = [
           ...new Set(input.exercises.map((e) => e.exerciseId)),
@@ -223,17 +248,6 @@ export const workoutRouter = createTRPCRouter({
             message: "SET_TYPE_MISMATCH" satisfies ErrorCode,
           });
         }
-
-        const values = {
-          startedAt: input.startedAt,
-          finishedAt: input.finishedAt,
-          note: input.note || null,
-        };
-
-        await tx
-          .insert(workout)
-          .values({ id: input.id, userId: ctx.user.id, ...values })
-          .onConflictDoUpdate({ target: workout.id, set: values });
 
         // Sets cascade with their workout exercise
         await tx
@@ -397,7 +411,6 @@ export const workoutRouter = createTRPCRouter({
       };
     }),
 
-  /** Sets from the most recent other workout that included each exercise */
   /** How many workouts each exercise was logged in, for ranking suggestions */
   exerciseUsage: authenticatedProcedure.query(async ({ ctx }) => {
     const rows = await ctx.db
@@ -413,6 +426,7 @@ export const workoutRouter = createTRPCRouter({
     return Object.fromEntries(rows.map((r) => [r.exerciseId, r.workouts]));
   }),
 
+  /** Sets from the most recent other workout that included each exercise */
   lastPerformance: authenticatedProcedure
     .input(
       z.object({
